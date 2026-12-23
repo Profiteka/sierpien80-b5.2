@@ -1,0 +1,119 @@
+{
+  "opis": "Wspólne nagrania mowy. Teksty są w docs/pakiet/03_SCENY.md. Mono, 44,1 kHz, MP3, wyrównana głośność.",
+  "pliki": [
+    {
+      "id": "L1-01",
+      "plik": "L1-01.mp3",
+      "rola": "Lektor",
+      "czas_s": 10.53
+    },
+    {
+      "id": "L1-02",
+      "plik": "L1-02.mp3",
+      "rola": "Lektor",
+      "czas_s": 7.81
+    },
+    {
+      "id": "L1-03",
+      "plik": "L1-03.mp3",
+      "rola": "Lektor",
+      "czas_s": 8.36
+    },
+    {
+      "id": "L1-04",
+      "plik": "L1-04.mp3",
+      "rola": "Lektor",
+      "czas_s": 3.87
+    },
+    {
+      "id": "L1-05",
+      "plik": "L1-05.mp3",
+      "rola": "Lektor",
+      "czas_s": 3.24
+    },
+    {
+      "id": "L1-06",
+      "plik": "L1-06.mp3",
+      "rola": "Lektor",
+      "czas_s": 3.97
+    },
+    {
+      "id": "L1-07",
+      "plik": "L1-07.mp3",
+      "rola": "Lektor",
+      "czas_s": 14.99
+    },
+    {
+      "id": "L2-01",
+      "plik": "L2-01.mp3",
+      "rola": "Lektor",
+      "czas_s": 10.37
+    },
+    {
+      "id": "L2-02",
+      "plik": "L2-02.mp3",
+      "rola": "Lektor",
+      "czas_s": 7.71
+    },
+    {
+      "id": "L2-03",
+      "plik": "L2-03.mp3",
+      "rola": "Lektor",
+      "czas_s": 4.83
+    },
+    {
+      "id": "N2-01",
+      "plik": "N2-01.mp3",
+      "rola": "Kobieta w tłumie",
+      "czas_s": 3.32
+    },
+    {
+      "id": "N2-02",
+      "plik": "N2-02.mp3",
+      "rola": "Mężczyzna w tłumie",
+      "czas_s": 4.28
+    },
+    {
+      "id": "N2-03",
+      "plik": "N2-03.mp3",
+      "rola": "Stoczniowiec przy bramie",
+      "czas_s": 2.51
+    },
+    {
+      "id": "N2-04",
+      "plik": "N2-04.mp3",
+      "rola": "Stoczniowiec przy bramie",
+      "czas_s": 3.16
+    },
+    {
+      "id": "M2-01",
+      "plik": "M2-01.mp3",
+      "rola": "Stoczniowiec przy bramie",
+      "czas_s": 5.25
+    },
+    {
+      "id": "L2-04",
+      "plik": "L2-04.mp3",
+      "rola": "Lektor",
+      "czas_s": 11.0
+    },
+    {
+      "id": "L2-05",
+      "plik": "L2-05.mp3",
+      "rola": "Lektor",
+      "czas_s": 2.77
+    },
+    {
+      "id": "N2-05",
+      "plik": "N2-05.mp3",
+      "rola": "Brat",
+      "czas_s": 3.0
+    },
+    {
+      "id": "L2-06",
+      "plik": "L2-06.mp3",
+      "rola": "Lektor",
+      "czas_s": 10.03
+    }
+  ]
+}
