@@ -1,8 +1,9 @@
 // Porównuje teksty aplikacji (content/*.json) z dokumentacją scen znak po znaku.
 //
 // Źródłem prawdy jest docs/pakiet/03_SCENY.md: teksty lektora, kwestie postaci,
-// plansze końcowe, nazwy etapów i warunki przejść. Skrypt uruchamia się przed każdym
-// budowaniem (npm run build) i kończy błędem, gdy cokolwiek się różni.
+// plansze końcowe, nazwy etapów i warunki przejść. Skrypt sprawdza też, czy każdy tekst scen
+// ma wiersz w rejestrze docs/FAKTY_UZYTE.md. Uruchamia się przed każdym budowaniem
+// (npm run build) i kończy błędem, gdy cokolwiek się różni.
 //
 // Użycie: node scripts/sprawdz-teksty.mjs
 
@@ -231,6 +232,38 @@ const ui = readJson('content/interfejs.json');
 if (!readJson('content/scena1.json').teksty[ui.test.kwestia_probna]) {
   problems.push(`content/interfejs.json: kwestia próbna ${ui.test.kwestia_probna} nie istnieje`);
 }
+
+// Rejestr faktów: każdy tekst scen ma wiersz w docs/FAKTY_UZYTE.md w tym samym brzmieniu,
+// a każdy identyfikator faktu użyty w danych istnieje w karcie faktów.
+const register = read('docs/FAKTY_UZYTE.md');
+const factCard = read('docs/pakiet/02_KARTA_FAKTOW.md');
+let registered = 0;
+for (const file of ['content/scena1.json', 'content/scena2.json']) {
+  const data = readJson(file);
+  const sceneTexts = [
+    data.tytul,
+    ...Object.values(data.teksty).map((line) => line.tekst),
+    ...data.plansza.sekcje.flatMap((part) => part.punkty),
+    data.plansza.zobacz.tekst,
+  ];
+  for (const text of sceneTexts) {
+    if (register.includes(`| ${text} |`)) {
+      registered += 1;
+    } else {
+      problems.push(`docs/FAKTY_UZYTE.md: brak wiersza z tekstem „${text}” (${file})`);
+    }
+  }
+  const basis = [
+    ...Object.values(data.teksty).flatMap((line) => line.podstawa),
+    ...data.plansza.podstawa,
+  ];
+  for (const id of new Set(basis.join(' ').match(/F\d-\d\d/g))) {
+    if (!factCard.includes(`| ${id} |`)) {
+      problems.push(`${file}: identyfikatora ${id} nie ma w 02_KARTA_FAKTOW.md`);
+    }
+  }
+}
+lines.push(`docs/FAKTY_UZYTE.md: ${registered} tekstów scen ma wiersz w rejestrze`);
 
 console.log('Porównanie tekstów aplikacji z docs/pakiet/03_SCENY.md (znak po znaku)');
 for (const line of lines) {
