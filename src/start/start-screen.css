@@ -1,0 +1,453 @@
+/* Ekran startowy i elementy strony poza sceną 3D. Kolory jak w src/engine/palette.ts. */
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-ext-900-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/assets/fonts/lato-latin-900-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --tlo: #0d1522;
+  --karta: #152132;
+  --obrys: #2f3f56;
+  --tekst: #f6efe2;
+  --przygaszony: #b9c3d0;
+  --akcent: #f2b872;
+  --akcent-tekst: #141b26;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--tlo);
+  color: var(--tekst);
+  font-family: 'Lato', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scena 3D: płótno pod ekranem startowym, na całe okno. */
+#scene-container {
+  position: fixed;
+  inset: 0;
+}
+
+#scene-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.start {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  background: var(--tlo);
+}
+
+.start[hidden] {
+  display: none;
+}
+
+/* Pas nagłówka: tytuł z lewej, sylwetka żurawi o świcie z prawej. */
+.start__hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.start__art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 46%;
+  pointer-events: none;
+}
+
+.start__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Łagodne przejście grafiki w tło strony po lewej stronie, pod końcem tytułu. */
+.start__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--tlo) 0%, var(--tlo) 22%, rgba(13, 21, 34, 0) 50%);
+}
+
+.start__header {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(16px, 3.4vh, 36px) clamp(18px, 4vw, 48px) clamp(20px, 4.4vh, 44px);
+}
+
+.start__content {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(6px, 1.4vh, 16px) clamp(18px, 4vw, 48px) clamp(24px, 5vh, 48px);
+  display: grid;
+  gap: clamp(14px, 2.6vh, 28px);
+}
+
+.start__badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 14px;
+  border: 2px solid var(--akcent);
+  border-radius: 999px;
+  color: var(--akcent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.start__title {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.start__lead {
+  max-width: 21rem;
+  margin: 10px 0 0;
+  color: var(--przygaszony);
+  font-size: 1.15rem;
+  text-wrap: balance;
+}
+
+.start__heading {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--przygaszony);
+}
+
+.start__scene-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.scene-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.scene-card__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-card__body {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 18px 18px;
+  background: var(--karta);
+  border: 2px solid var(--obrys);
+  border-radius: 14px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.scene-card__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--akcent);
+}
+
+.scene-card__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.scene-card__note {
+  color: var(--przygaszony);
+  font-size: 0.98rem;
+}
+
+.scene-card__chip {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--obrys);
+  color: var(--tekst);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.scene-card:hover .scene-card__body {
+  border-color: #51647f;
+}
+
+.scene-card__input:checked + .scene-card__body {
+  border-color: var(--akcent);
+  background: #1b2a3f;
+}
+
+.scene-card__input:focus-visible + .scene-card__body {
+  outline: 3px solid var(--tekst);
+  outline-offset: 3px;
+}
+
+.scene-card--unavailable {
+  cursor: not-allowed;
+}
+
+.scene-card--unavailable .scene-card__body {
+  opacity: 0.55;
+}
+
+.scene-card--unavailable:hover .scene-card__body {
+  border-color: var(--obrys);
+}
+
+.start__enter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.start__button {
+  min-width: 260px;
+  min-height: 68px;
+  padding: 14px 34px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--akcent);
+  color: var(--akcent-tekst);
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition:
+    transform 80ms ease,
+    filter 120ms ease;
+}
+
+.start__button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.start__button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.start__button:focus-visible,
+.start__preview:focus-visible,
+.preview-close:focus-visible {
+  outline: 3px solid var(--tekst);
+  outline-offset: 3px;
+}
+
+.start__button:disabled {
+  background: #55606f;
+  color: #cbd3dd;
+  cursor: default;
+}
+
+.start__status {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--tekst);
+  font-size: 1.05rem;
+}
+
+.start__preview,
+.preview-close {
+  padding: 10px 18px;
+  border: 2px solid var(--obrys);
+  border-radius: 10px;
+  background: var(--karta);
+  color: var(--tekst);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.start__preview:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.preview-close {
+  position: fixed;
+  z-index: 3;
+  right: 16px;
+  bottom: 16px;
+}
+
+.preview-close[hidden] {
+  display: none;
+}
+
+.start__control-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px 28px;
+}
+
+.start__control {
+  position: relative;
+  padding-left: 20px;
+}
+
+.start__control::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--akcent);
+}
+
+.start__footer {
+  color: #8391a3;
+  font-size: 0.85rem;
+}
+
+/* Nakładka diagnostyczna (?debug=1) na zwykłej stronie. */
+.debug-overlay {
+  position: fixed;
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+  max-width: min(560px, calc(100vw - 20px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--obrys);
+  border-radius: 10px;
+  background: rgba(8, 13, 21, 0.88);
+  color: var(--tekst);
+  font:
+    13px/1.5 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
+/* Niskie okno (np. okno przeglądarki w goglach): ciaśniej, żeby przycisk wejścia był od razu widoczny. */
+@media (max-height: 640px) {
+  .start__heading {
+    margin-bottom: 8px;
+  }
+
+  .scene-card__body {
+    padding: 12px 16px 14px;
+  }
+
+  .start__button {
+    min-height: 60px;
+    padding: 10px 30px;
+  }
+}
+
+/* Wąski ekran: grafika schodzi pod tekst i blednie. */
+@media (max-width: 700px) {
+  .start__art {
+    left: 0;
+    opacity: 0.35;
+  }
+
+  .start__art::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-card__body,
+  .start__button {
+    transition: none;
+  }
+}
