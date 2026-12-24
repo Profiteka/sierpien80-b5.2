@@ -31,6 +31,7 @@ Co zrobiono w każdym cyklu. Najnowszy cykl jest na końcu.
 - 1.59: student wstrzymał pracę. Zmiany zostały zapisane lokalnie.
 - 11.26: student wznowił pracę i wskazał repozytorium tej wersji. Cała dotychczasowa historia zmian trafiła do niego bez zmian w kodzie.
 - Wysyłka do repozytorium wymagała nadania wykonawcy prawa zapisu, a pierwsze wdrożenie włączenia GitHub Pages w ustawieniach repozytorium. Oba kroki wykonuje student; drugi jest opisany w `README.md`.
+- 13.45: student nadał prawo zapisu, włączył GitHub Pages i zmienił nazwę repozytorium. Adres w `README.md` poprawiony, wszystkie commity wysłane na `main`.
 
 **Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 0/6.
 
@@ -54,12 +55,13 @@ Co zrobiono w każdym cyklu. Najnowszy cykl jest na końcu.
 | `a1dc51e` | Łamanie wierszy: krótkie liczby i skróty zostają przy swoich słowach |
 | `3f0f50b` | Rejestr zasobów, pytania do konsultanta, testy i dziennik cyklu 1 |
 | `5288db6` | Nakładka diagnostyczna: węższa, z dołączoną czcionką, nie zasłania tytułu |
-| ten commit | Okno przeglądarki gogli: decyzja D-21 i wynik pomiaru w testach |
+| `e4251a1` | Okno przeglądarki gogli: decyzja D-21 i wynik pomiaru w testach |
+| ten commit | README: adres aplikacji po zmianie nazwy repozytorium |
 
 **Otwarte sprawy:**
 
 - Test K0 w goglach. Od wyniku zależą: wielkość pisma napisów (próbki A, B, C), częstotliwość odświeżania (90 albo 72 Hz) i wygoda chwytu dźwigni.
-- Założenia Z-01–Z-03 w `docs/DECYZJE.md` czekają na odpowiedź studenta.
+- Założenia Z-02 i Z-03 w `docs/DECYZJE.md` czekają na odpowiedź studenta. Z-01 jest rozstrzygnięte: zespół zmienił nazwę repozytorium.
 - Śledzenie dłoni jest włączone jako opcja sesji, ale nie było testowane. Podstawą są kontrolery.
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze, opisane w `docs/TESTY.md`.
 

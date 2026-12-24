@@ -8,7 +8,7 @@ Pytania zadane studentowi po prompcie startowym. Na odpowiedź nie czekam; pracu
 
 | Nr | Pytanie | Założenie, według którego pracuję | Stan |
 | --- | --- | --- | --- |
-| Z-01 | Czy nazwa repozytorium, a z nią adres aplikacji, zostaje taka, jaką nadał zespół? `06_KRYTERIA_OCENY.md` ocenia neutralność także w adresie i w repozytorium. | Zostaje. Nazwę repozytorium nadaje zespół i ja jej nie zmieniam. Kod nie zawiera nazwy repozytorium (ścieżki względne), więc po zmianie nazwy poprawiam tylko adres w `README.md`. | otwarte |
+| Z-01 | Czy nazwa repozytorium, a z nią adres aplikacji, zostaje taka, jaką nadał zespół? `06_KRYTERIA_OCENY.md` ocenia neutralność także w adresie i w repozytorium. | Zostaje. Nazwę repozytorium nadaje zespół i ja jej nie zmieniam. Kod nie zawiera nazwy repozytorium (ścieżki względne), więc po zmianie nazwy poprawiam tylko adres w `README.md`. | rozstrzygnięte 24 grudnia 2026 r.: zespół zmienił nazwę repozytorium przed pierwszą wysyłką. Adres w `README.md` poprawiony, kod bez zmian. |
 | Z-02 | Na jakim krześle siedzi gracz w scenie 1: zwykłym czy obrotowym? | Zwykłe krzesło, bez obracania się z krzesłem. Wszystko, co ważne w scenie 1, mieści się w zasięgu obrotu samej głowy. | otwarte |
 | Z-03 | Czy w goglach jest zainstalowane OVR Metrics Tool? | Nie ma. Do punktu K2 płynność mierzę trybem `?debug=1`; o OVR Metrics Tool poproszę przy K2. | otwarte |
 

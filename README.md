@@ -4,7 +4,7 @@ Aplikacja WebXR na gogle Meta Quest 3. Dokumentacja startowa jest w `docs/pakiet
 
 ## Adres aplikacji
 
-https://profiteka.github.io/sierpien80-b_fable5.2/
+https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
