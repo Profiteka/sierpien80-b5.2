@@ -1,0 +1,22 @@
+# Zależności
+node_modules/
+
+# Wynik budowania
+dist/
+*.tsbuildinfo
+
+# Pliki lokalne serwera deweloperskiego (certyfikat HTTPS, pamięć podręczna)
+.iwsdk/
+.tmp/
+.temp/
+
+# Środowisko i system
+.env
+.env.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dzienniki
+*.log
