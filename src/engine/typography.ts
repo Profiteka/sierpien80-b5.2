@@ -6,13 +6,21 @@
 /** Jednoliterowe spójniki i przyimki oraz skróty, po których nie łamie się linii. */
 const NO_BREAK_AFTER = /^(?:[aiouwzAIOUWZ]|nr|im\.|ok\.)$/;
 const NUMBER = /^\d+(?:[.,]\d+)?$/;
-const SHORT_UNIT = /^[a-ząćęłńóśźż]{1,8}[.,;:]?$/;
+const SHORT_UNIT = /^[a-ząćęłńóśźż]{1,8}[.,;:]*$/;
+/** Krótka liczba, która należy do poprzedniego słowa („Quest 3”, „scenę 2”). */
+const SHORT_NUMBER = /^\d{1,2}[.,;:!?]*$/;
+const ENDS_WITH_PUNCTUATION = /[.,;:!?]$/;
 
-/** Czy słowo ma zostać w jednej linii z następnym („w kabinie”, „nr 2”, „14 sierpnia”). */
+/**
+ * Czy słowo ma zostać w jednej linii z następnym
+ * („w kabinie”, „nr 2”, „14 sierpnia”, „1980 r.,”, „Quest 3”).
+ */
 export function keepsWithNext(word: string, next: string | undefined): boolean {
   return (
     next !== undefined &&
-    (NO_BREAK_AFTER.test(word) || (NUMBER.test(word) && SHORT_UNIT.test(next)))
+    (NO_BREAK_AFTER.test(word) ||
+      (NUMBER.test(word) && SHORT_UNIT.test(next)) ||
+      (SHORT_NUMBER.test(next) && !ENDS_WITH_PUNCTUATION.test(word)))
   );
 }
 
