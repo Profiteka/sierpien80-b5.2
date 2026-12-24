@@ -1,0 +1,77 @@
+# Rejestr zasobów
+
+Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.md`. Zasady i limity: `docs/pakiet/05_PROTOKOL_PRACY.md`.
+
+## Stan limitów
+
+Stan na 24 grudnia 2026 r., punkt kontrolny K0. Żaden zasób nie został jeszcze wygenerowany.
+
+| Rodzaj | Generator | Wykorzystane | Limit |
+| --- | --- | --- | --- |
+| Tekstury i obrazy pomocnicze | GPT Image 2.6 przez Higgsfield | 0 | 6 |
+| Modele 3D w formacie GLB | Meshy przez Higgsfield | 0 | 6 |
+| Dźwięki tła i efekty | ElevenLabs | 0 | 6 |
+
+Poprawka promptu zużywa limit. Generację nieudaną z winy generatora wolno powtórzyć raz bez zużycia limitu; taki przypadek dostaje dopisek w kolumnie „Uwagi”.
+
+## Zasoby wygenerowane w projekcie
+
+| ID | Plik | Generator | Prompt | Data | Zadanie | Uwagi |
+| --- | --- | --- | --- | --- | --- | --- |
+| – | – | – | – | – | – | Brak wpisów. |
+
+## Obrazy referencyjne
+
+Dziewięć obrazów R1–R9 w `docs/ref/` ma osobny budżet z `docs/pakiet/07_REFERENCJE.md` i osobny rejestr: `docs/ref/POCHODZENIE.md`. Są wzorem wyglądu. Nie trafiają do zbudowanej aplikacji i nie wliczają się do limitów.
+
+## Wspólne nagrania mowy
+
+19 plików MP3 i `manifest.json` w `public/assets/audio/mowa/` pochodzą z pakietu startowego i są takie same dla obu wersji. Nie zostały wygenerowane, nagrane ponownie ani zmienione w tym projekcie. Efekt megafonu dla kwestii M2-01 powstanie w aplikacji, na czystym pliku.
+
+## Zasoby wytworzone w kodzie
+
+Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzowany w przeglądarce nie mają limitu.
+
+| Zasób | Gdzie powstaje | Zadanie |
+| --- | --- | --- |
+| Grafika ekranu startowego: wektorowa sylwetka żurawi i hal o świcie | `src/start/start-art.ts` | T05 |
+| Podłoga sceny testowej z kratką co 1 m i okręgami odległości | `src/scenes/test-scene.ts` | T06 |
+| Tablice, napisy i przyciski: tekst rysowany na płótnie 2D | `src/engine/text-panel.ts` | T06 |
+| Stojak i dźwignia próbna z brył | `src/scenes/test-scene.ts`, `src/engine/lever.ts` | T06 |
+| Dźwięk potwierdzenia wyboru, syntetyzowany w przeglądarce | `src/engine/audio.ts` | T06 |
+
+## Pliki z otwartych bibliotek
+
+Nie są zasobami wytworzonymi w projekcie i nie wliczają się do limitów.
+
+| Pliki | Pochodzenie | Licencja | Do czego służą |
+| --- | --- | --- | --- |
+| `public/assets/fonts/lato-*.woff2`, sześć plików: odmiany 400, 700 i 900, znaki łacińskie i rozszerzone | pakiet `@fontsource/lato` 5.3.1; czcionka Lato, autor Łukasz Dziedzic | SIL Open Font License 1.1, tekst w `public/assets/fonts/LICENCJA-Lato-OFL.txt` | Pismo ekranu startowego i tekstów w scenie |
+| `public/input-profiles/`: modele kontrolerów Touch Plus i dłoni, sześć plików GLB | pakiet `@webxr-input-profiles/assets` 1.0.20 | MIT, tekst w `public/input-profiles/LICENSE.md` | Widoczne kontrolery i dłonie gracza |
+
+## Plan wykorzystania limitów
+
+Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie widać, czego brakuje scenom z brył. Każdy prompt obrazu i modelu będzie zawierał zastrzeżenie: bez napisów, bez logotypów, bez rozpoznawalnych osób.
+
+| ID | Rodzaj | Co | Wzór | Gdzie w aplikacji | Zadanie |
+| --- | --- | --- | --- | --- | --- |
+| M-1 | Model GLB | Żuraw portalowy | R1 | Sąsiednie żurawie w scenie 1, w tym żuraw z syreną; sylwetki w tle sceny 2 | T42 |
+| M-2 | Model GLB | Sekcja kadłuba na zawiesiach | R3 | Ładunek sceny 1 i sekcje na placu składowym | T42 |
+| M-3 | Model GLB | Postać stoczniowca w kombinezonie i kasku, gładka twarz | R6 | Sygnalista, stoczniowcy przy bramie, brat | T42 |
+| M-4 | Model GLB | Postać mieszkanki miasta, gładka twarz | R6 | Rozmówcy i pierwszy plan tłumu w scenie 2 | T42 |
+| M-5 | Model GLB | Postać mieszkańca miasta, gładka twarz | R6 | Rozmówcy i pierwszy plan tłumu w scenie 2 | T42 |
+| M-6 | Model GLB | Zapas: siatka z paczką albo kadłub na pochylni | R7, R4 | Scena 2 albo scena 1 | T42 |
+| O-1 | Obraz | Tekstura blachy stoczniowej z rdzą | R1, R2 | Kabina i konstrukcje stalowe | T42 |
+| O-2 | Obraz | Tekstura placu i dróg | R4, R9 | Podłoże sceny 1 i 2 | T42 |
+| O-3 | Obraz | Arkusz kwiatów do wystroju bramy | R5 | Brama w scenie 2 | T42 |
+| O-4 | Obraz | Niebo o świcie z płaskim horyzontem | R2, R9 | Tło sceny 1 | T42 |
+| O-5 | Obraz | Niebo o zmierzchu z płaskim horyzontem | R5, R8 | Tło sceny 2 | T42 |
+| O-6 | Obraz | Zapas | – | – | T42 |
+| S-1 | Dźwięk | Odgłosy pracy stoczni, pętla | – | Scena 1, etapy S1-1 do S1-3 | T24 |
+| S-2 | Dźwięk | Syrena dźwigowa z oddali | – | Scena 1, etap S1-3 | T24 |
+| S-3 | Dźwięk | Odległy, niezrozumiały głos z głośników, bez słów | – | Scena 1, etap S1-3; tło sceny 2 | T24, T39 |
+| S-4 | Dźwięk | Gwar tłumu, pętla | – | Scena 2 | T39 |
+| S-5 | Dźwięk | Kroki wielu osób | – | Scena 1, etap S1-4; scena 2 | T24, T39 |
+| S-6 | Dźwięk | Zapas | – | – | – |
+
+Pliki źródłowe WAV 48 kHz trafią do repozytorium obok wersji skompresowanych, jeśli generator je udostępni.
