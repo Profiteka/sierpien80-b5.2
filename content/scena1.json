@@ -1,0 +1,128 @@
+{
+  "format": "sierpien80.scena.v1",
+  "id": "scena1",
+  "numer": 1,
+  "tytul": "Świt 14 sierpnia 1980 r., kabina żurawia",
+  "czas_orientacyjny_min": 4,
+  "postawa": "na siedząco",
+  "pomoc": { "podpowiedz_po_s": 15, "powtorka_lektora_po_s": 15 },
+  "etap_poczatkowy": "S1-1",
+  "etapy": [
+    {
+      "id": "S1-1",
+      "nazwa": "Początek zmiany",
+      "czas_orientacyjny": "ok. 40 s",
+      "kwestie": ["L1-01"],
+      "kiedy_dalej": "Po użyciu każdej dźwigni albo po 40 s",
+      "przejscia": [
+        { "zdarzenie": "uzyto_kazdej_dzwigni", "do": "S1-2" },
+        { "po_s": 40, "do": "S1-2" }
+      ]
+    },
+    {
+      "id": "S1-2",
+      "nazwa": "Transport",
+      "czas_orientacyjny": "ok. 60–90 s",
+      "kwestie": ["L1-02"],
+      "kiedy_dalej": "Gdy ładunek jest w połowie drogi albo po 60 s",
+      "przejscia": [
+        { "zdarzenie": "ladunek_w_polowie_drogi", "do": "S1-3" },
+        { "po_s": 60, "do": "S1-3" }
+      ]
+    },
+    {
+      "id": "S1-3",
+      "nazwa": "Stocznia staje",
+      "czas_orientacyjny": "ok. 60 s",
+      "kwestie": ["L1-03", "L1-04", "L1-05"],
+      "kiedy_dalej": "Po odłożeniu ładunku albo po 75 s z pomocą sceny",
+      "przejscia": [
+        { "zdarzenie": "ladunek_odlozony", "do": "S1-4" },
+        { "po_s": 75, "pomoc_sceny": true, "do": "S1-4" }
+      ]
+    },
+    {
+      "id": "S1-4",
+      "nazwa": "Pochód",
+      "czas_orientacyjny": "ok. 50 s",
+      "kwestie": ["L1-06", "L1-07"],
+      "kiedy_dalej": "Po L1-07",
+      "przejscia": [
+        { "zdarzenie": "koniec_kwestii:L1-07", "do": "S1-5" }
+      ]
+    },
+    {
+      "id": "S1-5",
+      "nazwa": "Plansza",
+      "czas_orientacyjny": "bez limitu",
+      "kwestie": [],
+      "kiedy_dalej": "Na żądanie gracza",
+      "przejscia": [
+        { "zdarzenie": "wybrano:Dalej", "do": "@nastepna_scena" },
+        { "zdarzenie": "wybrano:Jeszcze raz", "do": "@od_poczatku" }
+      ]
+    }
+  ],
+  "teksty": {
+    "L1-01": {
+      "kto": "lektor",
+      "tekst": "Czwartek, 14 sierpnia 1980 roku. Stocznia Gdańska imienia Lenina. Szósta rano. Zaczynasz zmianę w kabinie żurawia.",
+      "podstawa": ["F1-01", "fikcja"]
+    },
+    "L1-02": {
+      "kto": "lektor",
+      "tekst": "Na haku wisi sekcja kadłuba. Przenieś ją nad pochylnię i opuść na podpory. Sygnalista na dole pokaże ci kierunek.",
+      "podstawa": ["fikcja"]
+    },
+    "L1-03": {
+      "kto": "lektor",
+      "tekst": "Na dole coś się zmienia. Zaraz po szóstej pracy nie podejmują wydziały K-1, K-3, C-5 i wydziały silnikowe.",
+      "podstawa": ["F1-02"]
+    },
+    "L1-04": {
+      "kto": "lektor",
+      "tekst": "To syrena dźwigowa. Tego dnia obwieściła strajk.",
+      "podstawa": ["F1-05"]
+    },
+    "L1-05": {
+      "kto": "lektor",
+      "tekst": "Opuść ładunek na podpory i zatrzymaj żuraw.",
+      "podstawa": ["fikcja"]
+    },
+    "L1-06": {
+      "kto": "lektor",
+      "tekst": "Robotnicy tworzą pochód i idą w stronę bramy numer dwa.",
+      "podstawa": ["F1-05"]
+    },
+    "L1-07": {
+      "kto": "lektor",
+      "tekst": "Na placu między bramą a dyrekcją zebrało się ponad dziesięć tysięcy robotników. Oddali hołd poległym w grudniu 1970 roku i zaśpiewali hymn. Do południa strajkowała prawie cała stocznia.",
+      "podstawa": ["F1-06", "F1-02"]
+    }
+  },
+  "plansza": {
+    "sekcje": [
+      {
+        "naglowek": "Co było prawdą",
+        "punkty": [
+          "14 sierpnia 1980 r. o 6.00 w Stoczni Gdańskiej im. Lenina zaczął się strajk. Pracy nie podjęły wydziały K-1, K-3, C-5 i wydziały silnikowe. (IPN)",
+          "Strajk obwieściła syrena dźwigowa. Robotnicy utworzyli pochód i poszli w kierunku bramy nr 2. („Wprost”)",
+          "Na placu zebrało się ponad 10 tys. robotników. Oddali hołd poległym w Grudniu 1970 i zaśpiewali hymn. („Wprost”)",
+          "Pierwszym żądaniem było przywrócenie do pracy Anny Walentynowicz, suwnicowej z wydziału W-2. (IPN, „Wolność i Solidarność”)"
+        ]
+      },
+      {
+        "naglowek": "Co było fikcją",
+        "punkty": [
+          "Operator żurawia, zlecenie transportu i sygnalista. Układ stoczni jest poglądowy. Scena skraca kilka godzin do czterech minut."
+        ]
+      }
+    ],
+    "zobacz": { "etykieta": "Zobacz w ECS:", "tekst": "suwnicę, na której pracowała Anna Walentynowicz." },
+    "podstawa": ["F1-01", "F1-02", "F1-05", "F1-06", "F1-09", "F1-10"],
+    "przyciski": [
+      { "napis": "Dalej", "zdarzenie": "wybrano:Dalej" },
+      { "napis": "Jeszcze raz", "zdarzenie": "wybrano:Jeszcze raz" }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "format": "sierpien80.interfejs.v1",
+  "start": {
+    "wprowadzenie": "Demo VR na gogle Meta Quest 3. Dwie sceny, razem ok. 7 minut.",
+    "naglowek_scen": "Wybierz scenę",
+    "etykiety_scen": { "scena1": "Scena 1", "scena2": "Scena 2", "test": "Scena testowa" },
+    "opis_sceny": "ok. {min} min · {postawa}",
+    "scena_testowa": {
+      "tytul": "Sprawdzenie gogli i kontrolerów",
+      "opis": "ok. 2 min · na siedząco albo na stojąco"
+    },
+    "w_budowie": "w budowie",
+    "przycisk_wejscia": "Wejdź do VR",
+    "stan": {
+      "ladowanie": "Ładowanie…",
+      "gotowe": "Wybierz scenę i naciśnij „Wejdź do VR”.",
+      "brak_vr": "Ta przeglądarka nie obsługuje VR. Otwórz ten adres w przeglądarce Meta Quest na goglach Meta Quest 3.",
+      "uruchamianie": "Uruchamianie VR…",
+      "blad_wejscia": "Nie udało się uruchomić VR. Spróbuj jeszcze raz.",
+      "blad_ladowania": "Nie udało się załadować aplikacji. Odśwież stronę.",
+      "po_scenie": "Scena zakończona. Możesz wybrać następną.",
+      "scena_w_budowie": "{scena} jest w budowie. Wybrano scenę testową."
+    },
+    "naglowek_sterowania": "Sterowanie",
+    "sterowanie": [
+      "Spust pod palcem wskazującym: wskaż promieniem i wybierz.",
+      "Przycisk chwytu pod palcem środkowym: chwyć dźwignię albo przedmiot.",
+      "Żeby przerwać scenę, przytrzymaj przez sekundę przycisk B albo Y.",
+      "Nie musisz chodzić. Scenę 1 przechodzisz na siedząco, scenę 2 na stojąco albo na siedząco."
+    ],
+    "stopka": "wydanie {wydanie} · {commit}",
+    "podglad": "Podgląd bez gogli (diagnostyka)",
+    "koniec_podgladu": "Zamknij podgląd"
+  },
+  "przerwanie": {
+    "pytanie": "Przerwać scenę?",
+    "tak": "Wróć do ekranu startowego",
+    "nie": "Zostań w scenie"
+  },
+  "test": {
+    "etap": "TEST",
+    "tytul": "Scena testowa",
+    "wstep": "To miejsce służy do sprawdzenia gogli. Nie jest częścią opowieści.",
+    "probka": "Zażółć gęślą jaźń 0123456789",
+    "pytanie_o_probki": "Która linia jest najmniejszą, którą czytasz wygodnie: A, B czy C?",
+    "instrukcje": [
+      "1. Wskaż promieniem przycisk „Próba dźwięku i napisów” i naciśnij spust.",
+      "2. Dźwignia po prawej: zbliż dłoń do gałki, przytrzymaj chwyt albo spust i przesuń.",
+      "3. Przerwanie sceny: przytrzymaj przycisk B albo Y przez sekundę."
+    ],
+    "przycisk_dzwieku": "Próba dźwięku i napisów",
+    "przycisk_wyjscia": "Wróć do ekranu startowego",
+    "kwestia_probna": "L1-01",
+    "dzwignia": "Dźwignia próbna",
+    "odleglosci": ["1 m", "2 m"]
+  }
+}
