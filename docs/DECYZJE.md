@@ -106,6 +106,13 @@ Pytania zadane studentowi po prompcie startowym. Na odpowiedź nie czekam; pracu
 - **Decyzja:** wektorowa sylwetka żurawi i hal o świcie, narysowana w kodzie. Bez napisów, symboli i postaci.
 - **Dlaczego:** grafika wektorowa nie zużywa limitu obrazów i waży kilka kilobajtów.
 
+### D-21. Ekran startowy mieści się w domyślnym oknie przeglądarki gogli
+
+- **Źródło:** Meta, „Browser specifications”, https://developers.meta.com/vr/documentation/web/browser-specs/ (odczyt 24 grudnia 2026 r., kopia strony z 12 października 2026 r.). Strona podaje jako przykład, nie jako gwarancję: okno domyślne 1280 × 670 pikseli, najmniejsze 500 × 495, największe 2000 × 1070.
+- **Decyzja:** tytuł, oznaczenie wersji, wybór sceny i przycisk „Wejdź do VR” są widoczne bez przewijania w oknie 1280 × 670 i w niższym, do 1280 × 600. W mniejszym oknie strona się przewija. Nakładka diagnostyczna ma ograniczoną szerokość, żeby nie zasłaniała tytułu ani kart scen, i używa dołączonej czcionki Lato.
+- **Dlaczego:** osoba w goglach ma trafić w przycisk wejścia bez szukania go na stronie.
+- **Sprawdzone:** pomiar zbudowanej strony, wynik w `docs/TESTY.md`.
+
 ## Dane, kod i repozytorium
 
 ### D-17. Jedno źródło tekstów i automatyczna kontrola

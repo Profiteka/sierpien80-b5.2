@@ -19,9 +19,11 @@ Co zrobiono w każdym cyklu. Najnowszy cykl jest na końcu.
 - Jawne ustawianie częstotliwości odświeżania sesji i parametr `?hz=`.
 - Automatyczne wdrożenie na GitHub Pages: `.github/workflows/pages.yml`.
 - `README.md` z adresem, uruchomieniem, wdrożeniem i licencjami bibliotek; polecenia w `AGENTS.md`.
-- Pliki robocze: `PLAN.md` (T01–T48), `DECYZJE.md` (D-01–D-20, założenia Z-01–Z-03), `ZASOBY.md`, `FAKTY_UZYTE.md`, `DO_KONSULTANTA.md` (K-01–K-12), `TESTY.md`.
+- Pliki robocze: `PLAN.md` (T01–T48), `DECYZJE.md` (D-01–D-21, założenia Z-01–Z-03), `ZASOBY.md`, `FAKTY_UZYTE.md`, `DO_KONSULTANTA.md` (K-01–K-12), `TESTY.md`.
 
-**Sprawdzone bez gogli:** kontrola tekstów zgodna (4703 znaki, 34 teksty w rejestrze faktów), dwie próby negatywne kontroli tekstów, kontrola typów, budowanie (`dist/` 6,0 MB), zbudowana strona w podkatalogu jak na GitHub Pages, przebieg w emulatorze gogli (10 z 10 kontroli), neutralność nazw. Szczegóły i lista tego, czego nie da się sprawdzić bez gogli: `docs/TESTY.md`.
+**Sprawdzone bez gogli:** kontrola tekstów zgodna (4703 znaki, 34 teksty w rejestrze faktów), dwie próby negatywne kontroli tekstów, kontrola typów, budowanie (`dist/` 6,0 MB), zbudowana strona w podkatalogu jak na GitHub Pages, ekran startowy w oknie przeglądarki gogli 1280 × 670, przebieg w emulatorze gogli (10 z 10 kontroli), neutralność nazw. Szczegóły i lista tego, czego nie da się sprawdzić bez gogli: `docs/TESTY.md`.
+
+**Poprawione po własnych kontrolach:** łamanie wierszy na ekranie startowym (liczby i skróty odrywały się od swoich słów) oraz nakładka diagnostyczna, która po zakończonej scenie zasłaniała koniec tytułu.
 
 **Przebieg pracy:**
 
@@ -50,7 +52,9 @@ Co zrobiono w każdym cyklu. Najnowszy cykl jest na końcu.
 | `da28ec9` | Rejestr faktów i jego kontrola przy budowaniu |
 | `0b0ec16` | Plan zadań T01–T48 i decyzje projektowe |
 | `a1dc51e` | Łamanie wierszy: krótkie liczby i skróty zostają przy swoich słowach |
-| ten commit | Rejestr zasobów, pytania do konsultanta, testy i dziennik cyklu 1 |
+| `3f0f50b` | Rejestr zasobów, pytania do konsultanta, testy i dziennik cyklu 1 |
+| `5288db6` | Nakładka diagnostyczna: węższa, z dołączoną czcionką, nie zasłania tytułu |
+| ten commit | Okno przeglądarki gogli: decyzja D-21 i wynik pomiaru w testach |
 
 **Otwarte sprawy:**
 
