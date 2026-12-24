@@ -1,0 +1,65 @@
+# Buduje aplikację i publikuje ją na GitHub Pages po każdym pushu do gałęzi main.
+# Budowanie zaczyna się od porównania tekstów z docs/pakiet/03_SCENY.md: gdy teksty
+# się różnią, wdrożenie się nie odbywa.
+#
+# Jednorazowo w repozytorium: Settings → Pages → Build and deployment → Source: GitHub Actions.
+
+name: Budowanie i wdrożenie
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Jedno wdrożenie naraz; rozpoczętego wdrożenia nie przerywamy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Budowanie
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v6
+
+      - name: Node.js w wersji z pliku .nvmrc
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalacja zależności
+        run: npm ci
+
+      - name: Kontrola tekstów, kontrola typów i budowanie
+        run: npm run build
+
+      - name: Rozmiar aplikacji
+        run: du -sh dist
+
+      - name: Konfiguracja GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Paczka dla GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Wdrożenie
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publikacja na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
