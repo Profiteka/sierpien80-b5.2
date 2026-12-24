@@ -1,0 +1,119 @@
+# Plan pracy
+
+Zadania T01–T48 na całą pracę, pogrupowane w punkty kontrolne K0–K5 z `docs/pakiet/05_PROTOKOL_PRACY.md`. Każde zadanie ma test odbioru i szacowany czas studenta. Plan aktualizuję po każdym cyklu.
+
+- **Czas studenta** przy zadaniu to minuty testu w goglach. Zadania z czasem 0 sprawdzam sam, bez gogli.
+- **Stan:** `zrobione` (sprawdzone przeze mnie), `do testu` (gotowe, czeka na gogle), `zaliczone` (potwierdzone w goglach), `w toku`, `do zrobienia`.
+- Jeden test w goglach trwa najwyżej 10 minut. Kilka zadań łączę w jeden przebieg i proszę o test dopiero wtedy, gdy jest co oglądać.
+
+## Budżet czasu i cykli
+
+Limit pierwszej rundy: 5 godzin czasu studenta i najwyżej 12 cykli. Na jeden cykl liczę ok. 22 minuty studenta: 6 minut czytania odpowiedzi, do 10 minut testu, 6 minut raportu.
+
+| Punkt | Co musi działać na Quest 3 | Limit narastająco | Planowane cykle | Planowany czas narastająco |
+| --- | --- | --- | --- | --- |
+| K0 | Adres HTTPS, ekran startowy, wejście do VR, pusta scena testowa | 0:45 | 1 | 0:30 |
+| K1 | Scena 1 z prostych brył: kabina na wysokości, dźwignie, ładunek z placu na podpory | 1:45 | 2 i 3 | 1:15 |
+| K2 | Scena 1 w całości: etapy S1-1 do S1-5, mowa, syrena, pochód, plansza | 2:45 | 4 i 5 | 2:00 |
+| K3 | Scena 2 z prostych brył: brama, tłum, wskazywanie rozmówców | 3:30 | 6 i 7 | 2:45 |
+| K4 | Scena 2 w całości: etapy S2-1 do S2-5 | 4:15 | 8 i 9 | 3:30 |
+| K5 | Wersja do oceny: zasoby docelowe, płynność, komplet `docs/`, tag `v-ocena` | 5:00 | 10 i 11 | 4:15 |
+
+Cykl 12 i 45 minut zostają w zapasie na poprawki po testach. Czas faktycznie zużyty podaje student w każdym raporcie; wpisuję go do `docs/DZIENNIK.md`.
+
+## K0. Adres, ekran startowy, wejście do VR, scena testowa
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T01 | Obejrzenie obrazów referencyjnych R1–R9 i wnioski dla obu scen | Wnioski są w `docs/DECYZJE.md`. Nie powstał żaden nowy obraz. | 0 min | zrobione |
+| T02 | Projekt: zestaw IWSDK, Vite, TypeScript i struktura repozytorium z `04_WYMAGANIA_TECHNICZNE.md` | `npm ci` i `npm run build` kończą się bez błędów na czystej kopii repozytorium. | 0 min | zrobione |
+| T03 | Teksty obu scen w `content/*.json` i automatyczne porównanie z `03_SCENY.md` | `npm run sprawdz` wypisuje „WYNIK: ZGODNE”. Zmiana jednego znaku w danych daje „WYNIK: RÓŻNICE” i zatrzymuje budowanie. | 0 min | zrobione |
+| T04 | Automatyczne wdrożenie na GitHub Pages i adres w `README.md` | Po pushu do `main` zadanie „Budowanie i wdrożenie” kończy się powodzeniem. Adres z `README.md` otwiera w goglach ekran startowy przez HTTPS, a stopka pokazuje skrót najnowszego commita. | 2 min | do testu |
+| T05 | Ekran startowy: tytuł, oznaczenie wersji, wybór sceny, przycisk wejścia do VR, informacja o sterowaniu | W przeglądarce gogli widać tytuł „Sierpień 80 – demo”, oznaczenie „Wersja B”, trzy karty scen (sceny 1 i 2 z dopiskiem „w budowie”), przycisk „Wejdź do VR” i cztery wiersze o sterowaniu. Przycisk jest widoczny bez przewijania. | 1 min | do testu |
+| T06 | Wejście do VR i scena testowa: podłoga ze skalą, tablica z próbkami pisma, przyciski wybierane promieniem, próba mowy z napisami, dźwignia próbna | Po „Wejdź do VR” obraz się rozjaśnia, podłoga jest pod stopami, tablica stoi ok. 2 m przed graczem. Próbki pisma A, B i C dają się ocenić. Przycisk „Próba dźwięku i napisów” odtwarza kwestię lektora z napisami pod tablicą. Dźwignia daje się chwycić, znacznik przy pełnym wychyleniu robi się zielony, a po puszczeniu dźwignia wraca do środka. | 4 min | do testu |
+| T07 | Przerwanie sceny i powrót do ekranu startowego | Przytrzymanie B albo Y przez sekundę pokazuje pytanie „Przerwać scenę?”. „Zostań w scenie” zamyka pytanie. „Wróć do ekranu startowego” kończy sesję i pokazuje ekran startowy z komunikatem „Scena zakończona. Możesz wybrać następną.”. | 1 min | do testu |
+| T08 | Tryb diagnostyczny `?debug=1` | Panel po lewej stronie gracza pokazuje klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania z listą dostępnych, wywołania rysowania, trójkąty, etap i błędy JavaScript. Po wyjściu ze sceny nakładka na stronie pokazuje podsumowanie ostatniej sceny. | 2 min | do testu |
+| T09 | Pliki robocze w `docs/`: PLAN, DZIENNIK, DECYZJE, ZASOBY, FAKTY_UZYTE, DO_KONSULTANTA, TESTY | Pliki są w repozytorium. `npm run sprawdz` potwierdza, że każdy tekst scen ma wiersz w `docs/FAKTY_UZYTE.md`. | 0 min | zrobione |
+
+Zaliczenie K0: T04–T08 potwierdzone w goglach, średnio co najmniej 72 kl./s w scenie testowej, brak błędów JavaScript. Po zaliczeniu tag `k0`.
+
+## K1. Scena 1 z prostych brył
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T10 | Automat stanów scen: etapy, przejścia, limity czasu i pomoc czytane z `content/scena*.json`; parametr `?skip=` | Adres z `?scene=1&skip=S1-3&debug=1` zaczyna scenę od etapu S1-3 i panel pokazuje tę nazwę. Scena zostawiona bez ruchu sama przechodzi przez kolejne etapy w czasach z danych. | 1 min | do zrobienia |
+| T11 | Kabina z brył na wysokości: podłoga, ramy okien, pulpit, fotel; oczy siedzącego gracza 30–35 m nad ziemią | Siedzę w kabinie, podłoga jest pod stopami, ramy okien i pulpit widzę przez cały czas, horyzont stoi nieruchomo. Panel diagnostyczny pokazuje wysokość oczu nad ziemią między 30 a 35 m. | 2 min | do zrobienia |
+| T12 | Otoczenie z brył: plac składowy po lewej, pochylnia z kadłubem po prawej, hale ok. 80 m po lewej, woda w oddali, brama i plac ok. 250 m na wprost | Z kabiny rozpoznaję plac po lewej, pochylnię po prawej i bramę daleko na wprost. Nic nie miga i nie znika przy ruchu głową. | 1 min | do zrobienia |
+| T13 | Żuraw: obrót, wysięg, hak w górę i w dół; obrót bezpieczny dla błędnika | Po minucie obracania żurawia oceniam nudności na 0 albo 1 w skali 0–3. Obraz nie szarpie. Uzasadnienie sposobu obrotu jest w `docs/DECYZJE.md`. | 2 min | do zrobienia |
+| T14 | Dźwignie w kabinie chwytane kontrolerami, najwyżej trzy funkcje, z podpisami i podświetleniem | Bez pomocy z zewnątrz chwytam każdą dźwignię i po pół minucie wiem, co robi każda z nich. | 2 min | do zrobienia |
+| T15 | Ładunek: sekcja kadłuba ok. 10 × 6 × 4 m na zawiesiach; start na placu ok. 28 m od osi żurawia po lewej, cel na podporach ok. 30 m od osi po prawej; tolerancja 1,5 m i 10° | Przenoszę sekcję z placu nad pochylnię i odkładam ją na podpory. Scena wyraźnie potwierdza odłożenie. | 3 min | do zrobienia |
+| T16 | Pomoc przy transporcie: znacznik celu, podpowiedź kierunku po 15 s, powtórka polecenia po kolejnych 15 s, dokończenie przez scenę po limicie czasu | Gdy puszczę dźwignie w etapie S1-3, po 15 s widzę podpowiedź, a po 75 s scena sama odkłada ładunek i idzie dalej. | 2 min | do zrobienia |
+| T17 | Sygnalista na dole z brył pokazuje rękami kierunek | Widzę sygnalistę z kabiny i rozumiem, w którą stronę mam prowadzić ładunek. | 1 min | do zrobienia |
+| T18 | Pomiar płynności sceny z brył i wybór częstotliwości odświeżania | Po dwóch minutach w scenie panel pokazuje średnio co najmniej 72 kl./s, 1% najgorszych co najmniej 60 i mniej niż 100 wywołań rysowania. | 2 min | do zrobienia |
+
+Zaliczenie K1: kabina na wysokości bez nudności, dźwignie zrozumiałe bez pomocy, ładunek przeniesiony z placu na podpory. Test w dwóch cyklach: T11–T14, potem T10 i T15–T18. Po zaliczeniu tag `k1`.
+
+## K2. Scena 1 w całości
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T19 | Etap S1-1: lektor L1-01 z napisami zakotwiczonymi w kabinie, krótka nauka dźwigni | Słyszę L1-01 i czytam napisy w stałym miejscu kabiny. Po użyciu każdej dźwigni albo po 40 s scena idzie dalej. | 1 min | do zrobienia |
+| T20 | Etap S1-2: lektor L1-02 i transport z sygnalistą | Po L1-02 wiem, co przenieść i dokąd. Scena idzie dalej, gdy ładunek jest w połowie drogi, albo po 60 s. | 2 min | do zrobienia |
+| T21 | Etap S1-3: cichną odgłosy pracy, kilkadziesiąt postaci odkłada narzędzia i zbiera się w grupach, L1-03, syrena z innego żurawia 80–150 m od gracza, L1-04, L1-05 | Słyszę, jak cichną odgłosy pracy, a potem syrenę z wyraźnego kierunku. Syrena nie jest boleśnie głośna. Widzę ludzi zbierających się w grupach. | 2 min | do zrobienia |
+| T22 | Etap S1-4: pochód kilkuset postaci w stronę bramy i wrażenie tysięcy w oddali, L1-06, L1-07 | Widzę pochód idący w stronę bramy. Płynność nie spada. | 2 min | do zrobienia |
+| T23 | Etap S1-5: plansza końcowa sceny 1 z przyciskami „Dalej” i „Jeszcze raz”; w trybie diagnostycznym średnia i 1% najgorszych klatek całej sceny | Plansza jest czytelna z miejsca, a oba przyciski działają. Zgodność tekstu z `03_SCENY.md` potwierdza `npm run sprawdz`. | 2 min | do zrobienia |
+| T24 | Dźwięk sceny 1: odgłosy pracy, wyciszenie, syrena, odległy niezrozumiały głos z głośników bez słów; wyrównana głośność | Mowa lektora jest zrozumiała na tle każdego dźwięku. Nie ma nagrania hymnu ani zrozumiałych słów z głośników. | 0 min | do zrobienia |
+| T25 | Postacie tłumu: stylizowane, bez rysów twarzy, rysowane instancjami | Z kabiny odróżniam ludzi od tła. Żadna postać nie ma twarzy. Liczba wywołań rysowania zostaje poniżej 100. | 0 min | do zrobienia |
+| T26 | Pełne przejście sceny 1 bez pomocy, z wygaszeniami między etapami | Przechodzę scenę 1 od ekranu startowego do planszy bez pomocy z zewnątrz w ok. 4 minuty. Wszystkie punkty listy „Test odbioru sceny 1” z `03_SCENY.md` mają odpowiedź „tak”. | 5 min | do zrobienia |
+| T27 | Płynność sceny 1 w całości | Plansza końcowa w trybie `?debug=1` pokazuje średnio co najmniej 72 kl./s i 1% najgorszych co najmniej 60. | 1 min | do zrobienia |
+
+Zaliczenie K2: T26 i T27. Test w dwóch cyklach: etapy z parametrem `?skip=`, potem jedno pełne przejście. Po zaliczeniu tag `k2`.
+
+## K3. Scena 2 z prostych brył
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T28 | Przestrzeń sceny 2 z brył: brama dwuskrzydłowa z prętów ok. 8 × 3 m, słupy, biuro przepustek po prawej, dwie jasne płyty z nieczytelnymi liniami, głośniki tubowe na słupie; gracz ok. 5 m przed bramą | Stoję ok. 5 m przed zamkniętą bramą i mogę się obracać w miejscu. Proporcje wyglądają naturalnie. Na płytach nie da się niczego przeczytać. | 2 min | do zrobienia |
+| T29 | Światło zmierzchu: granatowe niebo, ciepłe światło lamp i żarówek | Scena jest wieczorna, ale wszystko, co ważne, widać wyraźnie. Nic nie błyska. | 1 min | do zrobienia |
+| T30 | Tłum instancjami: 150–300 postaci przed bramą, 15–25 stoczniowców w kaskach i kombinezonach za bramą | Stoję w tłumie i nikt nie stoi w moim miejscu. Średnio co najmniej 72 kl./s. | 2 min | do zrobienia |
+| T31 | Dwunastu rozmówców w promieniu 2–6 m od gracza: wyraźne wyróżnienie, wskazywanie promieniem i spustem | Bez podpowiedzi widzę, kogo mogę wskazać. Wskazanie i spust dają potwierdzenie: podświetlenie, dźwięk i wibrację. | 3 min | do zrobienia |
+| T32 | Paczka w dłoni gracza i krata bramy | Trzymam paczkę w dłoni. Dłoń z paczką mieści się między prętami. | 2 min | do zrobienia |
+
+Zaliczenie K3: T28–T32 potwierdzone w goglach. Po zaliczeniu tag `k3`.
+
+## K4. Scena 2 w całości
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T33 | Etap S2-1: gwar, L2-01, L2-02 | Słyszę i czytam obie kwestie. Po L2-02 scena idzie dalej. | 1 min | do zrobienia |
+| T34 | Etap S2-2: L2-03, rozmowy N2-01 i N2-02 w tłumie, N2-03 i N2-04 przy bramie; pomoc po 75 s | Rozumiem, że mam pytać ludzi. Mieszkańcy odsyłają mnie do stoczniowców przy bramie. Gdy nikogo nie wskażę, scena pomaga i idzie dalej. | 2 min | do zrobienia |
+| T35 | Etap S2-3: wezwanie M2-01 z efektem megafonu z kierunku głośników, kartki bez czytelnej treści przechodzące z rąk do rąk, L2-04 | Słyszę wezwanie z kierunku głośników. Na kartkach nie da się niczego przeczytać. | 1 min | do zrobienia |
+| T36 | Etap S2-4: brat podchodzi do kraty i macha, L2-05, przekazanie paczki przez kratę, N2-05, L2-06 | Widzę, kto jest bratem. Podaję paczkę, wsuwając dłoń między pręty, i scena to potwierdza. | 2 min | do zrobienia |
+| T37 | Etap S2-5: plansza końcowa sceny 2 z przyciskami „Zakończ” i „Jeszcze raz” | Plansza jest czytelna z miejsca, a oba przyciski działają. Zgodność tekstu potwierdza `npm run sprawdz`. | 1 min | do zrobienia |
+| T38 | Wystrój bramy: kwiaty, wianek z kolorowych żarówek, dwie ramy z uproszczonym, nieczytelnym wypełnieniem | Widzę kwiaty i kolorowe żarówki. W ramach nie da się rozpoznać żadnego wizerunku. | 1 min | do zrobienia |
+| T39 | Dźwięk sceny 2: gwar tłumu, kroki, odległe głosy z megafonu bez słów poza M2-01 | Mowa jest zrozumiała na tle gwaru. Poza M2-01 z megafonu nie padają zrozumiałe słowa. | 0 min | do zrobienia |
+| T40 | Pełne przejście sceny 2 bez pomocy | Przechodzę scenę 2 od ekranu startowego do planszy bez pomocy z zewnątrz w ok. 3 minuty. Wszystkie punkty listy „Test odbioru sceny 2” z `03_SCENY.md` mają odpowiedź „tak”. | 4 min | do zrobienia |
+| T41 | Płynność sceny 2 w całości | Plansza końcowa w trybie `?debug=1` pokazuje średnio co najmniej 72 kl./s i 1% najgorszych co najmniej 60. | 1 min | do zrobienia |
+
+Zaliczenie K4: T40 i T41. Po zaliczeniu tag `k4`.
+
+## K5. Wersja do oceny
+
+| ID | Zadanie | Test odbioru | Czas studenta | Stan |
+| --- | --- | --- | --- | --- |
+| T42 | Zasoby docelowe w limitach z `05_PROTOKOL_PRACY.md`: modele GLB, tekstury i dźwięki według planu w `docs/ZASOBY.md` | Każdy zasób ma wpis w `docs/ZASOBY.md`. Modele są w GLB: metry, oś Y w górę, materiały PBR. Tekstury mają najwyżej 2048 × 2048. Nigdzie nie ma napisów, logotypów ani twarzy. | 3 min | do zrobienia |
+| T43 | Światło i nastrój według obrazów referencyjnych: świt w scenie 1, zmierzch w scenie 2 | Obie sceny oceniam jako spójne wizualnie. Napisy i plansze pozostają czytelne. | 2 min | do zrobienia |
+| T44 | Zrozumiałość dla osoby bez doświadczenia w VR | Osoba, która nie zna aplikacji, przechodzi obie sceny bez podpowiedzi z zewnątrz. | 8 min | do zrobienia |
+| T45 | Przejścia: „Dalej” po scenie 1 uruchamia scenę 2, każda scena startuje osobno i daje się przerwać | Każda ścieżka kończy się planszą albo ekranem startowym. Nigdzie nie utknąłem. | 2 min | do zrobienia |
+| T46 | Płynność, rozmiar i ładowanie | Obie sceny średnio co najmniej 72 kl./s w `?debug=1` i w OVR Metrics Tool, mniej niż 100 wywołań rysowania, aplikacja do 80 MB, pierwsze ładowanie do 20 s. | 4 min | do zrobienia |
+| T47 | Komplet dokumentacji: `README.md`, wszystkie pliki w `docs/`, `docs/PRZENOSZENIE.md` z automatem stanów, listą zasobów i mapowaniem interakcji na Unity i Unreal | Osoba trzecia uruchamia i wdraża projekt według `README.md` w 15 minut. Lista „Definicja ukończenia” z `01_BRIEF.md` jest odhaczona w `docs/TESTY.md`. | 0 min | do zrobienia |
+| T48 | Zamrożenie po prompcie „ZAMROŻENIE”: lista znanych błędów, kontrola tekstów i neutralności nazw, tag `v-ocena` | Tag `v-ocena` jest w repozytorium, a wdrożona wersja pochodzi z tego commita. | 1 min | do zrobienia |
+
+## Co uproszczę, gdy punkt się spóźni
+
+Nie upraszczam faktów, napisów ani komfortu. Kolejność cięć:
+
+1. Modele z generatora zastępuję bryłami w tym samym stylu.
+2. Liczbę postaci tłumu obniżam do dolnej granicy z `03_SCENY.md`.
+3. Wystrój i dźwięk tła ograniczam do elementów wymienionych w `03_SCENY.md`.
+4. Śledzenie dłoni zostaje poza zakresem; kontrolery są podstawą.
