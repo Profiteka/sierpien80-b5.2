@@ -1,0 +1,26 @@
+/**
+ * Lista scen i ich dostępność. Mały moduł bez zależności od biblioteki 3D:
+ * korzysta z niego ekran startowy, zanim wczyta się reszta aplikacji.
+ */
+import type { SceneId } from '../params';
+
+export interface SceneEntry {
+  readonly id: SceneId;
+  /** Czy scenę można już uruchomić. Sceny w budowie są widoczne, ale nieaktywne. */
+  readonly available: boolean;
+}
+
+export const SCENE_CATALOG: readonly SceneEntry[] = [
+  { id: 'scena1', available: false },
+  { id: 'scena2', available: false },
+  { id: 'test', available: true },
+];
+
+export function isSceneAvailable(id: SceneId): boolean {
+  return SCENE_CATALOG.some((entry) => entry.id === id && entry.available);
+}
+
+/** Scena wybrana domyślnie, gdy adres nie wskazuje innej albo wskazana jest w budowie. */
+export function defaultScene(): SceneId {
+  return SCENE_CATALOG.find((entry) => entry.available)?.id ?? 'test';
+}
