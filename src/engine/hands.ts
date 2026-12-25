@@ -19,6 +19,8 @@ export class Hand {
   holding = false;
   /** Zaciśnięcie zaczęło się w tej klatce. */
   holdStarted = false;
+  /** Dłoń trzyma dźwignię albo przedmiot; ustawia to obiekt, który został chwycony. */
+  busy = false;
   /** Przycisk B (prawy kontroler) albo Y (lewy) jest wciśnięty. */
   abortPressed = false;
   /** Profil kontrolera zgłoszony przez gogle; pusty dla śledzonej dłoni. */
@@ -65,6 +67,9 @@ export class Hand {
     }
 
     this.holdStarted = this.holding && !wasHolding;
+    if (!this.holding) {
+      this.busy = false;
+    }
   }
 }
 

@@ -22,6 +22,7 @@ import {
 import ui from '../../content/interfejs.json';
 import scene1 from '../../content/scena1.json';
 import { disposeObject } from '../engine/dispose';
+import type { HeadPose } from '../engine/head-pose';
 import { Lever } from '../engine/lever';
 import { UI_COLORS } from '../engine/palette';
 import { RayButton } from '../engine/ray-button';
@@ -41,8 +42,16 @@ const BOARD_DISTANCE = 2.2;
 const SAMPLE_SIZES = [0.04, 0.055, 0.07] as const;
 const SAMPLE_LABELS = ['A', 'B', 'C'] as const;
 
-/** Stojak dźwigni: w zasięgu prawej dłoni osoby siedzącej i stojącej. */
-const LEVER_STAND = { x: 0.4, z: -0.42, height: 0.56 } as const;
+/**
+ * Stojak dźwigni: po prawej, w zasięgu dłoni bez wyciągania ręki (w teście K0 stał za daleko).
+ * `height` to wysokość stojaka dla wzorcowej wysokości oczu; stojak dopasowuje się do gracza.
+ */
+const LEVER_STAND = { x: 0.32, z: -0.34, height: 0.56 } as const;
+/** Długość ramienia dźwigni próbnej (m). */
+const LEVER_LENGTH = 0.22;
+/** Gałka dźwigni stoi tyle metrów poniżej oczu gracza, w podanych granicach wysokości. */
+const KNOB_BELOW_EYES = 0.42;
+const KNOB_HEIGHT_RANGE = [0.7, 1.2] as const;
 /** Zakres ruchu wskaźnika wychylenia dźwigni w metrach. */
 const GAUGE_TRAVEL = 0.08;
 
@@ -53,14 +62,15 @@ export class TestScene implements GameScene {
   private readonly group = new Group();
   private readonly root: Entity;
   private readonly subtitles: Subtitles;
-  private readonly lever = new Lever({ axis: 'z' });
+  private readonly lever = new Lever({ axis: 'z', length: LEVER_LENGTH });
+  private readonly stand = new Group();
   private readonly gaugeMarker: Mesh<BoxGeometry, MeshLambertMaterial>;
   private readonly buttons: RayButton[] = [];
   private readonly panels: TextPanel[] = [];
 
   constructor(private readonly context: SceneContext) {
     this.root = context.world.createTransformEntity(this.group);
-    this.subtitles = new Subtitles(context.audio);
+    this.subtitles = new Subtitles(context.audio, { distance: BOARD_DISTANCE });
 
     this.buildLights();
     this.buildFloor();
@@ -76,11 +86,25 @@ export class TestScene implements GameScene {
     return this.context.audio.preloadSpeech([texts.kwestia_probna]);
   }
 
+  place(head: HeadPose): void {
+    // Podest, tablica i stojak stają wokół miejsca, w którym gracz naprawdę jest.
+    this.group.position.set(head.position.x, 0, head.position.z);
+    this.group.rotation.y = head.yaw;
+    const [lowest, highest] = KNOB_HEIGHT_RANGE;
+    const knob = Math.min(highest, Math.max(lowest, head.position.y - KNOB_BELOW_EYES));
+    this.stand.position.y = knob - (LEVER_STAND.height + 0.03 + LEVER_LENGTH);
+  }
+
   begin(): void {
     // Scena testowa nie ma przebiegu: czeka na działania gracza.
   }
 
+  describe(): string {
+    return '';
+  }
+
   update(deltaSeconds: number): void {
+    this.subtitles.update(deltaSeconds);
     this.lever.update(deltaSeconds, this.context.hands);
     const value = this.lever.value;
     this.gaugeMarker.position.y = value * GAUGE_TRAVEL;
@@ -102,10 +126,12 @@ export class TestScene implements GameScene {
   }
 
   private buildLights(): void {
-    const sky = new HemisphereLight(0xe4ecff, 0x4b4756, 1.4);
+    const sky = new HemisphereLight(0xe4ecff, 0x4b4756, 3);
+    // Kierunek światła nieba wyznacza jego położenie w świecie: wysoko nad sceną zostaje pionowy.
+    sky.position.set(0, 1000, 0);
     const sun = new DirectionalLight(0xfff0dc, 1.8);
     sun.position.set(3, 6, 2);
-    this.group.add(sky, sun);
+    this.group.add(sky, sun, sun.target);
   }
 
   private buildFloor(): void {
@@ -212,14 +238,16 @@ export class TestScene implements GameScene {
   /** Buduje stojak z dźwignią i wskaźnikiem wychylenia. Zwraca ruchomy znacznik wskaźnika. */
   private buildLeverStand(): Mesh<BoxGeometry, MeshLambertMaterial> {
     const { x, z, height } = LEVER_STAND;
-    const stand = new Group();
+    const stand = this.stand;
     stand.position.set(x, 0, z);
 
+    // Korpus sięga pod podłogę, żeby po podniesieniu stojaka nie wisiał w powietrzu.
+    const below = 0.7;
     const body = new Mesh(
-      new BoxGeometry(0.18, height, 0.18),
+      new BoxGeometry(0.18, height + below, 0.18),
       new MeshLambertMaterial({ color: 0x33475c }),
     );
-    body.position.y = height / 2;
+    body.position.y = (height - below) / 2;
     stand.add(body);
 
     this.lever.object.position.y = height + 0.03;

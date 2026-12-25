@@ -12,17 +12,53 @@ import { AudioEngine } from '../engine/audio';
 import { Fade } from '../engine/fade';
 import { installFrameLoop } from '../engine/frame-loop';
 import { Hands } from '../engine/hands';
+import { readHeadPose } from '../engine/head-pose';
 import { loadPanelFonts } from '../engine/text-panel';
 import type { LaunchParams, SceneId } from '../params';
 import { createScene } from '../scenes/factory';
 import type { GameScene, SceneContext } from '../scenes/scene';
 import { AbortControl } from './abort-control';
 
-/** Wynik pomiaru płynności po zakończeniu sceny. */
+/** Wynik pomiaru po zakończeniu sceny. */
 export interface SceneReport {
   scene: SceneId;
   seconds: number;
   frames: FrameSummary;
+  /** Częstotliwość odświeżania sesji w Hz; 0, gdy scena szła bez gogli. */
+  refreshRate: number;
+  /** Największa liczba wywołań rysowania i trójkątów w jednej klatce (oba oczy razem). */
+  maxDrawCalls: number;
+  maxTriangles: number;
+  /** Wysokość oczu gracza nad podłogą w metrach. */
+  eyeHeight: number;
+  /** Ostatni opis stanu podany przez scenę. */
+  note: string;
+}
+
+/**
+ * Tyle klatek aplikacja czeka na świeże położenie głowy, zanim ustawi względem niego scenę.
+ * W pierwszych klatkach sesji gogle potrafią jeszcze nie podawać położenia.
+ */
+const HEAD_SETTLE_FRAMES = 4;
+/**
+ * Scena staje wokół gracza dopiero wtedy, gdy jego głowa jest spokojna: przez tyle sekund
+ * nie odsunęła się dalej niż o podaną odległość. Ktoś, kto właśnie siada, nie zostanie obok
+ * fotela. Po upływie limitu scena staje mimo ruchu.
+ */
+const HEAD_STILL_SECONDS = 0.6;
+const HEAD_STILL_RADIUS = 0.04;
+const HEAD_WAIT_LIMIT_SECONDS = 5;
+
+/** Oczekujące ustawienie sceny względem głowy gracza. */
+interface PendingPlacement {
+  /** Klatki pozostałe do pierwszego wiarygodnego odczytu głowy. */
+  frames: number;
+  /** Czy czekać, aż głowa będzie spokojna (start sceny przy wygaszonym obrazie). */
+  waitForStillHead: boolean;
+  /** Położenie głowy, od którego liczy się spokój. */
+  anchor: Vector3 | null;
+  stillSeconds: number;
+  waitedSeconds: number;
 }
 
 export interface AppEvents {
@@ -41,11 +77,18 @@ export class App {
   private readonly debugPanel: DebugPanel | null;
   private readonly sceneStats = new FrameStats();
   private readonly context: SceneContext;
-  private readonly headPosition = new Vector3();
 
   private scene: GameScene | null = null;
   private sceneRunning = false;
   private sceneSeconds = 0;
+  private maxDrawCalls = 0;
+  private maxTriangles = 0;
+  private eyeHeight = 0;
+  private refreshRate = 0;
+  private sceneNote = '';
+  private placement: PendingPlacement | null = null;
+  private afterPlacement: (() => void) | null = null;
+  private watchedSpace: XRReferenceSpace | null = null;
   /** Rośnie przy każdym starcie i końcu sceny; unieważnia spóźnione kroki asynchroniczne. */
   private runToken = 0;
   private pendingScene: SceneId = 'test';
@@ -90,6 +133,8 @@ export class App {
       diagnostics,
       confirm: () => this.confirm(),
       exit: () => this.leave(),
+      head: () => readHeadPose(world.camera),
+      transition: (change) => this.transition(change),
     };
 
     world.renderer.xr.setFoveation(FOVEATION);
@@ -160,6 +205,8 @@ export class App {
 
   private finishSession(): void {
     const report = this.endScene();
+    this.watchedSpace?.removeEventListener('reset', this.onSpaceReset);
+    this.watchedSpace = null;
     this.abort.close();
     this.audio.stopAll();
     this.debugPanel?.setVisible(false);
@@ -193,9 +240,17 @@ export class App {
     if (token !== this.runToken) {
       return;
     }
+    // Scena staje wokół gracza tam, gdzie on naprawdę siedzi albo stoi.
+    await this.requestPlacement();
+    if (token !== this.runToken) {
+      return;
+    }
 
     this.sceneStats.reset();
     this.sceneSeconds = 0;
+    this.maxDrawCalls = 0;
+    this.maxTriangles = 0;
+    this.sceneNote = '';
     this.sceneRunning = true;
     await this.fade.to(0, FADE_SECONDS);
     if (token !== this.runToken) {
@@ -212,12 +267,116 @@ export class App {
       return null;
     }
     const report: SceneReport | null = this.sceneRunning
-      ? { scene: scene.id, seconds: this.sceneSeconds, frames: this.sceneStats.summary() }
+      ? {
+          scene: scene.id,
+          seconds: this.sceneSeconds,
+          frames: this.sceneStats.summary(),
+          refreshRate: this.refreshRate,
+          maxDrawCalls: this.maxDrawCalls,
+          maxTriangles: this.maxTriangles,
+          eyeHeight: this.eyeHeight,
+          note: this.sceneNote,
+        }
       : null;
     this.scene = null;
     this.sceneRunning = false;
+    this.placement = null;
+    this.afterPlacement = null;
     scene.dispose();
     return report;
+  }
+
+  /** Zmiana przez wygaszenie: ściemnienie, `change`, rozjaśnienie. */
+  private async transition(change: () => void): Promise<void> {
+    const token = this.runToken;
+    await this.fade.to(1, FADE_SECONDS);
+    if (token !== this.runToken) {
+      return;
+    }
+    change();
+    await this.fade.to(0, FADE_SECONDS);
+  }
+
+  /**
+   * Ustawi scenę i panel diagnostyczny względem głowy gracza, gdy tylko głowa będzie spokojna.
+   * Obraz jest w tym czasie wygaszony.
+   */
+  private requestPlacement(): Promise<void> {
+    this.placement = newPlacement(true);
+    return new Promise((resolve) => {
+      const earlier = this.afterPlacement;
+      this.afterPlacement = () => {
+        earlier?.();
+        resolve();
+      };
+    });
+  }
+
+  private placeScene(): void {
+    const head = readHeadPose(this.world.camera);
+    this.scene?.place(head);
+    this.debugPanel?.place(head, this.scene?.debugPanelAngle);
+    this.watchReferenceSpace();
+  }
+
+  /**
+   * Wyśrodkowanie widoku w goglach przesuwa początek układu odniesienia pod gracza.
+   * Scena ustawiona względem poprzedniego położenia głowy musi wtedy stanąć na nowo.
+   */
+  private watchReferenceSpace(): void {
+    const space = this.world.renderer.xr.getReferenceSpace();
+    if (!space || space === this.watchedSpace) {
+      return;
+    }
+    this.watchedSpace?.removeEventListener('reset', this.onSpaceReset);
+    space.addEventListener('reset', this.onSpaceReset);
+    this.watchedSpace = space;
+  }
+
+  private readonly onSpaceReset = (): void => {
+    // Scena jest wtedy widoczna, więc staje na nowo od razu, bez czekania na spokojną głowę.
+    if (this.scene && !this.placement) {
+      this.placement = newPlacement(false);
+    }
+  };
+
+  /** Krok oczekującego ustawienia sceny; po ustawieniu budzi tego, kto na nie czekał. */
+  private stepPlacement(deltaSeconds: number): void {
+    const placement = this.placement;
+    if (!placement) {
+      return;
+    }
+    if (placement.frames > 0) {
+      placement.frames -= 1;
+      return;
+    }
+    if (placement.waitForStillHead && !this.headIsStill(placement, deltaSeconds)) {
+      return;
+    }
+    this.placement = null;
+    this.placeScene();
+    const done = this.afterPlacement;
+    this.afterPlacement = null;
+    done?.();
+  }
+
+  private headIsStill(placement: PendingPlacement, deltaSeconds: number): boolean {
+    const position = readHeadPose(this.world.camera).position;
+    if (!placement.anchor) {
+      placement.anchor = position;
+      return false;
+    }
+    placement.waitedSeconds += deltaSeconds;
+    if (position.distanceTo(placement.anchor) > HEAD_STILL_RADIUS) {
+      placement.anchor = position;
+      placement.stillSeconds = 0;
+    } else {
+      placement.stillSeconds += deltaSeconds;
+    }
+    return (
+      placement.stillSeconds >= HEAD_STILL_SECONDS ||
+      placement.waitedSeconds >= HEAD_WAIT_LIMIT_SECONDS
+    );
   }
 
   private onFrame(deltaSeconds: number): void {
@@ -234,16 +393,21 @@ export class App {
     this.fade.update(deltaSeconds);
 
     if (active) {
+      this.stepPlacement(deltaSeconds);
       if (this.sceneRunning) {
         this.sceneStats.add(frameMs);
         this.sceneSeconds += deltaSeconds;
+        // Licznik obejmuje poprzednią klatkę w całości: w goglach oba oczy razem.
+        const info = this.world.renderer.info.render;
+        this.maxDrawCalls = Math.max(this.maxDrawCalls, info.calls);
+        this.maxTriangles = Math.max(this.maxTriangles, info.triangles);
       }
       this.scene?.update(deltaSeconds);
       this.abort.update(deltaSeconds);
     }
 
+    this.everySecond(frameMs);
     if (this.diagnostics.enabled) {
-      this.updateDiagnostics(frameMs);
       this.debugPanel?.update(deltaSeconds);
     }
   }
@@ -272,8 +436,8 @@ export class App {
     }
   }
 
-  /** Raz na sekundę odświeża wiersze nakładki diagnostycznej. */
-  private updateDiagnostics(frameMs: number): void {
+  /** Raz na sekundę zapisuje stan do podsumowania sceny i odświeża wiersze diagnostyczne. */
+  private everySecond(frameMs: number): void {
     this.secondFrames += 1;
     this.secondMs += frameMs;
     if (this.secondMs < 1000) {
@@ -284,9 +448,18 @@ export class App {
     this.secondMs = 0;
 
     const { diagnostics, world } = this;
+    const session = world.renderer.xr.getSession();
+    if (this.scene && this.sceneRunning) {
+      this.eyeHeight = readHeadPose(world.camera).position.y;
+      this.refreshRate = session?.frameRate ? Math.round(session.frameRate) : 0;
+      this.sceneNote = this.scene.describe();
+    }
+    if (!diagnostics.enabled) {
+      return;
+    }
+
     const summary = this.sceneStats.summary();
     const info = world.renderer.info.render;
-    const session = world.renderer.xr.getSession();
 
     diagnostics.set(
       'klatki',
@@ -307,15 +480,25 @@ export class App {
       'etap',
       this.scene ? `scena: ${this.scene.id} · etap: ${this.scene.stageName}` : 'scena: brak',
     );
+    diagnostics.set('scena', this.scene ? this.sceneNote : '');
     if (session) {
-      world.camera.getWorldPosition(this.headPosition);
       const controller = this.hands.right.profile || this.hands.left.profile || 'brak albo dłonie';
       diagnostics.set(
         'gracz',
-        `oczy: ${this.headPosition.y.toFixed(2).replace('.', ',')} m nad podłogą · kontroler: ${controller}`,
+        `oczy: ${this.eyeHeight.toFixed(2).replace('.', ',')} m nad podłogą · kontroler: ${controller}`,
       );
     } else {
       diagnostics.set('gracz', '');
     }
   }
+}
+
+function newPlacement(waitForStillHead: boolean): PendingPlacement {
+  return {
+    frames: HEAD_SETTLE_FRAMES,
+    waitForStillHead,
+    anchor: null,
+    stillSeconds: 0,
+    waitedSeconds: 0,
+  };
 }

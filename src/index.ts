@@ -57,13 +57,59 @@ async function detectVr(): Promise<boolean> {
   }
 }
 
+/** Wyniki ostatniego przebiegu każdej sceny zostają w przeglądarce do następnego wejścia na stronę. */
+const RESULTS_KEY = 'sierpien80.wyniki';
+
+/** Jeden wiersz z pomiarem sceny, do przepisania do raportu z testu. */
 function describeReport(report: SceneReport): string {
-  const seconds = Math.round(report.seconds);
   const { averageFps, onePercentLowFps } = report.frames;
-  return (
-    `ostatnia scena: ${report.scene} · ${seconds} s · średnio ${formatFps(averageFps)} kl./s · ` +
-    `1% najgorszych ${formatFps(onePercentLowFps)} kl./s`
-  );
+  const parts = [
+    `wynik · ${report.scene}`,
+    `${Math.round(report.seconds)} s`,
+    `średnio ${formatFps(averageFps)} kl./s`,
+    `1% najgorszych ${formatFps(onePercentLowFps)}`,
+    report.refreshRate > 0 ? `${report.refreshRate} Hz` : 'bez gogli',
+    `rysowanie do ${report.maxDrawCalls}`,
+    `trójkąty do ${Math.round(report.maxTriangles / 1000)} tys.`,
+    `oczy ${report.eyeHeight.toFixed(2).replace('.', ',')} m nad podłogą`,
+  ];
+  if (report.note) {
+    parts.push(report.note);
+  }
+  return `${parts.join(' · ')} · ${RELEASE} ${BUILD_ID}`;
+}
+
+function readStoredResults(): Record<string, string> {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(RESULTS_KEY) ?? '{}');
+    if (stored && typeof stored === 'object') {
+      return Object.fromEntries(
+        Object.entries(stored).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string',
+        ),
+      );
+    }
+  } catch {
+    // Brak dostępu do pamięci przeglądarki albo uszkodzony zapis: zaczynamy od pustej listy.
+  }
+  return {};
+}
+
+const results = readStoredResults();
+
+function showResult(scene: string, line: string): void {
+  diagnostics.set(`wynik-${scene}`, line, true);
+}
+
+function storeResult(report: SceneReport): void {
+  const line = describeReport(report);
+  results[report.scene] = line;
+  showResult(report.scene, line);
+  try {
+    window.localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+  } catch {
+    // Wynik zostaje na stronie do jej zamknięcia.
+  }
 }
 
 async function boot(): Promise<void> {
@@ -77,7 +123,7 @@ async function boot(): Promise<void> {
     onSessionEnded(report) {
       previewing = false;
       if (report) {
-        diagnostics.set('ostatnia', describeReport(report));
+        storeResult(report);
       }
       startScreen.show();
       startScreen.setState(vrSupported ? 'afterScene' : 'unsupported');
@@ -91,6 +137,9 @@ async function boot(): Promise<void> {
   const loadSeconds = ((performance.now() - startedAt) / 1000).toFixed(1).replace('.', ',');
   diagnostics.set('ladowanie', `ładowanie aplikacji: ${loadSeconds} s`);
   diagnostics.set('vr', `VR w tej przeglądarce: ${vrSupported ? 'tak' : 'nie'}`);
+  for (const [scene, line] of Object.entries(results)) {
+    showResult(scene, line);
+  }
   startScreen.setState(vrSupported ? 'ready' : 'unsupported');
 }
 

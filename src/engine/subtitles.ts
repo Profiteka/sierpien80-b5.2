@@ -1,36 +1,58 @@
 /**
  * Napisy: panel zakotwiczony w scenie (nie przyklejony do głowy) i odtwarzanie kwestii.
- * Każda wypowiedź ma napisy (03_SCENY.md).
+ * Każda wypowiedź ma napisy (03_SCENY.md). Kwestia pokazuje się porcjami po jednym albo
+ * dwóch zdaniach, w rytm nagrania; treść zostaje co do słowa.
  */
 import { FALLBACK_CHARS_PER_SECOND } from '../config';
 import type { SpokenLine } from '../types/content';
-import type { AudioEngine, Playback } from './audio';
+import type { AudioEngine, SpeechPlayback, SpeechTiming } from './audio';
 import { UI_COLORS } from './palette';
+import { readableSize } from './readability';
+import { splitIntoCues, timeCues } from './speech-timing';
 import { TextPanel } from './text-panel';
 
-/** Wysokość pisma napisów w metrach, dobrana do czytania z 1,5–2 m. */
-export const SUBTITLE_FONT_SIZE = 0.055;
-const SUBTITLE_WIDTH = 1.7;
-/** Miejsce na podpis mówiącego i cztery linie tekstu. */
-const SUBTITLE_HEIGHT = 0.46;
+export interface SubtitleOptions {
+  /** Odległość, z której gracz czyta napisy, w metrach. Od niej zależy wielkość pisma. */
+  distance: number;
+  /** Szerokość panelu w metrach. Domyślnie proporcjonalna do wielkości pisma. */
+  width?: number;
+}
+
 /** Napisy zostają jeszcze chwilę po końcu nagrania (s). */
-const LINGER_SECONDS = 0.5;
+const LINGER_SECONDS = 0.8;
+/** Czas łagodnego pojawienia się porcji (s). */
+const APPEAR_SECONDS = 0.2;
+/** Jasność panelu na początku pojawiania się porcji. */
+const APPEAR_FROM = 0.35;
 
 export class Subtitles {
-  private readonly panel = new TextPanel({
-    width: SUBTITLE_WIDTH,
-    height: SUBTITLE_HEIGHT,
-    padding: 0.035,
-    background: UI_COLORS.panel,
-    radius: 0.025,
-    anchor: 'bottom',
-    contentAlign: 'bottom',
-    fitBackground: true,
-  });
-  private current: Playback | null = null;
+  private readonly panel: TextPanel;
+  private readonly fontSize: number;
+  private current: SpeechPlayback | null = null;
+  private timing: SpeechTiming | null = null;
+  private speaker = '';
+  private cues: string[] = [];
+  private cueStarts: number[] = [];
+  private cueIndex = -1;
+  private appear = 1;
   private hideTimer = 0;
 
-  constructor(private readonly audio: AudioEngine) {
+  constructor(
+    private readonly audio: AudioEngine,
+    options: SubtitleOptions,
+  ) {
+    this.fontSize = readableSize(options.distance);
+    this.panel = new TextPanel({
+      width: options.width ?? this.fontSize * 31,
+      // Miejsce na podpis mówiącego i cztery linie tekstu.
+      height: this.fontSize * 8.4,
+      padding: this.fontSize * 0.64,
+      background: UI_COLORS.panel,
+      radius: this.fontSize * 0.45,
+      anchor: 'bottom',
+      contentAlign: 'bottom',
+      fitBackground: true,
+    });
     this.panel.object.visible = false;
   }
 
@@ -40,18 +62,49 @@ export class Subtitles {
   }
 
   /**
-   * Wypowiada kwestię: pokazuje napisy i odtwarza nagranie.
+   * Wypowiada kwestię: odtwarza nagranie i pokazuje napisy.
    * Zwrócona obietnica spełnia się po zakończeniu kwestii.
    */
   async say(id: string, line: SpokenLine): Promise<void> {
     this.stop();
-    this.show(line);
     const playback = this.audio.playSpeech(id, line.tekst.length / FALLBACK_CHARS_PER_SECOND);
     this.current = playback;
+
+    // Napisy startują razem z dźwiękiem, a nie z chwilą wywołania.
+    const timing = await playback.started;
+    if (this.current !== playback || !timing) {
+      return;
+    }
+    this.speaker = line.kto.toLocaleUpperCase('pl');
+    this.cues = splitIntoCues(line.tekst);
+    this.cueStarts = timeCues(this.cues, timing.duration, timing.pauses);
+    this.timing = timing;
+    this.showCue(0);
+
     await playback.finished;
     if (this.current === playback) {
       this.current = null;
+      this.timing = null;
       this.hideTimer = window.setTimeout(() => this.hide(), LINGER_SECONDS * 1000);
+    }
+  }
+
+  /** Raz na klatkę: zmienia porcję napisów w rytm nagrania. */
+  update(deltaSeconds: number): void {
+    if (this.appear < 1) {
+      this.appear = Math.min(1, this.appear + deltaSeconds / APPEAR_SECONDS);
+      this.panel.setBrightness(APPEAR_FROM + (1 - APPEAR_FROM) * this.appear);
+    }
+    if (!this.timing) {
+      return;
+    }
+    const elapsed = this.audio.now() - this.timing.startTime;
+    let index = this.cueIndex;
+    while (index + 1 < this.cues.length && elapsed >= this.cueStarts[index + 1]) {
+      index += 1;
+    }
+    if (index !== this.cueIndex) {
+      this.showCue(index);
     }
   }
 
@@ -59,6 +112,7 @@ export class Subtitles {
   stop(): void {
     const playback = this.current;
     this.current = null;
+    this.timing = null;
     playback?.stop();
     this.hide();
   }
@@ -68,30 +122,34 @@ export class Subtitles {
     this.panel.dispose();
   }
 
-  private show(line: SpokenLine): void {
+  private showCue(index: number): void {
     window.clearTimeout(this.hideTimer);
+    this.cueIndex = index;
     this.panel.setBlocks([
       {
-        text: line.kto.toLocaleUpperCase('pl'),
-        size: SUBTITLE_FONT_SIZE * 0.6,
+        text: this.speaker,
+        size: this.fontSize * 0.6,
         weight: 700,
         color: UI_COLORS.accent,
         tracking: 0.08,
         align: 'center',
       },
       {
-        text: line.tekst,
-        size: SUBTITLE_FONT_SIZE,
+        text: this.cues[index],
+        size: this.fontSize,
         weight: 700,
         align: 'center',
-        gapBefore: SUBTITLE_FONT_SIZE * 0.2,
+        gapBefore: this.fontSize * 0.2,
       },
     ]);
+    this.appear = 0;
+    this.panel.setBrightness(APPEAR_FROM);
     this.panel.object.visible = true;
   }
 
   private hide(): void {
     window.clearTimeout(this.hideTimer);
+    this.cueIndex = -1;
     this.panel.object.visible = false;
   }
 }
