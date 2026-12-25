@@ -1,8 +1,11 @@
 /**
  * Scena 1: kabina żurawia o świcie.
  *
- * Wersja robocza (zadania T11–T14): kabina na wysokości, otoczenie stoczni, trzy funkcje
- * żurawia i nauka dźwigni. Ładunek, kolejne etapy, mowa i tłum dochodzą w następnych zadaniach.
+ * Przebieg prowadzi automat stanów czytany z content/scena1.json: etapy S1-1 do S1-5,
+ * przejścia po zdarzeniach albo po czasie, podpowiedź po bezczynności, powtórka polecenia
+ * i pomoc sceny (03_SCENY.md). Ta klasa łączy automat z kabiną, żurawiem, ładunkiem,
+ * sygnalistą, lektorem i planszą. Ludzie na placu, pochód i odgłosy stoczni dochodzą
+ * w następnych zadaniach.
  *
  * Obrót żurawia: kabina, pulpity, wysięgnik i hak stoją nieruchomo w układzie gracza,
  * a wokół osi żurawia obraca się otoczenie razem z niebem i światłem. Gracz widzi to samo,
@@ -19,22 +22,36 @@ import {
 } from '@iwsdk/core';
 import ui from '../../../content/interfejs.json';
 import sceneJson from '../../../content/scena1.json';
-import type { Hum } from '../../engine/audio';
-import type { HeadPose } from '../../engine/head-pose';
+import { formatFps } from '../../debug/frame-stats';
+import type { DirectedPlayback, Hum } from '../../engine/audio';
+import { EndBoard } from '../../engine/end-board';
+import { Narration, type NarrationStep } from '../../engine/narration';
 import { UI_COLORS } from '../../engine/palette';
 import { readableSize } from '../../engine/readability';
-import { TextPanel } from '../../engine/text-panel';
-import type { SceneData } from '../../types/content';
-import type { GameScene, SceneContext } from '../scene';
+import { StageMachine, type HelpLevel } from '../../engine/stage-machine';
+import { Subtitles } from '../../engine/subtitles';
+import { fill } from '../../engine/template';
+import { TextPanel, type TextBlock } from '../../engine/text-panel';
+import type { SceneData, StageData } from '../../types/content';
+import type { GameScene, Placement, SceneContext } from '../scene';
 import { buildCabinGeometry } from './cabin';
-import { CraneControls } from './controls';
+import { CraneControls, type CraneFunction } from './controls';
 import { Crane } from './crane';
-import { AXIS_IN_CABIN, CABIN_FLOOR_HEIGHT, DEGREES } from './layout';
+import {
+  AXIS_IN_CABIN,
+  CABIN_FLOOR_HEIGHT,
+  DEGREES,
+  MOTION,
+  SURROUNDINGS,
+  yardPoint,
+} from './layout';
+import { CRANE_AT, Load, type Guidance } from './load';
 import { buildShipyardGeometry } from './shipyard';
+import { Signaller } from './signaller';
 import { Sky } from './sky';
 
 const data: SceneData = sceneJson;
-const texts = ui.scena1.nauka;
+const texts = ui.scena1;
 
 /** Słońce nisko nad wodą, po prawej stronie kierunku na bramę (stopnie). */
 const SUN_DIRECTION = 72;
@@ -42,14 +59,42 @@ const SUN_ELEVATION = 6.5;
 const LIGHT_ELEVATION = 18;
 
 /**
- * Tablica z podpowiedzią stoi w kabinie nad progiem okna przedniego: poniżej linii
- * horyzontu i bramy, powyżej okna dolnego, przez które widać hak.
+ * Miejsce na napisy i podpowiedzi w kabinie: nad progiem okna przedniego, poniżej linii
+ * horyzontu i bramy, tuż nad oknem dolnym, przez które gracz patrzy na ładunek.
+ * Napisy mają pierwszeństwo; podpowiedź wraca, gdy lektor skończy.
  */
-const HINT = { x: 0, y: 0.77, z: -1.2, width: 1.3, tilt: 0.22 } as const;
-/** Odległość oczu od tablicy z podpowiedzią (m): od niej zależy wielkość pisma. */
-const HINT_DISTANCE = 1.25;
-/** Po sprawdzeniu trzech dźwigni podpowiedź zostaje jeszcze tyle sekund. */
-const HINT_LINGER_SECONDS = 5;
+const SLOT = { x: 0, y: 0.77, z: -1.2, width: 1.3, tilt: 0.22 } as const;
+/**
+ * Napisy i podpowiedzi mają litery czytelne z tej odległości (04_WYMAGANIA_TECHNICZNE.md:
+ * z 1,5–2 m), choć gracz czyta je z ok. 1,25 m.
+ */
+const SLOT_READING_DISTANCE = 1.5;
+const HINT_SIZE = readableSize(SLOT_READING_DISTANCE);
+/** Plansza końcowa wisi przed oknem przednim: odległość od oczu, szerokość i dolna krawędź (m). */
+const BOARD = { distance: 2.4, width: 2.3, bottom: 0.74 } as const;
+
+/** Czas ściemnienia i rozjaśnienia przy zmianie etapu (s). */
+const STAGE_FADE_SECONDS = 0.4;
+/** Po sprawdzeniu trzech dźwigni potwierdzenie zostaje tyle sekund, zanim etap się skończy. */
+const LEARNED_SECONDS = 1.5;
+/** Potwierdzenie odłożenia ładunku jest widoczne co najmniej tyle sekund, zanim etap się skończy. */
+const PLACED_NOTE_SECONDS = 2.5;
+/** O tyle metrów musi zmaleć droga ładunku do celu, żeby liczyło się to jako postęp. */
+const PROGRESS_STEP = 0.5;
+
+/** Kwestie, które są poleceniem dla gracza: lektor powtarza je, gdy gracz stoi w miejscu. */
+const INSTRUCTION: Readonly<Record<string, string>> = { 'S1-2': 'L1-02', 'S1-3': 'L1-05' };
+/** Syrena: długość, czas przed następną kwestią i żuraw, z którego dochodzi (indeks w danych układu). */
+const SIREN = { seconds: 7, alone: 3.6, crane: 0 } as const;
+/** Przerwa przed kwestią L1-07 („po chwili” w 03_SCENY.md), w sekundach. */
+const PAUSE_BEFORE_LAST_LINE = 1.5;
+
+/**
+ * Sygnalista stoi na placu za miejscem startu ładunku, nieco w prawo od wysięgnika: widać go
+ * przez okno dolne ponad wiszącą sekcją i zostaje w polu widzenia przez większą część drogi
+ * do połowy obrotu. Kierunek w stopniach od bramy, odległość od osi żurawia w metrach.
+ */
+const SIGNALLER = { direction: -53, distance: 51 } as const;
 
 /** Co ile sekund scena sprawdza, czy gracz nadal siedzi w fotelu. */
 const SEAT_CHECK_SECONDS = 0.5;
@@ -61,9 +106,21 @@ const RESEAT_AFTER_SECONDS = 4;
 /** Odstęp między wibracjami dźwigni podczas ruchu żurawia (s). */
 const RUMBLE_SECONDS = 0.09;
 
+/** Która dźwignia wykonuje ruch z podpowiedzi i który tekst go opisuje. */
+const GUIDES: Readonly<
+  Record<Exclude<Guidance, 'none'>, { lever: CraneFunction | null; text: keyof typeof texts.pomoc }>
+> = {
+  'slew-right': { lever: 'slew', text: 'obrot_w_prawo' },
+  'slew-left': { lever: 'slew', text: 'obrot_w_lewo' },
+  'reach-out': { lever: 'reach', text: 'wysieg_od_siebie' },
+  'reach-in': { lever: 'reach', text: 'wysieg_do_siebie' },
+  lower: { lever: 'hook', text: 'hak_w_dol' },
+  stop: { lever: null, text: 'stop' },
+};
+
 export class Scene1 implements GameScene {
   readonly id = 'scena1' as const;
-  readonly stageName: string;
+  readonly readyPrompt = texts.gotowosc;
   /**
    * Panel diagnostyczny stoi w lewym tylnym rogu kabiny: nie zasłania widoku na plac,
    * bramę ani pochylnię w żadnym położeniu żurawia z drogi ładunku.
@@ -79,16 +136,30 @@ export class Scene1 implements GameScene {
   private readonly material = new MeshLambertMaterial({ vertexColors: true });
   private readonly controls: CraneControls;
   private readonly crane: Crane;
+  private readonly cargo: Load;
+  private readonly signaller: Signaller;
   private readonly sky: Sky;
   private readonly hint: TextPanel;
+  private readonly subtitles: Subtitles;
+  private readonly narration: Narration;
+  private readonly machine: StageMachine;
+  private readonly firstStage: string;
   private readonly world: Scene;
   private readonly previousFog: Scene['fog'];
   private readonly backdrop: Object3D | null;
 
+  private board: EndBoard | null = null;
   private slewHum: Hum | null = null;
   private liftHum: Hum | null = null;
-  private hintCount = -1;
-  private hintLinger = 0;
+  private siren: DirectedPlayback | null = null;
+  /** Treść tablicy podpowiedzi; pusty napis oznacza brak podpowiedzi. */
+  private hintKey = '';
+  private helpLevel: HelpLevel = 0;
+  private usedLevers = 0;
+  private learnedSeconds = 0;
+  /** Jak długo gracz widział już potwierdzenie odłożenia ładunku (s). */
+  private placedNoteSeconds = 0;
+  private bestRemaining = Infinity;
   private rumble = 0;
   private seatCheck = 0;
   private awaySeconds = 0;
@@ -96,9 +167,6 @@ export class Scene1 implements GameScene {
   private disposed = false;
 
   constructor(private readonly context: SceneContext) {
-    const stage = data.etapy.find((item) => item.id === data.etap_poczatkowy) ?? data.etapy[0];
-    this.stageName = `${stage.id} · ${stage.nazwa}`;
-
     this.root = context.world.createTransformEntity(this.cabin);
 
     this.cabin.add(new Mesh(buildCabinGeometry(), this.material));
@@ -112,25 +180,45 @@ export class Scene1 implements GameScene {
       lightElevation: LIGHT_ELEVATION,
     });
     const shipyard = new Mesh(
-      buildShipyardGeometry({ sunDirection: SUN_DIRECTION, loadAtStart: true }),
+      buildShipyardGeometry({ sunDirection: SUN_DIRECTION }),
       this.material,
     );
+    this.cargo = new Load(this.material);
+    const post = yardPoint(SIGNALLER.direction, SIGNALLER.distance);
+    this.signaller = new Signaller(this.material, post.x, post.z);
     this.yard.position.set(AXIS_IN_CABIN.x, AXIS_IN_CABIN.y, AXIS_IN_CABIN.z);
-    this.yard.add(shipyard, this.sky.object);
+    this.yard.add(shipyard, this.cargo.object, this.signaller.object, this.sky.object);
     this.cabin.add(this.yard, this.sky.ambient);
 
     this.hint = new TextPanel({
-      width: HINT.width,
+      width: SLOT.width,
       padding: 0.04,
       background: UI_COLORS.panel,
       radius: 0.02,
       anchor: 'bottom',
       pixelsPerMeter: 1400,
     });
-    this.hint.object.position.set(HINT.x, HINT.y, HINT.z);
-    this.hint.object.rotation.x = -HINT.tilt;
-    this.cabin.add(this.hint.object);
-    this.refreshHint();
+    this.hint.object.visible = false;
+    this.subtitles = new Subtitles(context.audio, {
+      distance: SLOT_READING_DISTANCE,
+      width: SLOT.width,
+    });
+    for (const panel of [this.hint.object, this.subtitles.object]) {
+      panel.position.set(SLOT.x, SLOT.y, SLOT.z);
+      panel.rotation.x = -SLOT.tilt;
+      this.cabin.add(panel);
+    }
+
+    this.narration = new Narration(context.audio, this.subtitles, data.teksty, (line) => {
+      this.machine.emit(`koniec_kwestii:${line}`);
+    });
+    this.machine = new StageMachine(data, {
+      enter: (stage, previous, ready) => this.enterStage(stage, previous, ready),
+      help: (level, stage) => this.onHelp(level, stage),
+      assist: (_stage, done) => this.assist(done),
+      special: (target) => this.onSpecial(target),
+      canLeave: () => !this.narration.busy,
+    });
 
     // Mgła i tło należą do całej sceny 3D: po zakończeniu sceny wracają do stanu sprzed niej.
     this.world = context.world.scene;
@@ -141,31 +229,47 @@ export class Scene1 implements GameScene {
       // Scena rysuje własne niebo; domyślne tło tylko zabierałoby czas karcie graficznej.
       this.backdrop.visible = false;
     }
+
+    // Etap z adresu (?skip=) albo początkowy. Scena stoi gotowa, zanim obraz się rozjaśni.
+    const skip = context.startStage();
+    this.firstStage = skip && this.machine.has(skip) ? skip : data.etap_poczatkowy;
+    this.arrange(this.firstStage, true);
+  }
+
+  get stageName(): string {
+    return this.machine.name;
   }
 
   load(): Promise<void> {
-    return Promise.resolve();
+    return this.context.audio.preloadSpeech(Object.keys(data.teksty));
   }
 
-  place(head: HeadPose): void {
+  place(placement: Placement): void {
     // Fotel staje pod głową gracza, a przód kabiny tam, gdzie gracz patrzy.
+    const { head, hands } = placement;
     this.cabin.position.set(head.position.x, 0, head.position.z);
     this.cabin.rotation.y = head.yaw;
-    this.controls.fitTo(head.position.y);
+    this.controls.fit(head.position.y, hands);
     this.awaySeconds = 0;
   }
 
   begin(): void {
     this.slewHum = this.context.audio.createHum(62);
     this.liftHum = this.context.audio.createHum(88);
+    this.machine.start(this.firstStage);
   }
 
   update(deltaSeconds: number): void {
     const { hands } = this.context;
     this.controls.update(deltaSeconds, hands);
+    this.crane.hookFloor = this.cargo.hookFloor(this.crane);
     this.crane.update(deltaSeconds, this.controls.input);
     // Żuraw obrócony w prawo to otoczenie obrócone w lewo wokół osi żurawia.
     this.yard.rotation.y = this.crane.heading;
+    if (this.cargo.update(deltaSeconds, this.crane)) {
+      this.onLanded();
+    }
+    this.signaller.update(deltaSeconds);
 
     const activity = this.crane.activity;
     this.slewHum?.set(activity.slew, activity.slew);
@@ -176,32 +280,50 @@ export class Scene1 implements GameScene {
       this.controls.pulse(activity, RUMBLE_SECONDS * 1000 + 20);
     }
 
-    this.updateHint(deltaSeconds);
+    this.narration.update(deltaSeconds);
+    this.machine.update(deltaSeconds);
+    this.watchStage(deltaSeconds);
+    this.updateHint();
+    this.aimSiren();
     this.watchSeat(deltaSeconds);
   }
 
   describe(): string {
     const eyes = CABIN_FLOOR_HEIGHT + this.context.head().position.y;
     const heading = Math.round(this.crane.heading / DEGREES);
+    const loadNote =
+      this.cargo.state === 'hanging'
+        ? `wisi ${decimal(this.cargo.height)} m nad ziemią, do celu ${decimal(this.cargo.remaining(this.crane))} m`
+        : this.cargo.state === 'placed'
+          ? 'na podporach'
+          : 'na placu';
     return (
       `kabina: oczy ${decimal(eyes)} m nad ziemią · obrót ${heading}° · ` +
-      `wysięg ${decimal(this.crane.reach)} m · hak ${decimal(this.crane.hookHeight)} m`
+      `wysięg ${decimal(this.crane.reach)} m · hak ${decimal(this.crane.hookHeight)} m · ` +
+      `ładunek: ${loadNote} · etap trwa ${Math.round(this.machine.stageSeconds)} s · ` +
+      this.controls.fitNote
     );
   }
 
   dispose(): void {
     this.disposed = true;
+    this.narration.stop();
+    this.siren?.stop();
     this.slewHum?.stop();
     this.liftHum?.stop();
     this.world.fog = this.previousFog;
     if (this.backdrop) {
       this.backdrop.visible = true;
     }
+    this.board?.dispose();
     this.controls.dispose();
     this.hint.dispose();
+    this.subtitles.dispose();
     this.sky.dispose();
     this.root.destroy();
     this.cabin.removeFromParent();
+    this.cargo.dispose();
+    this.signaller.dispose();
     this.cabin.traverse((child) => {
       if (child instanceof Mesh) {
         child.geometry.dispose();
@@ -210,48 +332,335 @@ export class Scene1 implements GameScene {
     this.material.dispose();
   }
 
-  /** Podpowiedź: jak chwycić dźwignię i ile dźwigni gracz już sprawdził. */
-  private refreshHint(): void {
-    const count = this.controls.used.size;
-    if (count === this.hintCount) {
+  // ── Etapy ────────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Wejście w etap. Pierwszy etap zaczyna się na rozjaśnionym już obrazie; każdy następny
+   * przez wygaszenie (03_SCENY.md: zmiany etapów odbywają się przez wygaszenie obrazu).
+   */
+  private enterStage(stage: StageData, previous: StageData | null, ready: () => void): void {
+    if (!previous) {
+      this.openStage(stage);
+      ready();
       return;
     }
-    this.hintCount = count;
-    const size = readableSize(HINT_DISTANCE);
-    if (count >= 3) {
-      this.hint.setBlocks([{ text: texts.gotowe, size, weight: 700, align: 'center' }]);
-      this.hintLinger = HINT_LINGER_SECONDS;
-      this.context.confirm();
+    void this.context
+      .transition(() => this.arrange(stage.id, false), STAGE_FADE_SECONDS)
+      .then(() => {
+        if (this.disposed) {
+          return;
+        }
+        this.openStage(stage);
+        ready();
+      });
+  }
+
+  /**
+   * Ustawia scenę na początek etapu; dzieje się to przy wygaszonym obrazie.
+   * `fresh`: scena zaczyna od tego etapu (start albo ?skip=), więc żuraw i ładunek dostają
+   * stan, z jakim gracz doszedłby tu sam. Inaczej zostaje stan, do którego gracz doprowadził.
+   */
+  private arrange(stageId: string, fresh: boolean): void {
+    const { cargo, crane } = this;
+    switch (stageId) {
+      case 'S1-1':
+        crane.reset(CRANE_AT.start.heading, CRANE_AT.start.reach, MOTION.start.hookHeight);
+        cargo.restAtStart();
+        cargo.setMarker('hidden');
+        this.signaller.pose = 'idle';
+        break;
+      case 'S1-2':
+        // Sekcja wisi na haku nad placem, niezależnie od tego, gdzie gracz zostawił żuraw.
+        crane.reset(CRANE_AT.start.heading, CRANE_AT.start.reach, CRANE_AT.start.hookHeight);
+        cargo.attach(crane);
+        cargo.setMarker('target');
+        this.signaller.pose = 'direction';
+        break;
+      case 'S1-3':
+        if (fresh) {
+          crane.reset(
+            CRANE_AT.halfway.heading,
+            CRANE_AT.halfway.reach,
+            CRANE_AT.halfway.hookHeight,
+          );
+          cargo.attach(crane);
+        }
+        cargo.setMarker(cargo.state === 'placed' ? 'done' : 'target');
+        this.signaller.pose = 'idle';
+        break;
+      default:
+        // Od etapu S1-4 sekcja leży na podporach. Gdy gracz jej nie odłożył (limit czasu
+        // etapu S1-3 albo start od późniejszego etapu), scena kładzie ją sama.
+        if (cargo.state !== 'placed') {
+          crane.reset(CRANE_AT.target.heading, CRANE_AT.target.reach, CRANE_AT.target.hookHeight);
+          cargo.placeAtTarget();
+        }
+        cargo.setMarker(stageId === 'S1-4' ? 'done' : 'hidden');
+        this.signaller.pose = 'idle';
+        break;
+    }
+    this.yard.rotation.y = crane.heading;
+    this.controls.setAttention([]);
+    this.setHint('', []);
+    this.helpLevel = 0;
+    this.learnedSeconds = 0;
+    this.placedNoteSeconds = 0;
+    this.usedLevers = this.controls.used.size;
+    this.bestRemaining = cargo.remaining(crane);
+    if (stageId === 'S1-5') {
+      this.showBoard();
+    }
+  }
+
+  /** Początek etapu na rozjaśnionym obrazie: kwestie lektora w kolejności z danych. */
+  private openStage(stage: StageData): void {
+    const steps: NarrationStep[] = [];
+    for (const line of stage.kwestie) {
+      if (line === INSTRUCTION[stage.id] && this.cargo.state === 'placed') {
+        // Polecenie, które gracz już wykonał, nie pada.
+        continue;
+      }
+      if (line === 'L1-04') {
+        steps.push({ run: () => this.soundSiren() });
+      }
+      if (line === 'L1-07') {
+        steps.push({ wait: PAUSE_BEFORE_LAST_LINE });
+      }
+      steps.push({ line });
+    }
+    this.narration.add(...steps);
+  }
+
+  /** Zdarzenia i postęp gracza w bieżącym etapie. */
+  private watchStage(deltaSeconds: number): void {
+    const stage = this.machine.current.id;
+    if (stage === 'S1-1') {
+      const used = this.controls.used.size;
+      if (used > this.usedLevers) {
+        this.usedLevers = used;
+        this.machine.progress();
+        if (used >= 3) {
+          this.context.confirm();
+        }
+      }
+      if (used >= 3) {
+        this.learnedSeconds += deltaSeconds;
+        if (this.learnedSeconds >= LEARNED_SECONDS) {
+          this.machine.emit('uzyto_kazdej_dzwigni');
+        }
+      }
       return;
     }
-    this.hint.setBlocks([
+    if (stage !== 'S1-2' && stage !== 'S1-3') {
+      return;
+    }
+    const remaining = this.cargo.remaining(this.crane);
+    if (remaining < this.bestRemaining - PROGRESS_STEP) {
+      this.bestRemaining = remaining;
+      this.machine.progress();
+    }
+    if (stage === 'S1-2' && this.cargo.routeProgress(this.crane) >= 0.5) {
+      this.machine.emit('ladunek_w_polowie_drogi');
+    }
+    if (stage === 'S1-3' && this.cargo.state === 'placed') {
+      // Gracz najpierw widzi potwierdzenie, dopiero potem etap się kończy.
+      if (this.hintKey === 'odlozono' && this.hint.object.visible) {
+        this.placedNoteSeconds += deltaSeconds;
+      }
+      if (this.placedNoteSeconds >= PLACED_NOTE_SECONDS) {
+        this.machine.emit('ladunek_odlozony');
+      }
+    }
+  }
+
+  /** Pomoc po bezczynności: 1 = podpowiedź wizualna, 2 = lektor powtarza polecenie. */
+  private onHelp(level: HelpLevel, stage: StageData): void {
+    this.helpLevel = level;
+    if (stage.id === 'S1-1') {
+      const unused = (['slew', 'reach', 'hook'] as const).filter(
+        (name) => !this.controls.used.has(name),
+      );
+      this.controls.setAttention(level > 0 ? unused : []);
+      return;
+    }
+    if (stage.id !== 'S1-2' && stage.id !== 'S1-3') {
+      return;
+    }
+    if (this.cargo.state === 'hanging') {
+      this.cargo.setMarker(level > 0 ? 'help' : 'target');
+    }
+    if (level === 0) {
+      this.controls.setAttention([]);
+      return;
+    }
+    const instruction = INSTRUCTION[stage.id];
+    if (level === 2 && instruction && !this.narration.busy && this.cargo.state === 'hanging') {
+      this.narration.add({ line: instruction });
+    }
+  }
+
+  /**
+   * Limit czasu etapu minął: scena pomaga i idzie dalej. Sekcję kładzie na podporach
+   * wejście w następny etap, w tym samym wygaszeniu, które zmienia etap.
+   */
+  private assist(done: () => void): void {
+    this.narration.dropWaiting();
+    done();
+  }
+
+  /** Sekcja siadła na podporach: wyraźne potwierdzenie obrazem, dźwiękiem i wibracją. */
+  private onLanded(): void {
+    this.cargo.setMarker('done');
+    this.controls.setAttention([]);
+    this.helpLevel = 0;
+    this.context.audio.chime();
+    for (const hand of this.context.hands.both) {
+      hand.pulse(0.7, 120);
+    }
+    this.narration.drop(INSTRUCTION['S1-3']);
+    this.setHint('odlozono', [
       {
-        text: texts.tytul,
-        size: size * 1.25,
+        text: texts.odlozono,
+        size: HINT_SIZE * 1.3,
         weight: 900,
         color: UI_COLORS.accent,
         align: 'center',
       },
-      { text: texts.jak, size, align: 'center', gapBefore: size * 0.35 },
-      {
-        text: texts.postep.replace('{ile}', String(count)),
-        size,
-        weight: 700,
-        align: 'center',
-        gapBefore: size * 0.35,
-      },
     ]);
   }
 
-  private updateHint(deltaSeconds: number): void {
-    this.refreshHint();
-    if (this.hintLinger > 0) {
-      this.hintLinger -= deltaSeconds;
-      if (this.hintLinger <= 0) {
-        this.hint.object.visible = false;
+  private onSpecial(target: string): void {
+    if (target === '@od_poczatku') {
+      this.context.restart();
+    } else {
+      this.context.next();
+    }
+  }
+
+  // ── Tablica podpowiedzi, plansza, syrena ───────────────────────────────────────────────
+
+  /**
+   * Ustawia treść tablicy podpowiedzi. `key` rozróżnia treści, żeby tablica nie rysowała się
+   * na nowo co klatkę.
+   */
+  private setHint(key: string, blocks: TextBlock[]): void {
+    if (key !== this.hintKey) {
+      this.hintKey = key;
+      if (key) {
+        this.hint.setBlocks(blocks);
       }
     }
   }
+
+  private updateHint(): void {
+    const stage = this.machine.current.id;
+    const size = HINT_SIZE;
+
+    if (this.hintKey === 'odlozono') {
+      // Potwierdzenie odłożenia zostaje do końca etapu.
+    } else if (stage === 'S1-1') {
+      const count = this.controls.used.size;
+      if (count >= 3) {
+        this.setHint('nauka-gotowe', [
+          { text: texts.nauka.gotowe, size, weight: 700, align: 'center' },
+        ]);
+      } else {
+        this.setHint(`nauka-${count}`, [
+          {
+            text: texts.nauka.tytul,
+            size: size * 1.25,
+            weight: 900,
+            color: UI_COLORS.accent,
+            align: 'center',
+          },
+          { text: texts.nauka.jak, size, align: 'center', gapBefore: size * 0.35 },
+          {
+            text: fill(texts.nauka.postep, { ile: count }),
+            size,
+            weight: 700,
+            align: 'center',
+            gapBefore: size * 0.35,
+          },
+        ]);
+      }
+    } else if ((stage === 'S1-2' || stage === 'S1-3') && this.helpLevel > 0) {
+      const guidance = this.cargo.guidance(this.crane);
+      if (guidance === 'none') {
+        this.setHint('', []);
+      } else {
+        const guide = GUIDES[guidance];
+        const text = texts.pomoc[guide.text];
+        this.controls.setAttention(guide.lever ? [guide.lever] : []);
+        this.setHint(`pomoc-${guidance}`, [
+          {
+            text: text.tytul,
+            size: size * 1.5,
+            weight: 900,
+            color: UI_COLORS.accent,
+            align: 'center',
+          },
+          { text: text.opis, size, weight: 700, align: 'center', gapBefore: size * 0.3 },
+        ]);
+      }
+    } else {
+      this.setHint('', []);
+    }
+
+    // Jedno miejsce na napisy i podpowiedź: gdy lektor mówi, podpowiedź czeka.
+    this.hint.object.visible = this.hintKey !== '' && !this.subtitles.visible && !this.board;
+  }
+
+  private showBoard(): void {
+    if (this.board) {
+      return;
+    }
+    let measurement = '';
+    if (this.context.params.debug) {
+      const measure = this.context.measure();
+      measurement = fill(texts.pomiar, {
+        srednio: formatFps(measure.averageFps),
+        najgorsze: formatFps(measure.onePercentLowFps),
+        hz:
+          measure.refreshRate > 0
+            ? fill(texts.pomiar_hz, { hz: measure.refreshRate })
+            : texts.pomiar_bez_gogli,
+        rysowanie: measure.maxDrawCalls,
+      });
+    }
+    this.board = new EndBoard(this.context.world, this.root, data.plansza, {
+      distance: BOARD.distance,
+      width: BOARD.width,
+      measurement,
+      confirm: () => this.context.confirm(),
+      onChoice: (event) => this.machine.emit(event),
+    });
+    this.board.object.position.set(0, BOARD.bottom + this.board.height / 2, -BOARD.distance);
+  }
+
+  /**
+   * Syrena odzywa się z innego żurawia (03_SCENY.md: 80–150 m od gracza; gracz jej nie
+   * uruchamia). Lektor czeka chwilę, a potem mówi na tle cichnącej syreny.
+   */
+  private async soundSiren(): Promise<void> {
+    this.siren = this.context.audio.playSiren(SIREN.seconds);
+    this.aimSiren();
+    await this.context.audio.pause(SIREN.alone).finished;
+  }
+
+  /** Kierunek syreny względem głowy gracza: żuraw-źródło obraca się razem z otoczeniem. */
+  private aimSiren(): void {
+    const source = SURROUNDINGS.cranes[SIREN.crane];
+    if (!this.siren || !source) {
+      return;
+    }
+    const bearing = Math.atan2(source.x, -source.z);
+    const headTurn = this.context.head().yaw - this.cabin.rotation.y;
+    // Kąt źródła na prawo od kierunku patrzenia gracza.
+    const angle = bearing - this.crane.heading + headTurn;
+    this.siren.aim(Math.sin(angle), Math.max(0, -Math.cos(angle)));
+  }
+
+  // ── Fotel ────────────────────────────────────────────────────────────────────────────
 
   /**
    * Gracz, który przesunął krzesło albo wstał i odszedł, zostałby poza kabiną na wysokości.
@@ -283,7 +692,6 @@ export class Scene1 implements GameScene {
         }
         const now = this.context.head().position;
         this.cabin.position.set(now.x, 0, now.z);
-        this.controls.fitTo(now.y);
       })
       .finally(() => {
         this.reseating = false;

@@ -1,7 +1,8 @@
 /**
  * Wspólny interfejs scen i to, co aplikacja im udostępnia.
  */
-import type { World } from '@iwsdk/core';
+import type { Vector3, World } from '@iwsdk/core';
+import type { ReadyTexts } from '../app/ready-prompt';
 import type { Diagnostics } from '../debug/diagnostics';
 import type { AudioEngine } from '../engine/audio';
 import type { Hands } from '../engine/hands';
@@ -21,16 +22,58 @@ export interface SceneContext {
   /** Położenie głowy gracza w tej chwili. */
   head(): HeadPose;
   /**
-   * Zmiana przez wygaszenie: obraz ciemnieje, scena wykonuje `change`, obraz się rozjaśnia.
-   * Tak odbywa się każda zmiana, która przestawia otoczenie względem gracza.
+   * Etap, od którego scena ma zacząć: parametr ?skip= przy wejściu z ekranu startowego.
+   * `null` oznacza początek sceny; tak jest też po „Jeszcze raz” i po przejściu z innej sceny.
    */
-  transition(change: () => void): Promise<void>;
+  startStage(): string | null;
+  /**
+   * Zmiana przez wygaszenie: obraz ciemnieje, scena wykonuje `change`, obraz się rozjaśnia.
+   * Tak odbywa się każda zmiana etapu i każda zmiana, która przestawia otoczenie względem
+   * gracza. `seconds` to czas ściemnienia i tyle samo rozjaśnienia; domyślnie jak przy
+   * zmianie sceny.
+   */
+  transition(change: () => void, seconds?: number): Promise<void>;
+  /** Zaczyna bieżącą scenę od początku, bez ponownego ustawiania jej wokół gracza. */
+  restart(): void;
+  /** Przechodzi do następnej sceny. Gdy jej nie ma albo jest w budowie, wraca do ekranu startowego. */
+  next(): void;
+  /** Pomiar płynności bieżącej sceny od jej początku. */
+  measure(): SceneMeasure;
+}
+
+/** Liczby do planszy końcowej w trybie diagnostycznym (04_WYMAGANIA_TECHNICZNE.md). */
+export interface SceneMeasure {
+  averageFps: number;
+  onePercentLowFps: number;
+  /** Częstotliwość odświeżania sesji w Hz; 0 bez gogli. */
+  refreshRate: number;
+  /** Największa liczba wywołań rysowania w jednej klatce (oba oczy razem). */
+  maxDrawCalls: number;
+}
+
+/**
+ * Ustawienie sceny wokół gracza. Układ ustawienia: początek na podłodze pod głową gracza,
+ * −Z w kierunku patrzenia, Y w górę.
+ */
+export interface Placement {
+  readonly head: HeadPose;
+  /**
+   * Punkty chwytu dłoni w układzie ustawienia, z chwili, w której gracz potwierdził gotowość.
+   * `null`: gracz niczego nie potwierdzał albo dłoni nie było widać; scena zostawia swoje
+   * dotychczasowe dopasowanie do dłoni.
+   */
+  readonly hands: { readonly left: Vector3 | null; readonly right: Vector3 | null } | null;
 }
 
 export interface GameScene {
   readonly id: SceneId;
   /** Nazwa bieżącego etapu, pokazywana w trybie diagnostycznym. */
   readonly stageName: string;
+  /**
+   * Komunikat pokazywany przed startem sceny. Gracz potwierdza go spustem i scena staje
+   * wokół niego w tej właśnie chwili. Bez komunikatu scena staje, gdy głowa jest spokojna.
+   */
+  readonly readyPrompt?: ReadyTexts;
   /**
    * Kąt w stopniach, pod jakim panel diagnostyczny stoi po lewej stronie kierunku patrzenia.
    * Scena podaje go, gdy domyślne miejsce panelu zasłaniałoby coś ważnego.
@@ -42,7 +85,7 @@ export interface GameScene {
    * Ustawia scenę względem głowy gracza. Aplikacja wywołuje to przy wygaszonym obrazie
    * przed startem sceny oraz po wyśrodkowaniu widoku w goglach.
    */
-  place(head: HeadPose): void;
+  place(placement: Placement): void;
   /** Start po rozjaśnieniu obrazu. */
   begin(): void;
   update(deltaSeconds: number): void;

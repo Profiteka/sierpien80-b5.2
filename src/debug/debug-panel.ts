@@ -68,7 +68,7 @@ export class DebugPanel {
       return;
     }
     this.sinceRefresh = 0;
-    const [title, ...rest] = this.diagnostics.lines(true);
+    const [title, ...rest] = this.diagnostics.lines();
     this.panel.setBlocks([
       { text: title ?? '', size: FONT_SIZE, weight: 700, color: UI_COLORS.accent },
       ...rest.map((line) => ({ text: line, size: FONT_SIZE, gapBefore: FONT_SIZE * 0.15 })),

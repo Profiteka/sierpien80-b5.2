@@ -389,9 +389,57 @@ body {
   background: var(--akcent);
 }
 
+/* Pomiary scen do przepisania do raportu z testu (tylko tryb diagnostyczny). */
+.start__report {
+  padding: 14px 18px 16px;
+  border: 2px solid var(--akcent);
+  border-radius: 14px;
+  background: var(--karta);
+}
+
+.start__report[hidden] {
+  display: none;
+}
+
+.start__report-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.start__report-item {
+  display: grid;
+  gap: 2px;
+}
+
+.start__report-line {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.start__report-note,
+.start__report-empty {
+  color: var(--przygaszony);
+  font-size: 0.92rem;
+}
+
 .start__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   color: #8391a3;
   font-size: 0.85rem;
+}
+
+.start__footer-link {
+  color: var(--przygaszony);
+}
+
+.start__footer-link:focus-visible {
+  outline: 3px solid var(--tekst);
+  outline-offset: 3px;
 }
 
 /* Nakładka diagnostyczna (?debug=1) na zwykłej stronie. Wąska, żeby nie zasłaniała tytułu ani kart scen. */

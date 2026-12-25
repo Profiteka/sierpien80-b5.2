@@ -18,18 +18,21 @@ import {
   RingGeometry,
   SRGBColorSpace,
   type Entity,
+  type Vector3,
 } from '@iwsdk/core';
 import ui from '../../content/interfejs.json';
 import scene1 from '../../content/scena1.json';
+import { formatFps } from '../debug/frame-stats';
 import { disposeObject } from '../engine/dispose';
-import type { HeadPose } from '../engine/head-pose';
 import { Lever } from '../engine/lever';
 import { UI_COLORS } from '../engine/palette';
 import { RayButton } from '../engine/ray-button';
+import { readableSize } from '../engine/readability';
 import { Subtitles } from '../engine/subtitles';
+import { fill } from '../engine/template';
 import { TextPanel, type TextBlock } from '../engine/text-panel';
 import type { SceneData } from '../types/content';
-import type { GameScene, SceneContext } from './scene';
+import type { GameScene, Placement, SceneContext } from './scene';
 
 const texts = ui.test;
 const speechSource: SceneData = scene1;
@@ -42,22 +45,34 @@ const BOARD_DISTANCE = 2.2;
 const SAMPLE_SIZES = [0.04, 0.055, 0.07] as const;
 const SAMPLE_LABELS = ['A', 'B', 'C'] as const;
 
-/**
- * Stojak dźwigni: po prawej, w zasięgu dłoni bez wyciągania ręki (w teście K0 stał za daleko).
- * `height` to wysokość stojaka dla wzorcowej wysokości oczu; stojak dopasowuje się do gracza.
- */
-const LEVER_STAND = { x: 0.32, z: -0.34, height: 0.56 } as const;
+/** Wysokość korpusu stojaka dźwigni od jego podstawy do podstawy dźwigni (m). */
+const STAND_HEIGHT = 0.56;
 /** Długość ramienia dźwigni próbnej (m). */
 const LEVER_LENGTH = 0.22;
-/** Gałka dźwigni stoi tyle metrów poniżej oczu gracza, w podanych granicach wysokości. */
-const KNOB_BELOW_EYES = 0.42;
-const KNOB_HEIGHT_RANGE = [0.7, 1.2] as const;
+/**
+ * Gałka dźwigni staje tam, gdzie gracz trzymał prawy kontroler, gdy potwierdzał gotowość.
+ * Bez tego staje w położeniu domyślnym: tyle metrów w prawo od głowy, przed nią i poniżej oczu.
+ * W dwóch testach w goglach dźwignia stojąca dalej była za daleko.
+ */
+const DEFAULT_KNOB = { right: 0.3, ahead: 0.27, belowEyes: 0.45 } as const;
+/** Granice położenia gałki w układzie sceny (m): w prawo, w przód i nad podłogą. */
+const KNOB_RANGE = {
+  right: [0.12, 0.55],
+  ahead: [0.15, 0.55],
+  height: [0.6, 1.3],
+} as const;
 /** Zakres ruchu wskaźnika wychylenia dźwigni w metrach. */
 const GAUGE_TRAVEL = 0.08;
+
+/** Tablica z pomiarem płynności (tylko tryb diagnostyczny): po prawej stronie tablicy głównej. */
+const MEASURE_PANEL = { x: 1.5, y: 1.3, z: -1.75, width: 0.95 } as const;
+/** Pomiar pokazuje liczby po tylu sekundach sceny i odświeża je co sekundę. */
+const MEASURE_AFTER_SECONDS = 10;
 
 export class TestScene implements GameScene {
   readonly id = 'test' as const;
   readonly stageName = texts.etap;
+  readonly readyPrompt = texts.gotowosc;
 
   private readonly group = new Group();
   private readonly root: Entity;
@@ -67,6 +82,13 @@ export class TestScene implements GameScene {
   private readonly gaugeMarker: Mesh<BoxGeometry, MeshLambertMaterial>;
   private readonly buttons: RayButton[] = [];
   private readonly panels: TextPanel[] = [];
+  private readonly measurePanel: TextPanel | null;
+  /** Położenie gałki w układzie sceny: w prawo od głowy, przed nią i nad podłogą (m). */
+  private readonly knob = { right: 0, ahead: 0, height: 0 };
+  private knobFitted = false;
+  private knobByHand = false;
+  private seconds = 0;
+  private measureShownAt = -1;
 
   constructor(private readonly context: SceneContext) {
     this.root = context.world.createTransformEntity(this.group);
@@ -77,6 +99,7 @@ export class TestScene implements GameScene {
     this.buildBoard();
     this.buildButtons();
     this.gaugeMarker = this.buildLeverStand();
+    this.measurePanel = context.params.debug ? this.buildMeasurePanel() : null;
 
     this.subtitles.object.position.set(0, 0.74, -BOARD_DISTANCE + 0.05);
     this.group.add(this.subtitles.object);
@@ -86,13 +109,14 @@ export class TestScene implements GameScene {
     return this.context.audio.preloadSpeech([texts.kwestia_probna]);
   }
 
-  place(head: HeadPose): void {
+  place(placement: Placement): void {
     // Podest, tablica i stojak stają wokół miejsca, w którym gracz naprawdę jest.
+    const { head, hands } = placement;
     this.group.position.set(head.position.x, 0, head.position.z);
     this.group.rotation.y = head.yaw;
-    const [lowest, highest] = KNOB_HEIGHT_RANGE;
-    const knob = Math.min(highest, Math.max(lowest, head.position.y - KNOB_BELOW_EYES));
-    this.stand.position.y = knob - (LEVER_STAND.height + 0.03 + LEVER_LENGTH);
+    if (hands || !this.knobFitted) {
+      this.fitKnob(head.position.y, hands?.right ?? null);
+    }
   }
 
   begin(): void {
@@ -100,16 +124,23 @@ export class TestScene implements GameScene {
   }
 
   describe(): string {
-    return '';
+    const { right, ahead, height } = this.knob;
+    const where = this.knobByHand ? 'pokazane dłonią' : 'domyślne';
+    return (
+      `dźwignia próbna: ${decimal(right)} m w prawo, ${decimal(ahead)} m przed głową, ` +
+      `${decimal(height)} m nad podłogą · miejsce ${where}`
+    );
   }
 
   update(deltaSeconds: number): void {
+    this.seconds += deltaSeconds;
     this.subtitles.update(deltaSeconds);
     this.lever.update(deltaSeconds, this.context.hands);
     const value = this.lever.value;
     this.gaugeMarker.position.y = value * GAUGE_TRAVEL;
     // Zielony przy pełnym wychyleniu, bursztynowy w pozostałych położeniach.
     this.gaugeMarker.material.color.set(Math.abs(value) > 0.95 ? 0x6fd08c : 0xf2b872);
+    this.updateMeasure();
   }
 
   dispose(): void {
@@ -235,11 +266,104 @@ export class TestScene implements GameScene {
     });
   }
 
+  /**
+   * Stawia stojak tak, żeby gałka dźwigni była przy prawej dłoni gracza. `hand`: punkt chwytu
+   * dłoni w układzie sceny z chwili, w której gracz potwierdził gotowość, albo `null`.
+   */
+  private fitKnob(eyeHeight: number, hand: Vector3 | null): void {
+    // Dłoń trzymana przed tułowiem i poniżej oczu; dłoń opuszczona albo za plecami się nie liczy.
+    const shown = hand !== null && hand.z < -0.08 && hand.y > 0.4 && hand.y < eyeHeight - 0.1;
+    const wanted = shown
+      ? { right: hand.x, ahead: -hand.z, height: hand.y }
+      : {
+          right: DEFAULT_KNOB.right,
+          ahead: DEFAULT_KNOB.ahead,
+          height: eyeHeight - DEFAULT_KNOB.belowEyes,
+        };
+    this.knob.right = clamp(wanted.right, ...KNOB_RANGE.right);
+    this.knob.ahead = clamp(wanted.ahead, ...KNOB_RANGE.ahead);
+    this.knob.height = clamp(wanted.height, ...KNOB_RANGE.height);
+    this.knobFitted = true;
+    this.knobByHand = shown;
+    this.stand.position.set(
+      this.knob.right,
+      this.knob.height - (STAND_HEIGHT + 0.03 + LEVER_LENGTH),
+      -this.knob.ahead,
+    );
+  }
+
+  /** Tablica z pomiarem płynności, zwrócona do gracza. */
+  private buildMeasurePanel(): TextPanel {
+    const panel = this.addPanel(
+      {
+        width: MEASURE_PANEL.width,
+        padding: 0.05,
+        background: UI_COLORS.panel,
+        borderColor: UI_COLORS.panelBorder,
+        borderWidth: 0.006,
+        radius: 0.03,
+      },
+      [],
+    );
+    panel.object.position.set(MEASURE_PANEL.x, MEASURE_PANEL.y, MEASURE_PANEL.z);
+    panel.object.rotation.y = Math.atan2(-MEASURE_PANEL.x, -MEASURE_PANEL.z);
+    return panel;
+  }
+
+  /** Raz na sekundę przepisuje liczby pomiaru na tablicę. */
+  private updateMeasure(): void {
+    const panel = this.measurePanel;
+    const second = Math.floor(this.seconds);
+    if (!panel || second === this.measureShownAt) {
+      return;
+    }
+    this.measureShownAt = second;
+    const size = readableSize(Math.hypot(MEASURE_PANEL.x, MEASURE_PANEL.z));
+    const title: TextBlock = {
+      text: texts.pomiar.tytul,
+      size: size * 0.9,
+      weight: 900,
+      color: UI_COLORS.accent,
+    };
+    if (second < MEASURE_AFTER_SECONDS) {
+      panel.setBlocks([
+        title,
+        {
+          text: fill(texts.pomiar.czekaj, { s: MEASURE_AFTER_SECONDS }),
+          size: size * 0.9,
+          color: UI_COLORS.textMuted,
+          gapBefore: size * 0.5,
+        },
+      ]);
+      return;
+    }
+    const measure = this.context.measure();
+    const values = {
+      srednio: formatFps(measure.averageFps),
+      najgorsze: formatFps(measure.onePercentLowFps),
+      hz:
+        measure.refreshRate > 0
+          ? fill(texts.pomiar.hz, { hz: measure.refreshRate })
+          : texts.pomiar.bez_gogli,
+      rysowanie: measure.maxDrawCalls,
+    };
+    panel.setBlocks([
+      title,
+      ...texts.pomiar.wiersze.map(
+        (line, index): TextBlock => ({
+          text: fill(line, values),
+          size,
+          weight: 700,
+          gapBefore: index === 0 ? size * 0.5 : size * 0.25,
+        }),
+      ),
+    ]);
+  }
+
   /** Buduje stojak z dźwignią i wskaźnikiem wychylenia. Zwraca ruchomy znacznik wskaźnika. */
   private buildLeverStand(): Mesh<BoxGeometry, MeshLambertMaterial> {
-    const { x, z, height } = LEVER_STAND;
+    const height = STAND_HEIGHT;
     const stand = this.stand;
-    stand.position.set(x, 0, z);
 
     // Korpus sięga pod podłogę, żeby po podniesieniu stojaka nie wisiał w powietrzu.
     const below = 0.7;
@@ -291,6 +415,15 @@ export class TestScene implements GameScene {
     this.panels.push(panel);
     return panel;
   }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Liczba z dwoma miejscami po przecinku, w polskim zapisie. */
+function decimal(value: number): string {
+  return value.toFixed(2).replace('.', ',');
 }
 
 /** Tekstura podłogi: kratka o oczku 1 m, powtarzana na całym podeście. */

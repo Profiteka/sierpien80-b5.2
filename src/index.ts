@@ -5,13 +5,15 @@
  * w tle; przycisk „Wejdź do VR” odblokowuje się, gdy jest gotowa.
  */
 import './start/start-screen.css';
+import ui from '../content/interfejs.json';
 import type { App, SceneReport } from './app/app';
 import { BUILD_ID, RELEASE } from './config';
 import { Diagnostics } from './debug/diagnostics';
 import { installDomOverlay } from './debug/dom-overlay';
 import { formatFps } from './debug/frame-stats';
+import { fill } from './engine/template';
 import { readLaunchParams } from './params';
-import { createStartScreen } from './start/start-screen';
+import { createStartScreen, type ReportEntry } from './start/start-screen';
 
 const startedAt = performance.now();
 const params = readLaunchParams();
@@ -57,58 +59,79 @@ async function detectVr(): Promise<boolean> {
   }
 }
 
-/** Wyniki ostatniego przebiegu każdej sceny zostają w przeglądarce do następnego wejścia na stronę. */
-const RESULTS_KEY = 'sierpien80.wyniki';
+/** Pomiary ostatnich scen zostają w przeglądarce: da się je przepisać także po odświeżeniu strony. */
+const RESULTS_KEY = 'sierpien80.pomiary';
+/** Klucz używany przez wydania do v0.2 (jeden wiersz na scenę); jego wiersze przechodzą na nową listę. */
+const OLD_RESULTS_KEY = 'sierpien80.wyniki';
+const MAX_RESULTS = 6;
 
-/** Jeden wiersz z pomiarem sceny, do przepisania do raportu z testu. */
-function describeReport(report: SceneReport): string {
+/** Pomiar sceny jako wiersz do przepisania do raportu z testu. */
+function describeReport(report: SceneReport): ReportEntry {
+  const texts = ui.start.do_raportu;
   const { averageFps, onePercentLowFps } = report.frames;
-  const parts = [
-    `wynik · ${report.scene}`,
-    `${Math.round(report.seconds)} s`,
-    `średnio ${formatFps(averageFps)} kl./s`,
-    `1% najgorszych ${formatFps(onePercentLowFps)}`,
-    report.refreshRate > 0 ? `${report.refreshRate} Hz` : 'bez gogli',
-    `rysowanie do ${report.maxDrawCalls}`,
-    `trójkąty do ${Math.round(report.maxTriangles / 1000)} tys.`,
-    `oczy ${report.eyeHeight.toFixed(2).replace('.', ',')} m nad podłogą`,
-  ];
-  if (report.note) {
-    parts.push(report.note);
+  let rate = texts.bez_gogli;
+  if (report.refreshRate > 0) {
+    rate = report.loweredFrom
+      ? fill(texts.obnizone, { hz: report.refreshRate, z: report.loweredFrom })
+      : fill(texts.hz, { hz: report.refreshRate });
   }
-  return `${parts.join(' · ')} · ${RELEASE} ${BUILD_ID}`;
+  // Pierwszy wiersz ma tylko liczby do przepisania; reszta idzie drobnym pismem pod nim.
+  const text = fill(texts.wiersz, {
+    scena: ui.start.etykiety_scen[report.scene],
+    srednio: formatFps(averageFps),
+    najgorsze: formatFps(onePercentLowFps),
+    hz: rate,
+  });
+  const details = fill(texts.szczegoly, {
+    wydanie: RELEASE,
+    commit: BUILD_ID,
+    rysowanie: report.maxDrawCalls,
+    czas: Math.round(report.seconds),
+    oczy: report.eyeHeight.toFixed(2).replace('.', ','),
+    etap: report.scene === 'test' ? '' : fill(texts.etap, { etap: report.stage }),
+  });
+  return { text, note: report.note ? `${details} · ${report.note}` : details };
 }
 
-function readStoredResults(): Record<string, string> {
+function isReportEntry(value: unknown): value is ReportEntry {
+  const entry = value as Partial<ReportEntry> | null;
+  return typeof entry?.text === 'string' && typeof entry.note === 'string';
+}
+
+function readStoredResults(): ReportEntry[] {
+  const entries: ReportEntry[] = [];
   try {
-    const stored: unknown = JSON.parse(window.localStorage.getItem(RESULTS_KEY) ?? '{}');
-    if (stored && typeof stored === 'object') {
-      return Object.fromEntries(
-        Object.entries(stored).filter(
-          (entry): entry is [string, string] => typeof entry[1] === 'string',
-        ),
-      );
+    const stored: unknown = JSON.parse(window.localStorage.getItem(RESULTS_KEY) ?? '[]');
+    if (Array.isArray(stored)) {
+      entries.push(...stored.filter(isReportEntry));
+    }
+    const old: unknown = JSON.parse(window.localStorage.getItem(OLD_RESULTS_KEY) ?? 'null');
+    if (old && typeof old === 'object') {
+      for (const line of Object.values(old)) {
+        if (typeof line === 'string') {
+          entries.push({ text: line, note: '' });
+        }
+      }
+      window.localStorage.setItem(RESULTS_KEY, JSON.stringify(entries.slice(0, MAX_RESULTS)));
+      window.localStorage.removeItem(OLD_RESULTS_KEY);
     }
   } catch {
-    // Brak dostępu do pamięci przeglądarki albo uszkodzony zapis: zaczynamy od pustej listy.
+    // Brak dostępu do pamięci przeglądarki albo uszkodzony zapis: zostaje to, co udało się odczytać.
   }
-  return {};
+  return entries.slice(0, MAX_RESULTS);
 }
 
 const results = readStoredResults();
-
-function showResult(scene: string, line: string): void {
-  diagnostics.set(`wynik-${scene}`, line, true);
-}
+startScreen.setReport(results);
 
 function storeResult(report: SceneReport): void {
-  const line = describeReport(report);
-  results[report.scene] = line;
-  showResult(report.scene, line);
+  results.unshift(describeReport(report));
+  results.length = Math.min(results.length, MAX_RESULTS);
+  startScreen.setReport(results);
   try {
     window.localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
   } catch {
-    // Wynik zostaje na stronie do jej zamknięcia.
+    // Pomiar zostaje na stronie do jej zamknięcia.
   }
 }
 
@@ -137,9 +160,6 @@ async function boot(): Promise<void> {
   const loadSeconds = ((performance.now() - startedAt) / 1000).toFixed(1).replace('.', ',');
   diagnostics.set('ladowanie', `ładowanie aplikacji: ${loadSeconds} s`);
   diagnostics.set('vr', `VR w tej przeglądarce: ${vrSupported ? 'tak' : 'nie'}`);
-  for (const [scene, line] of Object.entries(results)) {
-    showResult(scene, line);
-  }
   startScreen.setState(vrSupported ? 'ready' : 'unsupported');
 }
 

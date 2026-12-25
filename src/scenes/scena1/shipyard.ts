@@ -36,11 +36,12 @@ const WATER = -1.4;
 /** Wysokość, na której obrotowe nadwozie żurawia gracza styka się z portalem. */
 export const PORTAL_TOP = CABIN_FLOOR_HEIGHT - 9.2;
 
+/** Wysokość górnej krawędzi podpór pod sekcję (m nad ziemią). */
+export const SUPPORT_TOP = 1;
+
 export interface ShipyardOptions {
   /** Kierunek słońca w stopniach od kierunku na bramę, w prawo: tam leży pas światła na wodzie. */
   sunDirection: number;
-  /** Czy na placu stoi nieruchoma sekcja w miejscu startu ładunku. */
-  loadAtStart: boolean;
 }
 
 export function buildShipyardGeometry(options: ShipyardOptions): BufferGeometry {
@@ -52,7 +53,7 @@ export function buildShipyardGeometry(options: ShipyardOptions): BufferGeometry 
 
   shapes.setShift(0, 0, SITE_SHIFT);
   addSurfaces(shapes);
-  addYard(shapes, options.loadAtStart);
+  addYard(shapes);
   addSlipway(shapes);
   addHalls(shapes);
   addGateAndCity(shapes, random);
@@ -210,7 +211,7 @@ function addSupports(shapes: ShapeBatch, x: number, z: number, length: number): 
   for (const offset of [-2, 2]) {
     shapes.block(
       [x + offset - 0.4, 0.15, z - length / 2],
-      [x + offset + 0.4, 1, z + length / 2],
+      [x + offset + 0.4, SUPPORT_TOP, z + length / 2],
       DAWN.timber,
     );
     for (const end of [-1, 0, 1]) {
@@ -227,7 +228,7 @@ function addSupports(shapes: ShapeBatch, x: number, z: number, length: number): 
  * Otwarta sekcja kadłuba: dno, dwie burty i wręgi. Szerokość (wzdłuż Z) × długość (wzdłuż X) × wysokość.
  * `quarterTurn` obraca sekcję o 90°.
  */
-function addSection(
+export function addSection(
   shapes: ShapeBatch,
   x: number,
   z: number,
@@ -271,21 +272,25 @@ function addSection(
   }
 }
 
-function addYard(shapes: ShapeBatch, loadAtStart: boolean): void {
+function addYard(shapes: ShapeBatch): void {
   const section = { width: LOAD.width, length: LOAD.length, height: LOAD.height };
 
-  // Miejsce startu ładunku: podpory i, do czasu budowy ładunku, nieruchoma sekcja.
+  // Miejsce startu ładunku: same podpory. Sekcja jest osobną, ruchomą bryłą (load.ts).
   const start = onSite(LOAD.start);
   addSupports(shapes, start.x, start.z, LOAD.width + 0.6);
-  if (loadAtStart) {
-    addSection(shapes, start.x, start.z, 1, section, DAWN.sectionRed);
-  }
 
   // Inne sekcje czekające na placu.
   addSupports(shapes, -44, 22, 10.6);
-  addSection(shapes, -44, 22, 1, section, DAWN.sectionGrey);
+  addSection(shapes, -44, 22, SUPPORT_TOP, section, DAWN.sectionGrey);
   addSupports(shapes, -46, -24, 9);
-  addSection(shapes, -46, -24, 1, { width: 8.4, length: 6, height: 3.2 }, DAWN.sectionRed);
+  addSection(
+    shapes,
+    -46,
+    -24,
+    SUPPORT_TOP,
+    { width: 8.4, length: 6, height: 3.2 },
+    DAWN.sectionRed,
+  );
   addSection(shapes, -60, 2, 0.15, { width: 7, length: 9, height: 2.6 }, DAWN.sectionRed, true);
   addSection(shapes, -24, 27, 0.15, { width: 6, length: 5, height: 2.2 }, DAWN.sectionGrey);
 

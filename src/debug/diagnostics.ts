@@ -10,8 +10,6 @@ export class Diagnostics {
   /** Ostatnie błędy, od najnowszego. */
   readonly errors: string[] = [];
   private readonly values = new Map<string, string>();
-  /** Wiersze pokazywane tylko na stronie, poza panelem w scenie. */
-  private readonly pageOnly = new Set<string>();
 
   constructor(readonly enabled: boolean) {
     window.addEventListener('error', (event) => {
@@ -32,31 +30,18 @@ export class Diagnostics {
     }
   }
 
-  /**
-   * Ustawia wiersz informacji; pusty napis usuwa wiersz.
-   * Wiersz z `pageOnly` widać tylko w nakładce na stronie, nie na panelu w scenie.
-   */
-  set(key: string, value: string, pageOnly = false): void {
+  /** Ustawia wiersz informacji; pusty napis usuwa wiersz. */
+  set(key: string, value: string): void {
     if (value) {
       this.values.set(key, value);
     } else {
       this.values.delete(key);
     }
-    if (pageOnly && value) {
-      this.pageOnly.add(key);
-    } else {
-      this.pageOnly.delete(key);
-    }
   }
 
-  /** Wiersze do wyświetlenia, w kolejności dodania. `inScene`: bez wierszy przeznaczonych na stronę. */
-  lines(inScene = false): string[] {
-    const lines: string[] = [];
-    for (const [key, value] of this.values) {
-      if (!inScene || !this.pageOnly.has(key)) {
-        lines.push(value);
-      }
-    }
+  /** Wiersze do wyświetlenia, w kolejności dodania. */
+  lines(): string[] {
+    const lines = [...this.values.values()];
     if (this.errors.length === 0) {
       lines.push('błędy JavaScript: brak');
     } else {

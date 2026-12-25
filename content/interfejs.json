@@ -35,7 +35,21 @@
     "stopka": "wydanie {wydanie} · {commit}",
     "podglad": "Podgląd bez gogli (diagnostyka)",
     "koniec_podgladu": "Zamknij podgląd",
-    "w_budowie_czesc": "wersja robocza: kabina i dźwignie"
+    "w_budowie_czesc": "wersja robocza: bez ludzi i dźwięków stoczni",
+    "do_raportu": {
+      "tytul": "Do raportu z testu",
+      "brak": "Liczby pojawią się tutaj po wyjściu ze sceny.",
+      "wiersz": "{scena}: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
+      "szczegoly": "wydanie {wydanie} {commit} · rysowanie do {rysowanie} · {czas} s · oczy {oczy} m nad podłogą{etap}",
+      "hz": "{hz} Hz",
+      "obnizone": "{hz} Hz (obniżone z {z} Hz)",
+      "bez_gogli": "bez gogli",
+      "etap": " · koniec na etapie {etap}"
+    },
+    "diagnostyka": {
+      "wlacz": "włącz tryb diagnostyczny",
+      "wylacz": "wyłącz tryb diagnostyczny"
+    }
   },
   "przerwanie": {
     "pytanie": "Przerwać scenę?",
@@ -60,7 +74,27 @@
     "odleglosci": [
       "1 m",
       "2 m"
-    ]
+    ],
+    "gotowosc": {
+      "tytul": "Zanim zaczniesz",
+      "kroki": [
+        "Stań albo usiądź wygodnie i patrz prosto przed siebie.",
+        "Trzymaj prawy kontroler przed sobą, tam gdzie chcesz mieć dźwignię.",
+        "Naciśnij spust pod palcem wskazującym."
+      ]
+    },
+    "pomiar": {
+      "tytul": "Pomiar do raportu",
+      "czekaj": "Liczby pojawią się po {s} sekundach.",
+      "wiersze": [
+        "średnio {srednio} kl./s",
+        "1% najgorszych {najgorsze}",
+        "{hz}",
+        "rysowanie do {rysowanie}"
+      ],
+      "hz": "{hz} Hz",
+      "bez_gogli": "bez gogli"
+    }
   },
   "scena1": {
     "dzwignie": {
@@ -89,6 +123,45 @@
       "jak": "Zbliż dłoń do żółtej gałki. Przytrzymaj przycisk chwytu albo spust i przesuń dźwignię.",
       "postep": "Sprawdzone: {ile} z 3",
       "gotowe": "Wszystkie trzy dźwignie sprawdzone."
-    }
-  }
+    },
+    "gotowosc": {
+      "tytul": "Zanim zaczniesz",
+      "kroki": [
+        "Usiądź wygodnie i patrz prosto przed siebie.",
+        "Trzymaj kontrolery przed sobą, tam gdzie chcesz mieć dźwignie.",
+        "Naciśnij spust pod palcem wskazującym."
+      ]
+    },
+    "pomoc": {
+      "obrot_w_prawo": {
+        "tytul": "OBRÓT w prawo",
+        "opis": "Przenieś sekcję nad żółtą ramę na pochylni."
+      },
+      "obrot_w_lewo": {
+        "tytul": "OBRÓT w lewo",
+        "opis": "Żółta rama na pochylni została po lewej."
+      },
+      "wysieg_od_siebie": {
+        "tytul": "WYSIĘG od siebie",
+        "opis": "Sekcja jest za blisko żurawia."
+      },
+      "wysieg_do_siebie": {
+        "tytul": "WYSIĘG do siebie",
+        "opis": "Sekcja jest za daleko od żurawia."
+      },
+      "hak_w_dol": {
+        "tytul": "HAK w dół",
+        "opis": "Opuść sekcję na podpory w żółtej ramie."
+      },
+      "stop": {
+        "tytul": "Puść dźwignie",
+        "opis": "Sekcja siądzie na podporach, gdy żuraw stanie."
+      }
+    },
+    "odlozono": "Sekcja leży na podporach.",
+    "pomiar": "Pomiar sceny: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz} · rysowanie do {rysowanie}",
+    "pomiar_hz": "{hz} Hz",
+    "pomiar_bez_gogli": "bez gogli"
+  },
+  "gotowosc_uwaga": "Bez naciśnięcia scena zacznie się sama po {s} sekundach."
 }

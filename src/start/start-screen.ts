@@ -6,6 +6,7 @@ import ui from '../../content/interfejs.json';
 import scene1 from '../../content/scena1.json';
 import scene2 from '../../content/scena2.json';
 import { APP_TITLE, BUILD_ID, RELEASE, VERSION_LABEL } from '../config';
+import { fill } from '../engine/template';
 import { withNonBreakingSpaces } from '../engine/typography';
 import type { LaunchParams, SceneId } from '../params';
 import { SCENE_CATALOG, defaultScene, isSceneAvailable } from '../scenes/catalog';
@@ -31,8 +32,18 @@ export interface StartScreenOptions {
   onPreviewEnd(): void;
 }
 
+/** Pomiar jednej sceny do przepisania do raportu z testu. */
+export interface ReportEntry {
+  /** Wiersz z liczbami. */
+  text: string;
+  /** Stan sceny w chwili wyjścia; pusty napis, gdy scena go nie podaje. */
+  note: string;
+}
+
 export interface StartScreen {
   setState(state: StartState): void;
+  /** Pomiary ostatnich scen, od najnowszego. Widać je tylko w trybie diagnostycznym. */
+  setReport(entries: readonly ReportEntry[]): void;
   /** Pokazuje ekran startowy po zakończeniu sceny. */
   show(): void;
   /** Chowa ekran startowy na czas sceny. W podglądzie bez gogli zostaje przycisk zamknięcia. */
@@ -43,10 +54,6 @@ interface SceneCopy {
   label: string;
   title: string;
   note: string;
-}
-
-function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 }
 
 function sceneCopy(id: SceneId): SceneCopy {
@@ -168,13 +175,32 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
   }
   controls.append(element('h2', 'start__heading', texts.naglowek_sterowania), controlList);
 
-  const footer = element(
-    'footer',
-    'start__footer',
-    fill(texts.stopka, { wydanie: RELEASE, commit: BUILD_ID }),
+  // Ramka z pomiarami scen: tylko w trybie diagnostycznym.
+  const report = element('section', 'start__report');
+  const reportList = element('ul', 'start__report-list');
+  report.append(element('h2', 'start__heading', texts.do_raportu.tytul), reportList);
+  report.hidden = !params.debug;
+
+  // Stopka: wydanie, skrót commita i przełącznik trybu diagnostycznego (parametr ?debug=1).
+  const footer = element('footer', 'start__footer');
+  const debugUrl = new URL(window.location.href);
+  if (params.debug) {
+    debugUrl.searchParams.delete('debug');
+  } else {
+    debugUrl.searchParams.set('debug', '1');
+  }
+  const debugLink = element(
+    'a',
+    'start__footer-link',
+    params.debug ? texts.diagnostyka.wylacz : texts.diagnostyka.wlacz,
+  );
+  debugLink.href = debugUrl.toString();
+  footer.append(
+    element('span', 'start__build', fill(texts.stopka, { wydanie: RELEASE, commit: BUILD_ID })),
+    debugLink,
   );
 
-  content.append(scenes, enter, controls, footer);
+  content.append(scenes, enter, report, controls, footer);
   root.append(hero, content);
 
   // Przycisk zamknięcia podglądu leży poza ekranem startowym: widać go nad sceną.
@@ -208,6 +234,21 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
       );
       root.dataset.state = state;
     },
+    setReport(entries) {
+      reportList.replaceChildren();
+      if (entries.length === 0) {
+        reportList.append(element('li', 'start__report-empty', texts.do_raportu.brak));
+        return;
+      }
+      for (const entry of entries) {
+        const item = element('li', 'start__report-item');
+        item.append(element('span', 'start__report-line', entry.text));
+        if (entry.note) {
+          item.append(element('span', 'start__report-note', entry.note));
+        }
+        reportList.append(item);
+      }
+    },
     show() {
       root.hidden = false;
       closePreview.hidden = true;
@@ -219,5 +260,6 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
   };
 
   screen.setState('loading');
+  screen.setReport([]);
   return screen;
 }
