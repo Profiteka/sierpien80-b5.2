@@ -22,6 +22,8 @@ const ROPE_SPACING = 0.44;
 const HOOK_BLOCK_HEIGHT = 2.1;
 /** Odległość od końca zakresu, na której żuraw zaczyna zwalniać (m). */
 const SOFT_STOP = 1.5;
+/** Prędkość, z jaką hak sam wraca nad najniższe dozwolone położenie (m/s). */
+const CLEARANCE_SPEED = 6;
 
 export class Crane {
   /** Ruchome części żurawia; dziecko układu kabiny. */
@@ -33,6 +35,12 @@ export class Crane {
   reach = MOTION.start.reach;
   /** Wysokość dolnej krawędzi haka nad ziemią (m). */
   hookHeight = MOTION.start.hookHeight;
+
+  /**
+   * Najniższe położenie haka dozwolone w tej chwili (m nad ziemią). Ustawia je scena:
+   * hak z ładunkiem nie schodzi tam, gdzie ładunek wszedłby w ziemię albo w inne bryły.
+   */
+  hookFloor = MOTION.hook.min;
 
   /** Bieżące prędkości: obrót (rad/s), wysięg i hak (m/s). */
   slewRate = 0;
@@ -96,12 +104,19 @@ export class Crane {
     );
     this.reach = clamp(this.reach + this.reachRate * deltaSeconds, reach.min, reach.max);
 
+    const floor = clamp(this.hookFloor, hook.min, hook.max);
     this.hookRate = approach(
       this.hookRate,
-      input.hook * hook.speed * softStop(this.hookHeight, input.hook, hook.min, hook.max),
+      input.hook * hook.speed * softStop(this.hookHeight, input.hook, floor, hook.max),
       hook.acceleration * deltaSeconds,
     );
-    this.hookHeight = clamp(this.hookHeight + this.hookRate * deltaSeconds, hook.min, hook.max);
+    let height = this.hookHeight + this.hookRate * deltaSeconds;
+    if (height < floor) {
+      // Hak znalazł się za nisko, bo dozwolona wysokość wzrosła: wraca nad nią płynnie.
+      height = Math.min(floor, Math.max(height, this.hookHeight + CLEARANCE_SPEED * deltaSeconds));
+      this.hookRate = Math.max(0, this.hookRate);
+    }
+    this.hookHeight = Math.min(hook.max, height);
 
     this.place();
   }

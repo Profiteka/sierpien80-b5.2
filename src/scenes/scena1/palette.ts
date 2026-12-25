@@ -77,4 +77,21 @@ export const DAWN = {
   lampGlass: 0xefe6c8,
   sirenHandle: 0xb03a2e,
   arrow: 0xf2b441,
+
+  // Sygnalista: postać stylizowana, bez rysów twarzy
+  workerSuit: 0x3f5673,
+  workerLegs: 0x2f3d52,
+  workerSkin: 0xd9b08c,
+  workerHelmet: 0xf2c230,
+  workerGlove: 0xf5f1e6,
+  signalFlag: 0xff6a1f,
+  signalVest: 0xf2c230,
+  signalSpot: 0xefe7d6,
+} as const;
+
+/** Kolory znacznika celu: rysowane bez cieniowania, żeby były widoczne z kabiny o każdej porze. */
+export const MARKER = {
+  target: 0xffd23f,
+  help: 0xfff6c8,
+  done: 0x63d58f,
 } as const;
