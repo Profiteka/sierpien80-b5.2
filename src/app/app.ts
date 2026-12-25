@@ -72,18 +72,22 @@ const JUMP = {
 } as const;
 
 /**
- * Wybór częstotliwości odświeżania w trakcie sceny (reguła z D-06 w docs/DECYZJE.md):
+ * Wybór częstotliwości odświeżania w trakcie sceny (D-06 i D-40 w docs/DECYZJE.md):
  * aplikacja zostaje przy wyższej częstotliwości, dopóki gogle ją utrzymują, i schodzi
- * na niższą, gdy przez dwa okna z rzędu średnia jest za niska albo za dużo klatek się spóźnia.
+ * na niższą, gdy przez dwa okna z rzędu średnia jest wyraźnie za niska.
+ *
+ * Pojedyncze spóźnione klatki nie są powodem do zejścia: przy niższej częstotliwości
+ * spóźniałyby się tak samo, a średnia nie miałaby już zapasu nad wymaganymi 72 kl./s.
  */
 const RATE_CHECK = {
   /** Pierwsze sekundy sceny nie liczą się do oceny. */
   warmupSeconds: 5,
   windowSeconds: 10,
-  /** Okno jest złe, gdy średnia spada poniżej tej części częstotliwości (88 z 90 kl./s)… */
-  minAverageShare: 88 / 90,
-  /** …albo gdy więcej niż taka część klatek trwa dłużej niż półtora okresu odświeżania. */
-  maxLateShare: 0.01,
+  /**
+   * Okno jest złe, gdy średnia spada poniżej tej części częstotliwości (80 z 90 kl./s),
+   * czyli gdy spóźnia się więcej niż co ósma klatka.
+   */
+  minAverageShare: 8 / 9,
   badWindows: 2,
 } as const;
 
@@ -665,7 +669,7 @@ export class App {
     }
     const average = (window.frames * 1000) / window.ms;
     const lateShare = window.late / window.frames;
-    const bad = average < rate * RATE_CHECK.minAverageShare || lateShare > RATE_CHECK.maxLateShare;
+    const bad = average < rate * RATE_CHECK.minAverageShare;
     const badWindows = bad ? this.badWindows + 1 : 0;
     this.resetRateWindow();
     this.badWindows = badWindows;

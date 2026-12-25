@@ -19,9 +19,10 @@ export const BUILD_ID: string = __BUILD_ID__;
 
 /**
  * Częstotliwości odświeżania sesji VR w kolejności prób (Hz).
- * Wybierana jest pierwsza, którą zgłaszają gogle. Parametr ?hz= ma pierwszeństwo.
+ * Wybierana jest pierwsza, którą zgłaszają gogle. Gdy scena jej nie utrzymuje, aplikacja
+ * schodzi na następną z listy. Parametr ?hz= ma pierwszeństwo.
  */
-export const PREFERRED_FRAME_RATES: readonly number[] = [90, 72];
+export const PREFERRED_FRAME_RATES: readonly number[] = [90, 80, 72];
 
 /**
  * Obniżenie rozdzielczości na obrzeżach obrazu (fixed foveation), które odciąża kartę graficzną:
