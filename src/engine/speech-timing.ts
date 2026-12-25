@@ -4,6 +4,7 @@
  * Kwestia pokazuje się porcjami po jednym albo dwóch zdaniach, a nie cała naraz.
  * Tekst nie jest zmieniany: porcje ułożone jedna za drugą dają kwestię co do znaku.
  * Chwile zmiany wynikają z pauz w nagraniu; bez nagrania z długości tekstu.
+ * Ten sam podział służy do wydłużenia przerw między zdaniami przy odtwarzaniu.
  */
 
 /** Cisza w nagraniu, w sekundach od jego początku. */
@@ -33,7 +34,7 @@ const LEAD_SECONDS = 0.1;
  * Gdy podział nie odtwarza tekstu co do znaku, zwraca kwestię w jednej porcji.
  */
 export function splitIntoCues(text: string): string[] {
-  const sentences = text.split(/(?<=[.!?…])\s+/).filter((part) => part.length > 0);
+  const sentences = splitIntoSentences(text);
   const cues: string[] = [];
   for (const sentence of sentences) {
     const last = cues.length - 1;
@@ -44,6 +45,11 @@ export function splitIntoCues(text: string): string[] {
     }
   }
   return cues.join(' ') === text ? cues : [text];
+}
+
+/** Zdania kwestii w kolejności, bez odstępów między nimi. */
+function splitIntoSentences(text: string): string[] {
+  return text.split(/(?<=[.!?…])\s+/).filter((part) => part.length > 0);
 }
 
 /** Szacowany czas wypowiedzenia tekstu w umownych znakach. */
@@ -96,6 +102,19 @@ export function findPauses(samples: Float32Array, sampleRate: number): Pause[] {
   return pauses;
 }
 
+/** Granice między częściami tekstu według samej długości tekstu, w sekundach od początku kwestii. */
+function expectedBoundaries(parts: readonly string[], duration: number): number[] {
+  const weights = parts.map(spokenWeight);
+  const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+  const expected: number[] = [];
+  let elapsed = 0;
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    elapsed += weights[index];
+    expected.push((elapsed / total) * duration);
+  }
+  return expected;
+}
+
 /**
  * Wyznacza chwilę pojawienia się każdej porcji, w sekundach od początku kwestii.
  * Granice porcji trafiają w pauzy nagrania leżące najbliżej chwil wynikających z długości tekstu.
@@ -105,16 +124,7 @@ export function timeCues(
   duration: number,
   pauses: readonly Pause[],
 ): number[] {
-  const weights = cues.map(spokenWeight);
-  const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
-
-  // Granice według samej długości tekstu.
-  const expected: number[] = [];
-  let elapsed = 0;
-  for (let index = 0; index < cues.length - 1; index += 1) {
-    elapsed += weights[index];
-    expected.push((elapsed / total) * duration);
-  }
+  const expected = expectedBoundaries(cues, duration);
   if (expected.length === 0) {
     return [0];
   }
@@ -128,6 +138,65 @@ export function timeCues(
     starts.push(Math.max(moment, starts[starts.length - 1] + 0.3));
   });
   return starts;
+}
+
+/** Odcinek nagrania odtwarzany w jednym kawałku. */
+export interface SpeechSegment {
+  /** Początek odcinka w nagraniu (s). */
+  offset: number;
+  /** Długość odcinka (s). */
+  duration: number;
+  /** Chwila startu odcinka, w sekundach od początku odtwarzania kwestii. */
+  at: number;
+}
+
+/** Plan odtwarzania kwestii z wydłużonymi przerwami między zdaniami. */
+export interface SpeechPlan {
+  segments: SpeechSegment[];
+  /** Długość kwestii razem z dodanymi przerwami (s). */
+  duration: number;
+  /** Pauzy na osi odtwarzania, czyli już po wydłużeniu. */
+  pauses: Pause[];
+}
+
+/**
+ * Dzieli nagranie w pauzach między zdaniami i rozsuwa odcinki o `gapSeconds` ciszy.
+ * Nagranie nie jest zmieniane: te same próbki grają w tej samej kolejności, tylko cisza
+ * po zdaniu trwa dłużej. Zdanie, którego końca nie udało się znaleźć w nagraniu, zostaje
+ * połączone z następnym.
+ */
+export function planSpeech(
+  text: string,
+  duration: number,
+  pauses: readonly Pause[],
+  gapSeconds: number,
+): SpeechPlan {
+  const sentences = splitIntoSentences(text);
+  const breaks =
+    gapSeconds > 0 && sentences.length > 1
+      ? matchPauses(expectedBoundaries(sentences, duration), pauses, duration).filter(
+          (pause): pause is Pause => pause !== null,
+        )
+      : [];
+  const cuts = breaks.map((pause) => (pause.start + pause.end) / 2);
+
+  const segments: SpeechSegment[] = [];
+  let from = 0;
+  cuts.forEach((cut, index) => {
+    segments.push({ offset: from, duration: cut - from, at: from + index * gapSeconds });
+    from = cut;
+  });
+  segments.push({ offset: from, duration: duration - from, at: from + cuts.length * gapSeconds });
+
+  const stretched = pauses.map((pause) => {
+    const before = cuts.filter((cut) => cut < pause.start).length;
+    const extended = breaks.includes(pause) ? 1 : 0;
+    return {
+      start: pause.start + before * gapSeconds,
+      end: pause.end + (before + extended) * gapSeconds,
+    };
+  });
+  return { segments, duration: duration + cuts.length * gapSeconds, pauses: stretched };
 }
 
 /**

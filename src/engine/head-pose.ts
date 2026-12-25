@@ -12,14 +12,18 @@ export interface HeadPose {
   readonly yaw: number;
 }
 
-const forward = new Vector3();
+const right = new Vector3();
 
-/** Odczytuje położenie i poziomy kierunek kamery. */
+/**
+ * Odczytuje położenie i poziomy kierunek kamery. Kierunek wynika z osi „w prawo” głowy,
+ * która zostaje pozioma przy patrzeniu w dół i w górę, więc odczyt jest pewny także wtedy,
+ * gdy gracz patrzy na hak pod kabiną albo na wysięgnik nad nią.
+ */
 export function readHeadPose(camera: Object3D): HeadPose {
   const position = camera.getWorldPosition(new Vector3());
-  camera.getWorldDirection(forward);
-  forward.y = 0;
-  // Głowa skierowana pionowo w dół albo w górę nie wyznacza kierunku: zostaje kierunek −Z.
-  const yaw = forward.lengthSq() < 1e-6 ? 0 : Math.atan2(-forward.x, -forward.z);
+  right.setFromMatrixColumn(camera.matrixWorld, 0);
+  right.y = 0;
+  // Głowa przechylona o 90° na bok nie wyznacza kierunku: zostaje kierunek −Z.
+  const yaw = right.lengthSq() < 1e-6 ? 0 : Math.atan2(-right.z, right.x);
   return { position, yaw };
 }

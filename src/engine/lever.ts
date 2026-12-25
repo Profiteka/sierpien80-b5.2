@@ -1,8 +1,9 @@
 /**
  * Dźwignia chwytana dłonią: jedna oś, powrót do położenia środkowego po puszczeniu.
  *
- * Chwyt: dłoń przy gałce i zaciśnięcie (przycisk chwytu albo spust). Dźwignia podąża
- * za dłonią w granicach wychylenia; nie przesuwa ani nie obraca gracza.
+ * Chwyt: dłoń w pobliżu gałki i zaciśnięcie (przycisk chwytu albo spust). Dłoń nie musi
+ * trafić dokładnie w gałkę: liczy się ruch dłoni od chwili chwytu, a nie jej położenie
+ * względem dźwigni. Dźwignia nie przesuwa ani nie obraca gracza.
  */
 import {
   Color,
@@ -33,39 +34,51 @@ export interface LeverOptions {
 const ROD_COLOR = 0x9aa6b4;
 const KNOB_COLOR = 0xf2b441;
 const BASE_COLOR = 0x2b3442;
-/** Rozjaśnienie całego ramienia: dłoń w zasięgu i dźwignia w dłoni. */
+/** Rozjaśnienie całego ramienia: dłoń w zasięgu, dźwignia w dłoni, podpowiedź sceny. */
 const GLOW_NEAR = new Color(0x4a3a12);
 const GLOW_HELD = new Color(0x8f7f55);
+const GLOW_HINT = new Color(0x7a5c14);
 const GLOW_NONE = new Color(0x000000);
+/** Częstość pulsowania podpowiedzi (Hz). */
+const HINT_PULSE_HZ = 1.4;
 /** Wychylenia mniejsze od tej wartości liczą się jako zero. */
 const DEAD_ZONE = 0.08;
 /** Szybkość powrotu do środka po puszczeniu (1/s). */
 const RETURN_RATE = 9;
 /** Dłoń dalej niż tyle metrów od gałki puszcza dźwignię. */
-const BREAK_DISTANCE = 0.35;
+const BREAK_DISTANCE = 0.45;
 
 export class Lever {
   /** Podstawa dźwigni. Oś obrotu ramienia leży w początku układu, ramię wskazuje +Y. */
   readonly object = new Group();
+  /** Podpowiedź sceny: nietrzymana dźwignia pulsuje światłem. */
+  attention = false;
 
   private readonly arm: Mesh<BufferGeometry, MeshLambertMaterial>;
   private readonly options: Required<LeverOptions>;
   private readonly local = new Vector3();
   private readonly knobWorld = new Vector3();
+  private readonly glow = new Color();
+  /** Droga dłoni, która daje pełne wychylenie (m): tyle, ile przesuwa się sama gałka. */
+  private readonly travel: number;
   private angle = 0;
-  private grabOffset = 0;
+  /** Położenie dłoni wzdłuż osi ruchu, które odpowiada środkowi dźwigni. */
+  private anchor = 0;
   private holder: Hand | null = null;
+  private near = false;
   private atLimit = false;
+  private pulse = 0;
 
   constructor(options: LeverOptions) {
     this.options = {
       length: 0.22,
       maxAngle: Math.PI / 6,
-      grabRadius: 0.1,
+      grabRadius: 0.16,
       base: true,
       ...options,
     };
-    const { length } = this.options;
+    const { length, maxAngle } = this.options;
+    this.travel = length * Math.sin(maxAngle);
 
     // Pręt i gałka to jedna siatka: jedno wywołanie rysowania na dźwignię.
     const shape = new ShapeBatch()
@@ -104,40 +117,58 @@ export class Lever {
     return this.holder;
   }
 
+  /** Zasięg chwytu wokół gałki (m). */
+  get grabRadius(): number {
+    return this.options.grabRadius;
+  }
+
+  /** Odległość dłoni od gałki (m). Ważna po `prepare` w tej samej klatce. */
+  distanceTo(hand: Hand): number {
+    return hand.position.distanceTo(this.knobWorld);
+  }
+
+  /** Jedna dźwignia bez sąsiadek. Kilka dźwigni obok siebie obsługuje `updateLevers`. */
   update(deltaSeconds: number, hands: Hands): void {
+    updateLevers([this], deltaSeconds, hands);
+  }
+
+  /** @internal Początek klatki: położenie gałki i puszczenie, gdy dłoń odeszła. */
+  prepare(): void {
     this.arm.updateWorldMatrix(true, false);
     this.knobWorld.set(0, this.options.length, 0);
     this.arm.localToWorld(this.knobWorld);
+    this.near = false;
 
-    if (this.holder) {
-      const hand = this.holder;
-      const tooFar = hand.position.distanceTo(this.knobWorld) > BREAK_DISTANCE;
-      if (!hand.connected || !hand.holding || tooFar) {
-        this.release();
-      }
+    const hand = this.holder;
+    if (hand && (!hand.connected || !hand.holding || this.distanceTo(hand) > BREAK_DISTANCE)) {
+      this.release();
     }
+  }
 
-    let near = false;
-    for (const hand of hands.both) {
-      // Dłoń, która trzyma inną dźwignię, nie podświetla ani nie chwyta następnej.
-      if (!hand.connected || (hand.busy && hand !== this.holder)) {
-        continue;
-      }
-      const inReach = hand.position.distanceTo(this.knobWorld) < this.options.grabRadius;
-      near ||= inReach;
-      if (!this.holder && inReach && hand.holdStarted) {
-        this.holder = hand;
-        hand.busy = true;
-        this.grabOffset = this.angle - this.handAngle(hand);
-        hand.pulse(0.6, 40);
-      }
-    }
+  /** @internal Dłoń jest w zasięgu tej dźwigni i żadna inna nie jest bliżej. */
+  markNear(): void {
+    this.near = true;
+  }
 
+  /** @internal Dłoń chwyta dźwignię w jej bieżącym położeniu. */
+  grab(hand: Hand): void {
+    this.holder = hand;
+    hand.busy = true;
+    this.anchor = this.alongAxis(hand) - (this.angle / this.options.maxAngle) * this.travel;
+    hand.pulse(0.6, 40);
+  }
+
+  /** @internal Koniec klatki: ruch za dłonią albo powrót do środka, obrót ramienia i światło. */
+  finish(deltaSeconds: number): void {
     const { maxAngle } = this.options;
     if (this.holder) {
-      const wanted = this.handAngle(this.holder) + this.grabOffset;
-      this.angle = Math.min(maxAngle, Math.max(-maxAngle, wanted));
-      const atLimit = Math.abs(this.angle) >= maxAngle;
+      const offset = this.alongAxis(this.holder) - this.anchor;
+      const limited = Math.min(this.travel, Math.max(-this.travel, offset));
+      // Dłoń, która wyszła poza zakres, ciągnie punkt zaczepienia za sobą: dźwignia
+      // rusza z oporu od razu, gdy dłoń zawraca.
+      this.anchor += offset - limited;
+      this.angle = (limited / this.travel) * maxAngle;
+      const atLimit = Math.abs(limited) >= this.travel;
       if (atLimit && !this.atLimit) {
         this.holder.pulse(0.35, 25);
       }
@@ -156,7 +187,20 @@ export class Lever {
     } else {
       this.arm.rotation.z = -this.angle;
     }
-    this.arm.material.emissive.copy(this.holder ? GLOW_HELD : near ? GLOW_NEAR : GLOW_NONE);
+
+    if (this.holder) {
+      this.glow.copy(GLOW_HELD);
+    } else if (this.near) {
+      this.glow.copy(GLOW_NEAR);
+    } else if (this.attention) {
+      this.pulse += deltaSeconds;
+      const wave = 0.5 - 0.5 * Math.cos(this.pulse * HINT_PULSE_HZ * Math.PI * 2);
+      this.glow.copy(GLOW_NONE).lerp(GLOW_HINT, wave);
+    } else {
+      this.pulse = 0;
+      this.glow.copy(GLOW_NONE);
+    }
+    this.arm.material.emissive.copy(this.glow);
   }
 
   dispose(): void {
@@ -171,10 +215,47 @@ export class Lever {
     }
   }
 
-  /** Kąt, pod jakim dłoń widać z osi obrotu, w płaszczyźnie ruchu dźwigni. */
-  private handAngle(hand: Hand): number {
+  /** Położenie dłoni wzdłuż osi ruchu gałki, w układzie podstawy (m). */
+  private alongAxis(hand: Hand): number {
     this.object.worldToLocal(this.local.copy(hand.position));
-    const sideways = this.options.axis === 'z' ? -this.local.z : this.local.x;
-    return Math.atan2(sideways, Math.max(0.02, this.local.y));
+    return this.options.axis === 'z' ? -this.local.z : this.local.x;
+  }
+}
+
+/**
+ * Obsługuje w jednej klatce grupę dźwigni stojących obok siebie. Wolna dłoń podświetla
+ * i chwyta tę dźwignię, której gałka jest najbliżej, więc zasięgi chwytu mogą na siebie
+ * zachodzić.
+ */
+export function updateLevers(levers: readonly Lever[], deltaSeconds: number, hands: Hands): void {
+  for (const lever of levers) {
+    lever.prepare();
+  }
+  for (const hand of hands.both) {
+    // Dłoń, która trzyma dźwignię, nie podświetla ani nie chwyta następnej.
+    if (!hand.connected || hand.busy) {
+      continue;
+    }
+    let nearest: Lever | null = null;
+    let nearestDistance = Infinity;
+    for (const lever of levers) {
+      if (lever.held) {
+        continue;
+      }
+      const distance = lever.distanceTo(hand);
+      if (distance < lever.grabRadius && distance < nearestDistance) {
+        nearest = lever;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest) {
+      nearest.markNear();
+      if (hand.holdStarted) {
+        nearest.grab(hand);
+      }
+    }
+  }
+  for (const lever of levers) {
+    lever.finish(deltaSeconds);
   }
 }

@@ -74,6 +74,11 @@ export interface TextPanelOptions {
   /** Przy stałej wysokości: tło tylko pod treścią, reszta przezroczysta. */
   fitBackground?: boolean;
   defaultColor?: string;
+  /**
+   * Panel rysowany na samym końcu, także na wygaszonym obrazie: komunikat dla gracza
+   * przed startem sceny.
+   */
+  overlay?: boolean;
 }
 
 interface Word {
@@ -102,6 +107,8 @@ interface LaidOutBlock {
 }
 
 const sharedPlane = new PlaneGeometry(1, 1);
+/** Kolejność rysowania paneli nakładanych na wygaszony obraz (sfera wygaszenia ma 10 000). */
+const OVERLAY_RENDER_ORDER = 10_100;
 
 /** Wczytuje kroje potrzebne do rysowania na płótnie. Wywołaj raz przed pierwszym panelem. */
 export async function loadPanelFonts(): Promise<void> {
@@ -141,6 +148,7 @@ export class TextPanel {
       contentAlign: 'center',
       fitBackground: false,
       defaultColor: '#f6efe2',
+      overlay: false,
       ...options,
     };
     this.pixelsPerMeter = Math.min(
@@ -171,6 +179,13 @@ export class TextPanel {
       fog: false,
     });
     this.mesh = new Mesh(sharedPlane, this.material);
+    if (this.options.overlay) {
+      // Kolejka przezroczystych obiektów i numer wyższy niż sfera wygaszenia.
+      this.material.transparent = true;
+      this.material.depthTest = false;
+      this.material.depthWrite = false;
+      this.mesh.renderOrder = OVERLAY_RENDER_ORDER;
+    }
     this.object.add(this.mesh);
   }
 

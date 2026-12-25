@@ -3,7 +3,6 @@
  * Każda wypowiedź ma napisy (03_SCENY.md). Kwestia pokazuje się porcjami po jednym albo
  * dwóch zdaniach, w rytm nagrania; treść zostaje co do słowa.
  */
-import { FALLBACK_CHARS_PER_SECOND } from '../config';
 import type { SpokenLine } from '../types/content';
 import type { AudioEngine, SpeechPlayback, SpeechTiming } from './audio';
 import { UI_COLORS } from './palette';
@@ -12,7 +11,10 @@ import { splitIntoCues, timeCues } from './speech-timing';
 import { TextPanel } from './text-panel';
 
 export interface SubtitleOptions {
-  /** Odległość, z której gracz czyta napisy, w metrach. Od niej zależy wielkość pisma. */
+  /**
+   * Odległość, z której napisy mają być czytelne, w metrach. Od niej zależy wielkość pisma
+   * (04_WYMAGANIA_TECHNICZNE.md: wysokość liter czytelna z 1,5–2 m).
+   */
   distance: number;
   /** Szerokość panelu w metrach. Domyślnie proporcjonalna do wielkości pisma. */
   width?: number;
@@ -61,13 +63,18 @@ export class Subtitles {
     return this.panel.object;
   }
 
+  /** Czy napisy są teraz na ekranie. */
+  get visible(): boolean {
+    return this.panel.object.visible;
+  }
+
   /**
    * Wypowiada kwestię: odtwarza nagranie i pokazuje napisy.
    * Zwrócona obietnica spełnia się po zakończeniu kwestii.
    */
   async say(id: string, line: SpokenLine): Promise<void> {
     this.stop();
-    const playback = this.audio.playSpeech(id, line.tekst.length / FALLBACK_CHARS_PER_SECOND);
+    const playback = this.audio.playSpeech(id, line.tekst);
     this.current = playback;
 
     // Napisy startują razem z dźwiękiem, a nie z chwilą wywołania.

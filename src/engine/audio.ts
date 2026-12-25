@@ -4,8 +4,8 @@
  * Przeglądarka pozwala uruchomić dźwięk dopiero po geście użytkownika, dlatego
  * `unlock()` jest wywoływane w obsłudze kliknięcia „Wejdź do VR”.
  */
-import { SPEECH_PATH } from '../config';
-import { findPauses, type Pause } from './speech-timing';
+import { FALLBACK_CHARS_PER_SECOND, SENTENCE_GAP_SECONDS, SPEECH_PATH } from '../config';
+import { findPauses, planSpeech, type Pause, type SpeechSegment } from './speech-timing';
 
 export interface Playback {
   /** Spełnia się, gdy dźwięk dobiegnie końca albo zostanie zatrzymany. */
@@ -35,12 +35,28 @@ export interface Hum {
   stop(): void;
 }
 
+/** Dźwięk dochodzący z kierunku: scena podaje, z której strony głowy leży jego źródło. */
+export interface DirectedPlayback extends Playback {
+  /**
+   * `side`: od −1 (z lewej) przez 0 (na wprost albo za plecami) do 1 (z prawej).
+   * `behind`: od 0 (źródło przed graczem) do 1 (dokładnie za plecami).
+   */
+  aim(side: number, behind: number): void;
+}
+
 type Bus = 'speech' | 'effects';
+
+/** Opóźnienie startu kwestii względem chwili wywołania (s): zapas na ułożenie odcinków w kolejce. */
+const SPEECH_LEAD_SECONDS = 0.03;
+/** Czas ściszenia na brzegach odcinków kwestii (s). Cięcia wypadają w ciszy; to tylko zabezpieczenie. */
+const SEGMENT_EDGE_SECONDS = 0.008;
 
 /** Zmiana głośności albo tonu mniejsza od tej wartości nie jest wysyłana do syntezatora. */
 const HUM_STEP = 0.02;
 /** Składowe brzmienia silnika: wielokrotności tonu podstawowego. */
 const HUM_PARTIALS = [1, 1.5, 2.02] as const;
+/** Głośność syreny przed szyną efektów: wyraźna, ale cichsza od mowy. */
+const SIREN_LEVEL = 0.5;
 
 export class AudioEngine {
   private context: AudioContext | null = null;
@@ -101,10 +117,12 @@ export class AudioEngine {
   }
 
   /**
-   * Odtwarza kwestię o podanym identyfikatorze.
-   * Gdy nagrania brakuje, odmierza `fallbackSeconds` w ciszy (03_SCENY.md).
+   * Odtwarza kwestię o podanym identyfikatorze. Przerwy między zdaniami są dłuższe
+   * o `SENTENCE_GAP_SECONDS`. Gdy nagrania brakuje, odmierza w ciszy czas wynikający
+   * z długości tekstu (03_SCENY.md).
    */
-  playSpeech(id: string, fallbackSeconds: number): SpeechPlayback {
+  playSpeech(id: string, text: string): SpeechPlayback {
+    const fallbackSeconds = text.length / FALLBACK_CHARS_PER_SECOND;
     let stopped = false;
     let stopCurrent: (() => void) | null = null;
     let announce: (timing: SpeechTiming | null) => void = () => undefined;
@@ -117,13 +135,17 @@ export class AudioEngine {
         announce(null);
         return;
       }
-      const inner = buffer ? this.playBuffer(buffer, 'speech') : this.wait(fallbackSeconds);
+      if (!buffer || !this.context) {
+        const silence = this.pause(fallbackSeconds);
+        stopCurrent = silence.stop;
+        announce({ startTime: this.now(), duration: fallbackSeconds, pauses: [] });
+        return silence.finished;
+      }
+      const plan = planSpeech(text, buffer.duration, this.pausesOf(buffer), SENTENCE_GAP_SECONDS);
+      const startTime = this.context.currentTime + SPEECH_LEAD_SECONDS;
+      const inner = this.playSegments(buffer, plan.segments, startTime);
       stopCurrent = inner.stop;
-      announce({
-        startTime: this.now(),
-        duration: buffer?.duration ?? fallbackSeconds,
-        pauses: buffer ? this.pausesOf(buffer) : [],
-      });
+      announce({ startTime, duration: plan.duration, pauses: plan.pauses });
       return inner.finished;
     });
 
@@ -156,6 +178,98 @@ export class AudioEngine {
     oscillator.connect(envelope).connect(this.buses.effects);
     oscillator.start(now);
     oscillator.stop(now + 0.14);
+  }
+
+  /** Dwa czyste tony w górę: potwierdzenie wykonanego zadania (synteza w przeglądarce). */
+  chime(): void {
+    const context = this.context;
+    const buses = this.buses;
+    if (!context || !buses) {
+      return;
+    }
+    const now = context.currentTime;
+    [523.25, 783.99].forEach((frequency, index) => {
+      const start = now + index * 0.16;
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(0.4, start + 0.02);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+      oscillator.connect(envelope).connect(buses.effects);
+      oscillator.start(start);
+      oscillator.stop(start + 0.75);
+    });
+  }
+
+  /**
+   * Syrena z oddali (synteza w przeglądarce): ton narasta, trwa i opada. Dźwięk jest
+   * przytłumiony i cichszy od mowy. Kierunek ustawia scena przez `aim`.
+   */
+  playSiren(seconds: number): DirectedPlayback {
+    const context = this.context;
+    const buses = this.buses;
+    if (!context || !buses) {
+      return { ...this.pause(seconds), aim: () => undefined };
+    }
+    const now = context.currentTime;
+    const rise = 1.6;
+    const fall = 2.2;
+    const hold = Math.max(0.5, seconds - rise - fall);
+    const end = now + rise + hold + fall;
+
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1500;
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(SIREN_LEVEL, now + rise);
+    envelope.gain.setValueAtTime(SIREN_LEVEL, now + rise + hold);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+    const panner = context.createStereoPanner();
+    filter.connect(envelope).connect(panner).connect(buses.effects);
+
+    // Dwa lekko rozstrojone tony dają dudnienie typowe dla syreny mechanicznej.
+    const oscillators = [1, 1.012].map((detune, index) => {
+      const oscillator = context.createOscillator();
+      oscillator.type = index === 0 ? 'sawtooth' : 'triangle';
+      oscillator.frequency.setValueAtTime(150 * detune, now);
+      oscillator.frequency.exponentialRampToValueAtTime(400 * detune, now + rise);
+      oscillator.frequency.setValueAtTime(400 * detune, now + rise + hold);
+      oscillator.frequency.exponentialRampToValueAtTime(170 * detune, end);
+      oscillator.connect(filter);
+      oscillator.start(now);
+      oscillator.stop(end + 0.05);
+      return oscillator;
+    });
+
+    const finished = new Promise<void>((resolve) => {
+      oscillators[0].onended = () => resolve();
+    });
+    const playback: DirectedPlayback = {
+      finished: finished.finally(() => {
+        this.playing.delete(playback);
+        panner.disconnect();
+      }),
+      stop: () => {
+        for (const oscillator of oscillators) {
+          try {
+            oscillator.stop();
+          } catch {
+            // Syrena już się zakończyła.
+          }
+        }
+      },
+      aim: (side, behind) => {
+        const at = context.currentTime;
+        panner.pan.setTargetAtTime(Math.min(1, Math.max(-1, side)) * 0.85, at, 0.05);
+        // Źródło za plecami brzmi ciemniej: uszy zasłaniają wysokie tony.
+        filter.frequency.setTargetAtTime(1500 - 800 * Math.min(1, Math.max(0, behind)), at, 0.05);
+      },
+    };
+    this.playing.add(playback);
+    return playback;
   }
 
   /**
@@ -278,33 +392,62 @@ export class AudioEngine {
     }
   }
 
-  private playBuffer(buffer: AudioBuffer, bus: Bus): Playback {
+  /**
+   * Odtwarza odcinki nagrania mowy w chwilach z planu. Zegar dźwięku stoi, gdy dźwięk jest
+   * wstrzymany, więc zaplanowane odcinki czekają razem z nim.
+   */
+  private playSegments(
+    buffer: AudioBuffer,
+    segments: readonly SpeechSegment[],
+    startTime: number,
+  ): Playback {
     const context = this.context;
     const buses = this.buses;
     if (!context || !buses) {
-      return this.wait(buffer.duration);
+      return this.pause(buffer.duration);
     }
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(buses[bus]);
-    const finished = new Promise<void>((resolve) => {
-      source.onended = () => resolve();
+    const sources = segments.map((segment, index) => {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      const edge = context.createGain();
+      const from = startTime + segment.at;
+      const to = from + segment.duration;
+      if (index > 0) {
+        edge.gain.setValueAtTime(0, from);
+        edge.gain.linearRampToValueAtTime(1, from + SEGMENT_EDGE_SECONDS);
+      }
+      if (index < segments.length - 1) {
+        edge.gain.setValueAtTime(1, to - SEGMENT_EDGE_SECONDS);
+        edge.gain.linearRampToValueAtTime(0, to);
+      }
+      source.connect(edge).connect(buses.speech);
+      source.start(from, segment.offset, segment.duration);
+      return source;
     });
-    source.start();
+    // Ostatni odcinek kończy się jako ostatni i dopiero on zamyka kwestię.
+    let finish: () => void = () => undefined;
+    const finished = new Promise<void>((resolve) => {
+      finish = resolve;
+      sources[sources.length - 1].onended = () => resolve();
+    });
     return {
       finished,
       stop: () => {
-        try {
-          source.stop();
-        } catch {
-          // Źródło już się zakończyło.
+        for (const source of sources) {
+          try {
+            source.stop();
+          } catch {
+            // Odcinek już się zakończył.
+          }
         }
+        // Odcinek zatrzymany przed swoim startem nie musi zgłosić końca: kwestia kończy się tutaj.
+        finish();
       },
     };
   }
 
-  /** Cisza o zadanej długości, liczona zegarem dźwięku (stoi razem z nim podczas pauzy). */
-  private wait(seconds: number): Playback {
+  /** Cisza o zadanej długości, liczona zegarem dźwięku (stoi razem z nim, gdy dźwięk jest wstrzymany). */
+  pause(seconds: number): Playback {
     const context = this.context;
     if (!context) {
       let timer = 0;

@@ -12,7 +12,7 @@ export const APP_TITLE = 'Sierpień 80 – demo';
 export const VERSION_LABEL = 'Wersja B';
 
 /** Numer wydania: stopka ekranu startowego i tryb diagnostyczny. */
-export const RELEASE = 'v0.2';
+export const RELEASE = 'v0.3';
 
 /** Skrót commita, z którego zbudowano stronę. */
 export const BUILD_ID: string = __BUILD_ID__;
@@ -34,6 +34,13 @@ export const FADE_SECONDS = 0.6;
 
 /** Tempo odmierzania kwestii bez nagrania: znaków na sekundę (03_SCENY.md). */
 export const FALLBACK_CHARS_PER_SECOND = 15;
+
+/**
+ * Cisza dodawana przy odtwarzaniu po każdym zdaniu kwestii (s), żeby gracz zdążył doczytać
+ * napisy przed następnym zdaniem. Pliki nagrań zostają bez zmian. Wartość 0 przywraca
+ * odtwarzanie nagrań bez wydłużonych przerw.
+ */
+export const SENTENCE_GAP_SECONDS = 0.4;
 
 /** Folder ze wspólnymi nagraniami mowy, względem adresu strony. */
 export const SPEECH_PATH = './assets/audio/mowa/';
