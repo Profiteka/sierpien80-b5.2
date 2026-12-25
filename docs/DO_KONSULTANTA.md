@@ -2,7 +2,7 @@
 
 Pytania historyczne, na które nie ma odpowiedzi w `docs/pakiet/02_KARTA_FAKTOW.md`. Nie zgaduję: do czasu odpowiedzi buduję wersję neutralną opisaną w tabeli. Odpowiedź konsultanta trafia do aplikacji dopiero wtedy, gdy prowadzący projekt dopisze ją do `docs/pakiet/UZUPELNIENIA.md`.
 
-Pytania K-01 do K-05 powtarzają listę „Czego nie wiemy” z karty faktów. Pozostałe wynikły z obrazów referencyjnych i z planu scen.
+Pytania K-01 do K-05 powtarzają listę „Czego nie wiemy” z karty faktów. Pozostałe wynikły z obrazów referencyjnych, z planu scen i z budowy sceny 1.
 
 | Nr | Pytanie | Gdzie w aplikacji | Wersja neutralna, którą buduję | Stan |
 | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ Pytania K-01 do K-05 powtarzają listę „Czego nie wiemy” z karty faktów. P
 | K-10 | Jak wyglądały głośniki przy bramie nr 2 i gdzie wisiały? | Scena 2: głośniki tubowe na słupie, kierunek kwestii M2-01 | Dwa głośniki tubowe na słupie po prawej stronie bramy, jak w `03_SCENY.md` i na obrazie R5. | otwarte |
 | K-11 | Jak wyglądały kartki z komunikatami, które krążyły w tłumie? | Scena 2, etap S2-3 | Białe kartki bez czytelnej treści, zgodnie z `03_SCENY.md`. | otwarte |
 | K-12 | Jak wyglądał budynek biura przepustek i w którym miejscu stały przy nim tablice? | Scena 2: budynek po prawej stronie bramy, dwie jasne płyty | Prosty budynek po prawej stronie bramy i dwie jasne płyty z nieczytelnymi liniami. Nie odtwarzam wyglądu eksponatu. | otwarte |
+| K-13 | Jak teren przy pochylniach leżał względem stron świata: z której strony kierunku na bramę nr 2 była woda i z której strony świeciło słońce rano 14 sierpnia? | Scena 1: położenie wody, kierunek światła, miejsce słońca na niebie | Układ umowny: woda po prawej stronie kierunku na bramę, słońce nisko nad wodą (D-27 w `docs/DECYZJE.md`). Scena nie pokazuje stron świata, a plansza końcowa mówi, że układ stoczni jest poglądowy. | otwarte |
 
 ## Propozycje zmiany tekstu
 

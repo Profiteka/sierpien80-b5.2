@@ -7,7 +7,7 @@ Każdy tekst historyczny, który aplikacja pokazuje albo odtwarza, z przypisanie
 - Kolumna „Widoczne od” podaje punkt kontrolny, od którego gracz widzi albo słyszy tekst. Teksty scen 1 i 2 są już w danych aplikacji, a na ekranie pojawią się w punktach K2 i K4.
 - Przypisanie pojedynczych punktów plansz do faktów jest analizą wykonawcy. Podstawę całej planszy podaje `03_SCENY.md` i jest ona powtórzona pod każdą tabelą plansz.
 
-Stan: punkt kontrolny K0, 24 grudnia 2026 r.
+Stan: po cyklu 2 (pierwsza część punktu K1), 25 grudnia 2026 r.
 
 ## Ekran startowy
 
@@ -81,7 +81,9 @@ Podstawa planszy według `03_SCENY.md`: F2-02, F2-03, F2-04, F2-06, F2-08, F2-10
 
 ## Teksty interfejsu
 
-Teksty z `content/interfejs.json` (ekran startowy, scena testowa, okno przerwania sceny) opisują obsługę aplikacji i nie zawierają zdań o historii. Napisy przycisków plansz końcowych („Dalej”, „Jeszcze raz”, „Zakończ”) pochodzą z opisu etapów S1-5 i S2-5 w `03_SCENY.md`.
+Teksty z `content/interfejs.json` (ekran startowy, scena testowa, okno przerwania sceny) opisują obsługę aplikacji i nie zawierają zdań o historii.
+
+Od wydania v0.2 należą do nich teksty w kabinie sceny 1: tabliczki dźwigni „OBRÓT”, „WYSIĘG” i „HAK” z kierunkami ruchu oraz tablica „Wypróbuj trzy dźwignie” z opisem chwytu i licznikiem. One też mówią tylko o obsłudze. Napisy przycisków plansz końcowych („Dalej”, „Jeszcze raz”, „Zakończ”) pochodzą z opisu etapów S1-5 i S2-5 w `03_SCENY.md`.
 
 ## Czego w aplikacji nie ma
 

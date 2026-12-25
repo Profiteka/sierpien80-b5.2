@@ -4,7 +4,7 @@ Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.m
 
 ## Stan limitów
 
-Stan na 24 grudnia 2026 r., punkt kontrolny K0. Żaden zasób nie został jeszcze wygenerowany.
+Stan na 25 grudnia 2026 r., po cyklu 2 (pierwsza część punktu K1). Żaden zasób nie został jeszcze wygenerowany. Scena 1 w wydaniu v0.2 jest zbudowana wyłącznie z brył i dźwięku wytworzonych w kodzie.
 
 | Rodzaj | Generator | Wykorzystane | Limit |
 | --- | --- | --- | --- |
@@ -39,6 +39,14 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Tablice, napisy i przyciski: tekst rysowany na płótnie 2D | `src/engine/text-panel.ts` | T06 |
 | Stojak i dźwignia próbna z brył | `src/scenes/test-scene.ts`, `src/engine/lever.ts` | T06 |
 | Dźwięk potwierdzenia wyboru, syntetyzowany w przeglądarce | `src/engine/audio.ts` | T06 |
+| Kabina żurawia z brył: podłoga, ściany z otworami okien, okno w dachu, fotel, drzwi, nieaktywna linka syreny | `src/scenes/scena1/cabin.ts` | T11 |
+| Dwa pulpity z zegarami bez cyfr, słupek dźwigni haka, strzałki kierunków przy dźwigniach | `src/scenes/scena1/cabin.ts` | T14 |
+| Trzy dźwignie z żółtymi gałkami i tabliczkami, tablica „Wypróbuj trzy dźwignie” | `src/scenes/scena1/controls.ts`, `src/scenes/scena1/scene1.ts`, `src/engine/lever.ts` | T14 |
+| Żuraw gracza z brył: wysięgnik kratowy, głowica, liny, zblocze i hak | `src/scenes/scena1/crane.ts` | T13 |
+| Otoczenie stoczni z brył: plac składowy z sekcjami, pochylnia z kadłubem i podporami, hale, drogi, tory i trzy sąsiednie żurawie, nabrzeże, woda, brama z placem, zabudowa w oddali, drugi brzeg | `src/scenes/scena1/shipyard.ts` | T12 |
+| Sekcja kadłuba z brył, ok. 10 × 6 × 4 m, na razie nieruchoma na placu | `src/scenes/scena1/shipyard.ts` | T12, T15 |
+| Niebo o świcie: kopuła z gradientem, tarczą słońca i poświatą zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena1/sky.ts` | T12 |
+| Szum silnika obrotu i silnika wciągarki, syntetyzowany w przeglądarce | `src/engine/audio.ts` | T13 |
 
 ## Pliki z otwartych bibliotek
 

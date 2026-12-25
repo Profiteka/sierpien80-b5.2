@@ -8,14 +8,14 @@ https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
-Stan prac: punkt kontrolny K0, czyli ekran startowy, wejście do VR i scena testowa. Sceny 1 i 2 są w budowie. Plan zadań: `docs/PLAN.md`.
+Stan prac: wydanie v0.2. Działają ekran startowy, wejście do VR, scena testowa i wersja robocza sceny 1: kabina żurawia na wysokości, otoczenie stoczni, obrót żurawia i trzy dźwignie. Ładunku nie da się jeszcze przenosić; lektor i dźwięki sceny wejdą w następnych cyklach. Scena 2 jest w budowie. Plan zadań: `docs/PLAN.md`.
 
 ### Parametry adresu
 
 | Parametr | Działanie |
 | --- | --- |
-| `?scene=1`, `?scene=2`, `?scene=test` | Zaznacza scenę na ekranie startowym |
-| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza, na stronie nakładka w rogu |
+| `?scene=1`, `?scene=2`, `?scene=test` | Zaznacza scenę na ekranie startowym. Sceny w budowie nie da się zaznaczyć; zaznaczona zostaje wtedy pierwsza dostępna |
+| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na stronie nakładka w rogu. Po wyjściu ze sceny nakładka pokazuje wiersz „wynik” z liczbami całej sceny; wiersz zostaje do następnego przebiegu tej sceny |
 | `?skip=S1-3` | Skok do etapu o podanym identyfikatorze (działa od punktu K1) |
 | `?hz=72`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja wybiera 90 Hz, a gdy gogle jej nie zgłaszają, 72 Hz |
 
@@ -74,11 +74,12 @@ src/                         kod aplikacji
   params.ts                  parametry adresu
   start/                     ekran startowy
   app/                       sesja VR, uruchamianie scen, przerwanie sceny
-  scenes/                    sceny
-  engine/                    tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie
+  scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, otoczenie i niebo sceny 1
+  engine/                    tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce
   debug/                     tryb diagnostyczny
   types/                     typy danych z content/
 content/scena1.json          etapy, czasy, teksty i warunki przejść sceny 1
+content/scena1-uklad.json    wymiary i położenia sceny 1: żuraw, ładunek, otoczenie
 content/scena2.json          to samo dla sceny 2
 content/interfejs.json       teksty ekranu startowego i interfejsu
 scripts/sprawdz-teksty.mjs   kontrola tekstów

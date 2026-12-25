@@ -21,6 +21,14 @@ Limit pierwszej rundy: 5 godzin czasu studenta i najwyżej 12 cykli. Na jeden cy
 
 Cykl 12 i 45 minut zostają w zapasie na poprawki po testach. Czas faktycznie zużyty podaje student w każdym raporcie; wpisuję go do `docs/DZIENNIK.md`.
 
+## Stan po cyklu 2, 25 grudnia 2026 r.
+
+- **Wydanie:** v0.2.
+- **K0: niepotwierdzony, bez tagu.** T04–T07 są potwierdzone w goglach. Raport z 24 grudnia nie podał liczb klatek, więc warunek „średnio co najmniej 72 kl./s w scenie testowej” czeka na następny test. Liczby zbiera ten sam test, który sprawdza pierwszą część K1, więc nie kosztuje to dodatkowego cyklu.
+- **K1: w toku.** T11–T14 są gotowe do testu w goglach. T10 i T15–T18 to cykl 3.
+- **Czas studenta:** w raporcie „0:5”. Zapis jest niejednoznaczny; w następnym raporcie proszę o postać g:mm. Jeśli to 50 minut, limit K0 (0:45) jest przekroczony o 5 minut. Niczego z tego powodu nie upraszczam: opóźnienie wynika z brakujących liczb, a nie z brakującej pracy.
+- **Zmiana w planie:** żuraw w scenie 1 zaczyna zwrócony w stronę ładunku, a start i cel ładunku leżą 60° w lewo i w prawo od kierunku na bramę (D-27 w `docs/DECYZJE.md`). Testy odbioru T12 i T15 mają dopasowane opisy.
+
 ## K0. Adres, ekran startowy, wejście do VR, scena testowa
 
 | ID | Zadanie | Test odbioru | Czas studenta | Stan |
@@ -28,28 +36,30 @@ Cykl 12 i 45 minut zostają w zapasie na poprawki po testach. Czas faktycznie zu
 | T01 | Obejrzenie obrazów referencyjnych R1–R9 i wnioski dla obu scen | Wnioski są w `docs/DECYZJE.md`. Nie powstał żaden nowy obraz. | 0 min | zrobione |
 | T02 | Projekt: zestaw IWSDK, Vite, TypeScript i struktura repozytorium z `04_WYMAGANIA_TECHNICZNE.md` | `npm ci` i `npm run build` kończą się bez błędów na czystej kopii repozytorium. | 0 min | zrobione |
 | T03 | Teksty obu scen w `content/*.json` i automatyczne porównanie z `03_SCENY.md` | `npm run sprawdz` wypisuje „WYNIK: ZGODNE”. Zmiana jednego znaku w danych daje „WYNIK: RÓŻNICE” i zatrzymuje budowanie. | 0 min | zrobione |
-| T04 | Automatyczne wdrożenie na GitHub Pages i adres w `README.md` | Po pushu do `main` zadanie „Budowanie i wdrożenie” kończy się powodzeniem. Adres z `README.md` otwiera w goglach ekran startowy przez HTTPS, a stopka pokazuje skrót najnowszego commita. | 2 min | do testu |
-| T05 | Ekran startowy: tytuł, oznaczenie wersji, wybór sceny, przycisk wejścia do VR, informacja o sterowaniu | W przeglądarce gogli widać tytuł „Sierpień 80 – demo”, oznaczenie „Wersja B”, trzy karty scen (sceny 1 i 2 z dopiskiem „w budowie”), przycisk „Wejdź do VR” i cztery wiersze o sterowaniu. Przycisk jest widoczny bez przewijania. | 1 min | do testu |
-| T06 | Wejście do VR i scena testowa: podłoga ze skalą, tablica z próbkami pisma, przyciski wybierane promieniem, próba mowy z napisami, dźwignia próbna | Po „Wejdź do VR” obraz się rozjaśnia, podłoga jest pod stopami, tablica stoi ok. 2 m przed graczem. Próbki pisma A, B i C dają się ocenić. Przycisk „Próba dźwięku i napisów” odtwarza kwestię lektora z napisami pod tablicą. Dźwignia daje się chwycić, znacznik przy pełnym wychyleniu robi się zielony, a po puszczeniu dźwignia wraca do środka. | 4 min | do testu |
-| T07 | Przerwanie sceny i powrót do ekranu startowego | Przytrzymanie B albo Y przez sekundę pokazuje pytanie „Przerwać scenę?”. „Zostań w scenie” zamyka pytanie. „Wróć do ekranu startowego” kończy sesję i pokazuje ekran startowy z komunikatem „Scena zakończona. Możesz wybrać następną.”. | 1 min | do testu |
-| T08 | Tryb diagnostyczny `?debug=1` | Panel po lewej stronie gracza pokazuje klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania z listą dostępnych, wywołania rysowania, trójkąty, etap i błędy JavaScript. Po wyjściu ze sceny nakładka na stronie pokazuje podsumowanie ostatniej sceny. | 2 min | do testu |
+| T04 | Automatyczne wdrożenie na GitHub Pages i adres w `README.md` | Po pushu do `main` zadanie „Budowanie i wdrożenie” kończy się powodzeniem. Adres z `README.md` otwiera w goglach ekran startowy przez HTTPS, a stopka pokazuje skrót najnowszego commita. | 2 min | zaliczone 24 grudnia. Skrót w stopce wdrożonej strony sprawdziłem sam, bo raport go nie podał. |
+| T05 | Ekran startowy: tytuł, oznaczenie wersji, wybór sceny, przycisk wejścia do VR, informacja o sterowaniu | W przeglądarce gogli widać tytuł „Sierpień 80 – demo”, oznaczenie „Wersja B”, trzy karty scen (sceny 1 i 2 z dopiskiem „w budowie”), przycisk „Wejdź do VR” i cztery wiersze o sterowaniu. Przycisk jest widoczny bez przewijania. | 1 min | zaliczone 24 grudnia |
+| T06 | Wejście do VR i scena testowa: podłoga ze skalą, tablica z próbkami pisma, przyciski wybierane promieniem, próba mowy z napisami, dźwignia próbna | Po „Wejdź do VR” obraz się rozjaśnia, podłoga jest pod stopami, tablica stoi ok. 2 m przed graczem. Próbki pisma A, B i C dają się ocenić. Przycisk „Próba dźwięku i napisów” odtwarza kwestię lektora z napisami pod tablicą. Dźwignia daje się chwycić, znacznik przy pełnym wychyleniu robi się zielony, a po puszczeniu dźwignia wraca do środka. | 4 min | zaliczone 24 grudnia, z dwiema uwagami: napisy za szybko, dźwignia za daleko. Poprawki (D-23, D-24) do sprawdzenia w następnym teście. |
+| T07 | Przerwanie sceny i powrót do ekranu startowego | Przytrzymanie B albo Y przez sekundę pokazuje pytanie „Przerwać scenę?”. „Zostań w scenie” zamyka pytanie. „Wróć do ekranu startowego” kończy sesję i pokazuje ekran startowy z komunikatem „Scena zakończona. Możesz wybrać następną.”. | 1 min | zaliczone 24 grudnia |
+| T08 | Tryb diagnostyczny `?debug=1` | Panel po lewej stronie gracza pokazuje klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania z listą dostępnych, wywołania rysowania, trójkąty, etap i błędy JavaScript. Po wyjściu ze sceny nakładka na stronie pokazuje wiersz „wynik” z liczbami całej sceny (od wydania v0.2; wcześniej wiersz „ostatnia scena”). | 2 min | do testu. Wiersz na stronie potwierdzony 24 grudnia, liczb z panelu raport nie podał. |
 | T09 | Pliki robocze w `docs/`: PLAN, DZIENNIK, DECYZJE, ZASOBY, FAKTY_UZYTE, DO_KONSULTANTA, TESTY | Pliki są w repozytorium. `npm run sprawdz` potwierdza, że każdy tekst scen ma wiersz w `docs/FAKTY_UZYTE.md`. | 0 min | zrobione |
 
 Zaliczenie K0: T04–T08 potwierdzone w goglach, średnio co najmniej 72 kl./s w scenie testowej, brak błędów JavaScript. Po zaliczeniu tag `k0`.
+
+Stan 25 grudnia 2026 r.: brakuje średniej liczby klatek w scenie testowej. Wyniki raportu są w `docs/TESTY.md`.
 
 ## K1. Scena 1 z prostych brył
 
 | ID | Zadanie | Test odbioru | Czas studenta | Stan |
 | --- | --- | --- | --- | --- |
 | T10 | Automat stanów scen: etapy, przejścia, limity czasu i pomoc czytane z `content/scena*.json`; parametr `?skip=` | Adres z `?scene=1&skip=S1-3&debug=1` zaczyna scenę od etapu S1-3 i panel pokazuje tę nazwę. Scena zostawiona bez ruchu sama przechodzi przez kolejne etapy w czasach z danych. | 1 min | do zrobienia |
-| T11 | Kabina z brył na wysokości: podłoga, ramy okien, pulpit, fotel; oczy siedzącego gracza 30–35 m nad ziemią | Siedzę w kabinie, podłoga jest pod stopami, ramy okien i pulpit widzę przez cały czas, horyzont stoi nieruchomo. Panel diagnostyczny pokazuje wysokość oczu nad ziemią między 30 a 35 m. | 2 min | do zrobienia |
-| T12 | Otoczenie z brył: plac składowy po lewej, pochylnia z kadłubem po prawej, hale ok. 80 m po lewej, woda w oddali, brama i plac ok. 250 m na wprost | Z kabiny rozpoznaję plac po lewej, pochylnię po prawej i bramę daleko na wprost. Nic nie miga i nie znika przy ruchu głową. | 1 min | do zrobienia |
-| T13 | Żuraw: obrót, wysięg, hak w górę i w dół; obrót bezpieczny dla błędnika | Po minucie obracania żurawia oceniam nudności na 0 albo 1 w skali 0–3. Obraz nie szarpie. Uzasadnienie sposobu obrotu jest w `docs/DECYZJE.md`. | 2 min | do zrobienia |
-| T14 | Dźwignie w kabinie chwytane kontrolerami, najwyżej trzy funkcje, z podpisami i podświetleniem | Bez pomocy z zewnątrz chwytam każdą dźwignię i po pół minucie wiem, co robi każda z nich. | 2 min | do zrobienia |
-| T15 | Ładunek: sekcja kadłuba ok. 10 × 6 × 4 m na zawiesiach; start na placu ok. 28 m od osi żurawia po lewej, cel na podporach ok. 30 m od osi po prawej; tolerancja 1,5 m i 10° | Przenoszę sekcję z placu nad pochylnię i odkładam ją na podpory. Scena wyraźnie potwierdza odłożenie. | 3 min | do zrobienia |
+| T11 | Kabina z brył na wysokości: podłoga, ramy okien, pulpit, fotel; oczy siedzącego gracza 30–35 m nad ziemią | Siedzę w kabinie, podłoga jest pod stopami, ramy okien i pulpit widzę przez cały czas, horyzont stoi nieruchomo. Panel diagnostyczny i wiersz wyniku sceny pokazują wysokość oczu nad ziemią między 30 a 35 m. | 2 min | do testu |
+| T12 | Otoczenie z brył: plac składowy po lewej, pochylnia z kadłubem po prawej, hale ok. 80 m po lewej, woda w oddali, brama i plac ok. 250 m na wprost. Strony liczę od kierunku na bramę (D-27). | Na początku widzę w dole plac składowy z sekcją pod hakiem. Po obrocie w prawo mijam drogę do bramy, która jest wtedy daleko na wprost, i dochodzę nad pochylnię z kadłubem; za nią jest woda. Nic nie miga i nie znika przy ruchu głową. Opis zmieniony 25 grudnia 2026 r., bo żuraw zaczyna zwrócony w stronę ładunku. | 1 min | do testu |
+| T13 | Żuraw: obrót, wysięg, hak w górę i w dół; obrót bezpieczny dla błędnika | Po minucie obracania żurawia oceniam nudności na 0 albo 1 w skali 0–3. Obraz nie szarpie. Uzasadnienie sposobu obrotu jest w `docs/DECYZJE.md` (D-28). | 2 min | do testu |
+| T14 | Dźwignie w kabinie chwytane kontrolerami, najwyżej trzy funkcje, z podpisami i podświetleniem | Bez pomocy z zewnątrz chwytam każdą dźwignię i po pół minucie wiem, co robi każda z nich. | 2 min | do testu |
+| T15 | Ładunek: sekcja kadłuba ok. 10 × 6 × 4 m na zawiesiach; start na placu ok. 28 m od osi żurawia po lewej, cel na podporach ok. 30 m od osi po prawej; tolerancja 1,5 m i 10°. Ładunek zachowuje kierunek względem stoczni (D-33). | Przenoszę sekcję z placu nad pochylnię i odkładam ją na podpory. Scena wyraźnie potwierdza odłożenie. | 3 min | do zrobienia. Sekcja i podpory już stoją na miejscach startu i celu. |
 | T16 | Pomoc przy transporcie: znacznik celu, podpowiedź kierunku po 15 s, powtórka polecenia po kolejnych 15 s, dokończenie przez scenę po limicie czasu | Gdy puszczę dźwignie w etapie S1-3, po 15 s widzę podpowiedź, a po 75 s scena sama odkłada ładunek i idzie dalej. | 2 min | do zrobienia |
 | T17 | Sygnalista na dole z brył pokazuje rękami kierunek | Widzę sygnalistę z kabiny i rozumiem, w którą stronę mam prowadzić ładunek. | 1 min | do zrobienia |
-| T18 | Pomiar płynności sceny z brył i wybór częstotliwości odświeżania | Po dwóch minutach w scenie panel pokazuje średnio co najmniej 72 kl./s, 1% najgorszych co najmniej 60 i mniej niż 100 wywołań rysowania. | 2 min | do zrobienia |
+| T18 | Pomiar płynności sceny z brył i wybór częstotliwości odświeżania | Po dwóch minutach w scenie panel pokazuje średnio co najmniej 72 kl./s, 1% najgorszych co najmniej 60 i mniej niż 100 wywołań rysowania. | 2 min | do zrobienia. Pierwsze liczby da wiersz „wynik · scena1” z testu T11–T14; reguła wyboru częstotliwości jest w D-06. |
 
 Zaliczenie K1: kabina na wysokości bez nudności, dźwignie zrozumiałe bez pomocy, ładunek przeniesiony z placu na podpory. Test w dwóch cyklach: T11–T14, potem T10 i T15–T18. Po zaliczeniu tag `k1`.
 
