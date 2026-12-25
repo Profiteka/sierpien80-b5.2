@@ -4,7 +4,7 @@ Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.m
 
 ## Stan limitów
 
-Stan na 25 grudnia 2026 r., po cyklu 2 (pierwsza część punktu K1). Żaden zasób nie został jeszcze wygenerowany. Scena 1 w wydaniu v0.2 jest zbudowana wyłącznie z brył i dźwięku wytworzonych w kodzie.
+Stan na 25 grudnia 2026 r., po cyklu 3 (druga część punktu K1). Żaden zasób nie został jeszcze wygenerowany. Scena 1 w wydaniu v0.3 jest zbudowana wyłącznie z brył i dźwięku wytworzonych w kodzie.
 
 | Rodzaj | Generator | Wykorzystane | Limit |
 | --- | --- | --- | --- |
@@ -44,9 +44,17 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Trzy dźwignie z żółtymi gałkami i tabliczkami, tablica „Wypróbuj trzy dźwignie” | `src/scenes/scena1/controls.ts`, `src/scenes/scena1/scene1.ts`, `src/engine/lever.ts` | T14 |
 | Żuraw gracza z brył: wysięgnik kratowy, głowica, liny, zblocze i hak | `src/scenes/scena1/crane.ts` | T13 |
 | Otoczenie stoczni z brył: plac składowy z sekcjami, pochylnia z kadłubem i podporami, hale, drogi, tory i trzy sąsiednie żurawie, nabrzeże, woda, brama z placem, zabudowa w oddali, drugi brzeg | `src/scenes/scena1/shipyard.ts` | T12 |
-| Sekcja kadłuba z brył, ok. 10 × 6 × 4 m, na razie nieruchoma na placu | `src/scenes/scena1/shipyard.ts` | T12, T15 |
+| Sekcja kadłuba z brył, ok. 10 × 6 × 4 m, na czterech zawiesiach, ze śladem na nawierzchni pod ładunkiem | `src/scenes/scena1/load.ts`, `src/scenes/scena1/shipyard.ts` | T12, T15 |
+| Znacznik celu: żółta rama na nawierzchni i obrys sekcji nad podporami, zielony po odłożeniu | `src/scenes/scena1/load.ts` | T15, T16 |
+| Sygnalista z brył: postać bez rysów twarzy, kask, żółta kamizelka, dwie pomarańczowe tarcze; jasne koło i trzy strzałki na nawierzchni | `src/scenes/scena1/signaller.ts` | T17 |
+| Tablica podpowiedzi i potwierdzeń na progu okna, w tym samym miejscu co napisy | `src/scenes/scena1/scene1.ts`, `src/engine/text-panel.ts` | T16, T19 |
+| Plansza końcowa sceny z przyciskami | `src/engine/end-board.ts` | T23 |
+| Tablica „Zanim zaczniesz” przed sceną | `src/app/ready-prompt.ts` | T11, T14 |
+| Tablica „Pomiar do raportu” w scenie testowej | `src/scenes/test-scene.ts` | T08 |
 | Niebo o świcie: kopuła z gradientem, tarczą słońca i poświatą zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena1/sky.ts` | T12 |
 | Szum silnika obrotu i silnika wciągarki, syntetyzowany w przeglądarce | `src/engine/audio.ts` | T13 |
+| Syrena z oddali, syntetyzowana w przeglądarce: dwa rozstrojone tony, 7 s, panoramowana według położenia żurawia-źródła | `src/engine/audio.ts`, `src/scenes/scena1/scene1.ts` | T21 |
+| Dwa tony potwierdzenia odłożenia ładunku, syntetyzowane w przeglądarce | `src/engine/audio.ts` | T15 |
 
 ## Pliki z otwartych bibliotek
 
@@ -76,7 +84,7 @@ Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie wid
 | O-5 | Obraz | Niebo o zmierzchu z płaskim horyzontem | R5, R8 | Tło sceny 2 | T42 |
 | O-6 | Obraz | Zapas | – | – | T42 |
 | S-1 | Dźwięk | Odgłosy pracy stoczni, pętla | – | Scena 1, etapy S1-1 do S1-3 | T24 |
-| S-2 | Dźwięk | Syrena dźwigowa z oddali | – | Scena 1, etap S1-3 | T24 |
+| S-2 | Dźwięk | Syrena dźwigowa z oddali. Od wydania v0.3 syrenę syntetyzuje przeglądarka; ta pozycja zostaje jako możliwość, gdyby test pokazał, że brzmi źle. | – | Scena 1, etap S1-3 | T24 |
 | S-3 | Dźwięk | Odległy, niezrozumiały głos z głośników, bez słów | – | Scena 1, etap S1-3; tło sceny 2 | T24, T39 |
 | S-4 | Dźwięk | Gwar tłumu, pętla | – | Scena 2 | T39 |
 | S-5 | Dźwięk | Kroki wielu osób | – | Scena 1, etap S1-4; scena 2 | T24, T39 |

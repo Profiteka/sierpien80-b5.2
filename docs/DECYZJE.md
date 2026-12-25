@@ -51,12 +51,24 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Dlaczego 90, a nie 72:** próg oceny to średnio co najmniej 72 kl./s. Przy celu 72 Hz każda zgubiona klatka spycha średnią poniżej progu. Cel 90 Hz zostawia zapas.
 - **Do sprawdzenia w K0 i K1:** tryb `?debug=1` pokazuje częstotliwość bieżącą, docelową i listę dostępnych. Jeśli scena z brył nie utrzyma 90 Hz bez szarpania, wracam do 72 Hz i szukam zapasu w scenie. Komfort ma pierwszeństwo przed liczbą.
 - **Dopisek z 25 grudnia 2026 r.:** raport z testu K0 nie zawierał liczb z panelu diagnostycznego, więc wybór częstotliwości nie ma jeszcze podstawy. Scena 1 działa z tym samym ustawieniem co scena testowa: 90 Hz, w razie braku 72 Hz. Liczby zbiera wiersz wyniku sceny (D-25). Reguła, którą zastosuję po pierwszym raporcie z liczbami: 90 Hz zostaje, jeśli w scenie 1 średnia wynosi co najmniej 88 kl./s, a 1% najgorszych klatek co najmniej 72 kl./s. W przeciwnym razie ustawiam 72 Hz, bo gogle, które nie nadążają przy 90 Hz, pokazują co drugą klatkę, a wtedy średnia spada poniżej progu oceny.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** drugi raport z gogli też nie podał liczb. Wyboru dokonuje więc sama aplikacja, w trakcie każdej sceny. Próg z poprzedniego dopisku był za ostry i jest poprawiony: aplikacja schodzi niżej dopiero wtedy, gdy średnia spada poniżej 8/9 częstotliwości, i robi to w dwóch krokach, przez 80 Hz. Opis i powód: D-40.
 
 ### D-07. Obniżona rozdzielczość na obrzeżach obrazu
 
 - **Decyzja:** stały poziom 0,5 (`renderer.xr.setFoveation`).
 - **Dlaczego:** odciąża kartę graficzną tam, gdzie soczewki i tak dają mniej ostry obraz. Napisy i plansze leżą w środku pola widzenia.
 - **Do sprawdzenia:** czytelność napisów na brzegach w teście K0.
+
+### D-40. Częstotliwość odświeżania wybiera aplikacja w trakcie sceny
+
+- **Powód:** wybór z D-06 potrzebuje liczb z gogli, a dwa raporty z testów ich nie podały. Zamiast czekać na trzeci, aplikacja mierzy sama i sama wybiera.
+- **Decyzja:** sesja zaczyna od 90 Hz. Po pierwszych 5 s sceny aplikacja ocenia płynność w oknach po 10 s. Okno jest złe, gdy średnia jest niższa niż 8/9 częstotliwości, czyli przy 90 Hz niższa niż 80 kl./s. Dwa złe okna z rzędu przełączają sesję na następną niższą częstotliwość, którą zgłaszają gogle: z 90 na 80 Hz, a potem z 80 na 72 Hz. Niższa częstotliwość zostaje do zamknięcia strony, także w następnych scenach.
+- **Poprawka progu wobec D-06:** dopisek do D-06 kazał zejść na 72 Hz już przy średniej poniżej 88 kl./s albo przy 1% najgorszych klatek poniżej 72 kl./s. To za wcześnie. Wymóg to średnio co najmniej 72 kl./s. Przy 72 Hz średnia nie może być wyższa niż 72, więc każda spóźniona klatka spycha ją pod próg. Przy 90 Hz ta sama scena z kilkoma procentami spóźnionych klatek ma średnią powyżej 85 kl./s. Pojedyncze spóźnienia, na przykład przy odśmiecaniu pamięci albo przy nowej teksturze napisu, zdarzają się tak samo przy każdej częstotliwości, więc zejście niczego by nie poprawiło. Aplikacja schodzi dopiero wtedy, gdy spóźnia się więcej niż co ósma klatka. To znak, że scena stale nie mieści się w czasie klatki, i wtedy niższa częstotliwość usuwa szarpanie.
+- **Dlaczego 80 Hz po drodze:** klatka ma wtedy 12,5 ms zamiast 11,1 ms, a średnia zachowuje 8 kl./s zapasu nad wymaganiem. 72 Hz jest ostatnim krokiem.
+- **Podstawa:** dokumentacja Mety „WebXR App Framerate Control” (adres w D-06, odczyt 25 grudnia 2026 r.). Listę częstotliwości podaje `supportedFrameRates`, zmienia je `updateTargetFrameRate`, a klatkę, której aplikacja nie zdążyła narysować, uzupełnia kompozytor systemu. Strona nie wymienia częstotliwości dla Quest 3, więc aplikacja wybiera tylko spośród tych, które zgłoszą gogle.
+- **Parametr `?hz=`** wymusza częstotliwość i wyłącza ocenę; służy do testu.
+- **Co widzi tester:** wiersz do raportu podaje na przykład „80 Hz (obniżone z 90 Hz)”, a tryb diagnostyczny także średnią i udział spóźnionych klatek z okna, które o tym zdecydowało. Klatka liczy się jako spóźniona, gdy trwa dłużej niż półtora okresu odświeżania.
+- **Sprawdzone bez gogli:** emulator rysuje obraz programowo, ok. 20 kl./s, więc sesja schodzi w nim na 80 Hz po 25 s sceny i na 72 Hz po 45 s. Zachowanie w goglach pokaże test.
 
 ## Interfejs i sterowanie
 
@@ -85,6 +97,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Dlaczego:** gotowe chwytanie zestawu przenosi cały przedmiot za dłonią. Dźwignia ma zostać na pulpicie i dawać jedną liczbę od −1 do 1. Spust jako drugi sposób chwytu pomaga osobom, które nie znają przycisku pod środkowym palcem.
 - **Do sprawdzenia:** dźwignia próbna w scenie testowej.
 - **Wynik testu K0 (24 grudnia 2026 r.):** chwyt, znacznik i powrót dźwigni do środka działają. Dźwignia stała za daleko. Poprawkę opisuje D-24, a dźwignie sceny 1 D-29.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** sposób liczenia wychylenia i zasięg chwytu zmienia D-36.
 
 ### D-12. Przerwanie sceny: przytrzymanie B albo Y i potwierdzenie
 
@@ -95,6 +108,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 
 - **Decyzja:** czarna sfera wokół głowy, 0,6 s wygaszenia i rozjaśnienia.
 - **Dlaczego:** wymóg z `03_SCENY.md`. Wygaszenie zasłania też chwilę, w której scena się wczytuje.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** zmiany etapów w obrębie sceny też idą przez wygaszenie, krótsze: 0,4 s. Opis: D-41.
 
 ### D-14. Sceny w budowie są widoczne, ale nieaktywne
 
@@ -125,6 +139,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Zastosowanie:** napisy z 2,2 m mają 5,5 cm; podpowiedź w kabinie żurawia z 1,25 m ma 3,1 cm; tabliczki dźwigni z 0,8 m mają 2 cm, a ich nazwy są o 30% większe; panel diagnostyczny z 1 m ma 2,5 cm.
 - **Dlaczego:** o czytelności decyduje kąt, pod jakim widać literę, a nie jej wymiar. Tekst bliższy może być mniejszy i nie zasłania widoku.
 - **Do sprawdzenia:** czytelność tabliczek i podpowiedzi w kabinie w teście pierwszej części K1.
+- **Wynik testu pierwszej części K1 (25 grudnia 2026 r.):** „Tablica i tabliczki czytelne: TAK”. Od wydania v0.3 napisy i podpowiedzi w kabinie mają pismo liczone dla 1,5 m, czyli 3,75 cm, choć gracz czyta je z ok. 1,25 m (D-45).
 
 ### D-23. Napisy porcjami, w rytm nagrania
 
@@ -140,16 +155,64 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Wyśrodkowanie widoku:** gdy gracz przytrzyma przycisk Meta i gogle wyśrodkują widok, scena staje na nowo (zdarzenie `reset` układu odniesienia). To jest też sposób dla gracza, który chce poprawić ustawienie.
 - **Scena testowa:** stojak dźwigni stoi 0,32 m w prawo i 0,34 m przed głową (wcześniej 0,40 m i 0,42 m od środka pokoju), a gałka 0,42 m poniżej oczu, w granicach 0,7–1,2 m nad podłogą. Działa na siedząco i na stojąco.
 - **Scena 1:** D-31.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** w goglach scena staje teraz w chwili, w której gracz potwierdzi gotowość spustem (D-35). Czekanie na spokojną głowę zostaje w podglądzie bez gogli. Położenie dźwigni próbnej zmienia D-35, a wyśrodkowanie widoku uzupełnia D-37.
 
 ### D-25. Wynik sceny w jednym wierszu na stronie
 
 - **Powód:** w teście K0 liczby z panelu w scenie nie trafiły do raportu. Przepisywanie kilku liczb z panelu w goglach jest niewygodne.
 - **Decyzja:** po wyjściu ze sceny nakładka diagnostyczna na stronie pokazuje jeden wiersz, na przykład `wynik · scena1 · 95 s · średnio 89,7 kl./s · 1% najgorszych 78,2 · 90 Hz · rysowanie do 38 · trójkąty do 56 tys. · oczy 1,21 m nad podłogą · kabina: … · v0.2 abc1234`. Wiersz każdej sceny zostaje w pamięci przeglądarki (`localStorage`, klucz `sierpien80.wyniki`) do następnego przebiegu tej sceny, więc da się go przepisać także po ponownym otwarciu strony. Liczby wywołań rysowania i trójkątów to największe wartości z jednej klatki, dla obu oczu razem.
 - **Zakres:** tylko tryb `?debug=1`. Aplikacja niczego nie wysyła; zapis zostaje w goglach.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** wiersz w nakładce nie wystarczył, drugi raport też nie miał liczb. Zastępuje go ramka „Do raportu z testu” (D-39).
 
 ### D-26. Miejsce panelu diagnostycznego
 
 - **Decyzja:** panel stoi 1 m od głowy gracza, domyślnie 56° w lewo od kierunku patrzenia. Scena może podać inny kąt. W scenie 1 panel stoi w lewym tylnym rogu kabiny (120° w lewo), bo z przodu po lewej zasłaniałby bramę widzianą z położenia żurawia nad pochylnią.
+
+### D-35. Komunikat „Zanim zaczniesz”: scena staje, gdy gracz jest gotowy, a dźwignie tam, gdzie trzyma dłonie
+
+- **Powód:** raport z testu pierwszej części K1. Dźwignie były za daleko w scenie testowej i w scenie 1. Krok „siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy” dostał odpowiedź NIE, a student użył przycisku Meta. Według D-24 scena stawała po 0,6 s spokoju głowy od wejścia do VR, czyli czasem zanim gracz usiadł tak, jak chce siedzieć.
+- **Decyzja:** po „Wejdź do VR” obraz zostaje wygaszony, a przed graczem stoi tablica „Zanim zaczniesz” z trzema krokami: usiądź wygodnie i patrz prosto przed siebie; trzymaj kontrolery tam, gdzie chcesz mieć dźwignie; naciśnij spust. Scena staje wokół gracza w chwili naciśnięcia: środek pod głową, przód tam, gdzie gracz patrzy.
+- **Dłonie:** dłoń liczy się, jeśli w chwili naciśnięcia jest przed tułowiem i poniżej oczu: od 8 do 65 cm przed głową, co najmniej 10 cm poniżej oczu i co najmniej 40 cm nad podłogą.
+  - Scena 1: pulpity z dźwigniami przesuwają się w pionie i w stronę gracza tak, żeby gałki OBRÓT i WYSIĘG były na średniej wysokości i w średniej odległości dłoni. Zakres: 16 cm w górę, 20 cm w dół, 16 cm do gracza, 6 cm od gracza. Rozstaw gałek na boki zostaje (31 cm od środka fotela).
+  - Scena testowa: stojak staje tak, żeby gałka była przy prawej dłoni. Zakres: 12–55 cm w prawo, 15–55 cm przed głową, 0,6–1,3 m nad podłogą.
+- **Bez dłoni w tym obszarze:** położenie domyślne, bliższe niż w wydaniu v0.2. Gałki są 26 cm przed oczami (w scenie testowej 27 cm) i 45 cm poniżej oczu. Wcześniej było 33–34 cm przed oczami.
+- **Gracz nie może tu utknąć:** bez naciśnięcia scena zaczyna się sama po 30 s, z położeniem domyślnym; tablica o tym mówi. Tablica staje przed graczem na nowo, jeśli ten patrzy w bok dłużej niż sekundę. Naciśnięcia z pierwszych 0,8 s nie liczą się, bo to może być jeszcze kliknięcie „Wejdź do VR”.
+- **Scena czeka:** do chwili ustawienia scena stoi. Nie przyjmuje chwytów, a czas etapu nie biegnie. Bez tego spust naciśnięty przy komunikacie mógł chwycić dźwignię, która akurat była przy dłoni; wyszło to w emulatorze.
+- **„Jeszcze raz”** z planszy końcowej zaczyna scenę bez komunikatu, z tym samym ustawieniem.
+- **Czym tablica nie jest:** nie jest napisem do wypowiedzi i nie należy do treści sceny. Stoi w pokoju, nie jest przyklejona do głowy. Teksty są w `content/interfejs.json`.
+- **Sprawdzone bez gogli:** emulator, gracz siedzący i stojący, z pokazaniem dłonią i bez. Wyniki w `docs/TESTY.md`.
+
+### D-36. Chwyt dźwigni: liczy się ruch dłoni od chwili chwytu
+
+- **Decyzja:** dłoń chwyta dźwignię, gdy jest najwyżej 16 cm od gałki (wcześniej 10 cm). Gdy w zasięgu są dwie gałki, chwyta bliższą. Po chwycie wychylenie wynika z przesunięcia dłoni od miejsca chwytu, a nie z położenia dłoni względem dźwigni. Pełne wychylenie daje droga równa drodze samej gałki: 8,5 cm przy dźwigniach OBRÓT i WYSIĘG, 10 cm przy dźwigni HAK. Dłoń puszcza dźwignię po puszczeniu przycisku albo po odejściu na 45 cm.
+- **Dlaczego:** w goglach dłoń rzadko trafia dokładnie w gałkę. Przy starym sposobie chwyt obok gałki od razu wychylał dźwignię o tę odległość. Teraz chwyt niczego nie rusza, a ruch zaczyna się od zera.
+- **Koniec zakresu:** dłoń, która wyszła poza zakres, ciągnie punkt zaczepienia za sobą, więc dźwignia rusza z oporu od razu, gdy dłoń zawraca. Dojście do końca zakresu daje krótką wibrację.
+
+### D-37. Skok położenia głowy ustawia scenę na nowo
+
+- **Powód:** student użył w scenie 1 przycisku Meta. D-24 opiera się na zdarzeniu `reset` układu odniesienia. Zdarzenie opisują specyfikacja WebXR (W3C) i MDN; w dokumentacji Mety nie znalazłem potwierdzenia, że przeglądarka gogli zgłasza je przy wyśrodkowaniu widoku.
+- **Decyzja:** obok zdarzenia `reset` aplikacja sama wykrywa skok położenia głowy między dwiema klatkami: przesunięcie o ponad 8 cm z prędkością ponad 5 m/s albo obrót o ponad 12° z prędkością ponad 1500°/s. Scena staje wtedy na nowo wokół gracza, od razu i bez komunikatu. Dopasowanie pulpitów do dłoni zostaje.
+- **Dlaczego takie progi:** żaden ruch głowy nie jest tak szybki, a wyśrodkowanie widoku przesuwa obraz w jednej klatce. Pierwsza klatka po przerwie (zdjęte gogle, menu systemowe) nie jest brana pod uwagę.
+- **Kierunek patrzenia** liczę z osi „w prawo” kamery, a nie z osi „do przodu”. Gdy gracz patrzy stromo w dół na ładunek, oś „do przodu” jest prawie pionowa i jej rzut na podłogę daje niepewny kąt.
+
+### D-38. Przerwy między zdaniami lektora dłuższe o 0,4 s
+
+- **Powód:** raport z testu pierwszej części K1: „Zdążam czytać: TAK, ale mogą być o 0,4s dłuższe przerwy między zadaniami”. Czytam „zadaniami” jako „zdaniami”: uwaga stoi przy pytaniu o napisy w scenie testowej, w której nie ma zadań. Pytanie kontrolne jest w odpowiedzi dla studenta.
+- **Decyzja:** przy odtwarzaniu kwestii aplikacja dodaje 0,4 s ciszy po każdym zdaniu. Miejsca wyznaczają pauzy wykryte w nagraniu (D-23), przypisane do końców zdań. Nagranie gra w odcinkach: te same próbki w tej samej kolejności, a cięcie wypada w środku ciszy. Zdanie, którego końca nie udało się znaleźć w nagraniu, gra razem z następnym.
+- **Zgodność z `03_SCENY.md`:** pliki nagrań i treść kwestii zostają bez zmian. Zmienia się tylko długość ciszy przy odtwarzaniu. Uważam to za sposób prowadzenia gracza, który należy do swobody wykonawcy. Nagrania są jednak wspólne dla obu wersji, więc pytam o to studenta. Stała `SENTENCE_GAP_SECONDS` w `src/config.ts` ustawiona na 0 przywraca odtwarzanie nagrań bez zmian.
+- **Skutek:** napisy liczą chwile zmiany porcji na osi czasu po wydłużeniu. Kwestie sceny 1 trwają razem o 3,6 s dłużej, sceny 2 o 5,6 s.
+- **Sprawdzone:** na 19 nagraniach odcinki pokrywają każde nagranie bez dziur i bez powtórzeń, a każde cięcie wypada w ciszy trwającej od 0,24 do 0,82 s. W 18 kwestiach znalazł się koniec każdego zdania. W kwestii N2-01 dwa zdania nie mają między sobą wykrywalnej pauzy, więc gra ona bez zmiany.
+- **Do oceny przy scenie 2:** czy dłuższe przerwy pasują także do krótkich kwestii postaci.
+
+### D-39. Liczby do raportu: ramka na stronie, tablica w scenie testowej, wiersz na planszy
+
+- **Powód:** drugi raport z gogli bez liczb klatek. Wiersz z D-25 był długi, pisany drobnym pismem i schowany w nakładce w rogu strony.
+- **Ramka na ekranie startowym:** w trybie diagnostycznym pod przyciskiem „Wejdź do VR” jest ramka „Do raportu z testu”. Każda zakończona scena dopisuje na górze wpis. Pierwszy wiersz, dużym pismem, ma tylko to, co trzeba przepisać, na przykład „Scena 1: średnio 89,7 kl./s · 1% najgorszych 78,2 · 90 Hz”. Pod nim drobnym pismem są: wydanie i skrót commita, największa liczba wywołań rysowania, czas sceny, wysokość oczu nad podłogą, etap, na którym scena się skończyła, i stan sceny.
+- **Pamięć:** sześć ostatnich wpisów zostaje w przeglądarce (`localStorage`, klucz `sierpien80.pomiary`). Pomiar zapisuje się także bez `?debug=1`; ramkę widać po włączeniu trybu diagnostycznego. Wiersze zapisane przez wydanie v0.2 (klucz `sierpien80.wyniki`) przechodzą do ramki, więc liczby z poprzedniego testu mogą jeszcze być w goglach studenta.
+- **Odnośnik w stopce:** „włącz tryb diagnostyczny” dopisuje `?debug=1` do adresu, żeby nie trzeba było pisać go w goglach. W trybie diagnostycznym odnośnik go wyłącza.
+- **W scenach:** scena testowa ma w trybie diagnostycznym tablicę „Pomiar do raportu” po prawej stronie tablicy głównej, z liczbami po 10 s. Plansza końcowa sceny 1 ma w trybie diagnostycznym wiersz „Pomiar sceny” ze średnią i 1% najgorszych klatek całej sceny, czego wymaga `04_WYMAGANIA_TECHNICZNE.md`.
+- **Nakładka w rogu strony** nie pokazuje już wierszy „wynik”, więc nie sięga kart scen. To zamyka uwagę z cyklu 2.
+- **Zakres:** ramka i tablice są tylko w trybie diagnostycznym. Aplikacja niczego nie wysyła.
 
 ## Dane, kod i repozytorium
 
@@ -162,6 +225,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 
 - **Decyzja:** sceny mają jeden interfejs (`load`, `begin`, `update`, `dispose`) i jedną pętlę klatki. Etapy i przejścia są zapisane w `content/scena*.json` jako automat stanów: stan, zdarzenie albo limit czasu, stan następny.
 - **Dlaczego:** dane i automat stanów mają dać się przenieść do Unity albo Unreal.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** automat działa od wydania v0.3. Opis: D-41.
 
 ### D-19. Nazwy
 
@@ -171,6 +235,14 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 
 - **Decyzja:** GitHub Pages z GitHub Actions (`.github/workflows/pages.yml`), ścieżki względne (`base: './'`). Stopka ekranu startowego pokazuje numer wydania i skrót commita, z którego zbudowano stronę.
 - **Dlaczego:** tester widzi w goglach, czy ogląda najnowszą wersję. Projekt działa pod dowolnym adresem bez zmian w kodzie.
+
+### D-41. Automat etapów czytany z danych, zmiana etapu przez wygaszenie, parametr `?skip=`
+
+- **Decyzja:** `src/engine/stage-machine.ts` czyta etapy, przejścia, limity czasu i progi pomocy z `content/scena*.json`. Nie zna grafiki ani dźwięku. Scena zgłasza mu zdarzenia (`uzyto_kazdej_dzwigni`, `ladunek_w_polowie_drogi`, `ladunek_odlozony`, `koniec_kwestii:L1-07`, `wybrano:Dalej`) i postęp gracza. Automat mówi scenie, kiedy wejść w etap, kiedy pokazać podpowiedź (15 s bez postępu), kiedy lektor ma powtórzyć polecenie (kolejne 15 s) i kiedy scena ma dokończyć krok za gracza (limit czasu z dopiskiem `pomoc_sceny`).
+- **Lektor a koniec etapu:** etap kończy się dopiero wtedy, gdy lektor skończył jego kwestie. Kwestie nie nakładają się na siebie i żadna nie jest ucinana. `src/engine/narration.ts` ustawia kwestie, przerwy i działania sceny (na przykład syrenę) w jedną kolejkę.
+- **Wygaszenie:** każda zmiana etapu idzie przez wygaszenie obrazu, 0,4 s ściemnienia i 0,4 s rozjaśnienia, bo `03_SCENY.md` mówi: „Zmiany etapów i scen odbywają się przez wygaszenie obrazu.” Zegar etapu stoi w tym czasie. Dotyczy to także zmiany S1-2 → S1-3, która wypada w trakcie obrotu żurawia: żuraw jedzie dalej, a obraz ciemnieje na niecałą sekundę. Pytam o to w teście. Jeśli okaże się mylące, skrócę wygaszenie; nie usuwam go, bo to zapis dokumentacji.
+- **Parametr `?skip=S1-3`:** scena zaczyna od podanego etapu, a żuraw i ładunek dostają stan, z jakim gracz doszedłby do tego etapu sam. S1-2: sekcja na haku nad placem. S1-3: sekcja na haku w połowie drogi. S1-4 i S1-5: sekcja na podporach. Parametr działa przy wejściu z ekranu startowego; „Jeszcze raz” zaczyna od S1-1. Nieznany etap oznacza etap początkowy. Wielkość liter nie ma znaczenia.
+- **Przenośność:** dane etapów i automat nie zależą od zestawu (D-18), więc przenoszą się do innego silnika bez zmian w logice.
 
 ## Scena 1
 
@@ -218,6 +290,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Położenie:** gałki OBRÓT i WYSIĘG są 31 cm w lewo i w prawo od środka fotela, 33 cm przed głową i ok. 0,4 m poniżej oczu. Wysokość pulpitów dopasowuje się do wysokości oczu siedzącego gracza w granicach 12 cm w górę i w dół.
 - **Zakresy:** wysięg 16–40 m z prędkością 2 m/s, hak 2–30 m nad ziemią z prędkością 3 m/s. Przy końcach zakresu ruch sam zwalnia.
 - **Do sprawdzenia:** zadanie T14, czyli czy gracz bez pomocy chwyta dźwignie i po pół minucie wie, co robi każda.
+- **Wynik testu pierwszej części K1 (25 grudnia 2026 r.):** „Chwyt bez pomocy: TAK. Tablica i tabliczki czytelne: TAK”. Dźwignie były za daleko, a pola o tym, co robi każda dźwignia, zostały puste. Położenie zmienia D-35, chwyt D-36. Po sprawdzeniu trzech dźwigni tablica potwierdza to przez 1,5 s i scena idzie do etapu S1-2.
 
 ### D-30. Kabina
 
@@ -248,11 +321,54 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Decyzja dla zadania T15:** sekcja na haku nie obraca się razem z żurawiem. Hak obraca się swobodnie w zbloczu, więc ładunek zachowuje kierunek, w jakim leżał na placu. Podpory na placu i na pochylni są dlatego równoległe.
 - **Skutek:** przy trzech funkcjach gracz nie steruje kierunkiem ładunku. Tolerancja obrotu 10° z `03_SCENY.md` jest spełniona zawsze, a o odłożeniu decyduje tolerancja położenia 1,5 m. Sprawdzenie obu tolerancji zostaje w kodzie.
 - **Stan:** w wydaniu v0.2 sekcja leży nieruchomo na placu. Zawiesia i przenoszenie to zadanie T15.
+- **Dopisek z 25 grudnia 2026 r., cykl 3:** zawiesia i przenoszenie są w wydaniu v0.3. Opis: D-42.
 
 ### D-34. Szum silników i drżenie dźwigni
 
 - **Decyzja:** gdy żuraw się obraca albo pracuje wysięg lub hak, słychać niski szum silnika, osobny dla obrotu i dla wciągarki, a dłoń trzymająca dźwignię czuje lekką wibrację. Głośność i wysokość szumu rosną z prędkością.
 - **Dlaczego:** gracz dostaje potwierdzenie ruchu także wtedy, gdy nie patrzy na hak. Dźwięk jest syntetyzowany w przeglądarce, więc nie zużywa limitu dźwięków.
+
+### D-42. Ładunek: zawiesia, wysokość bezpieczna, odłożenie
+
+- **Etap S1-1:** sekcja stoi na podporach na placu, a wolny hak wisi nad nią. Gracz uczy się dźwigni z pustym hakiem, który nie schodzi niżej niż 7 m nad ziemię, czyli ponad sekcje stojące na placu.
+- **Wejście w etap S1-2:** przy wygaszonym obrazie żuraw wraca nad plac (obrót −60°, wysięg 28 m), a sekcja wisi na czterech zawiesiach, spodem 6 m nad ziemią. Zgadza się to z kwestią L1-02: „Na haku wisi sekcja kadłuba.”
+- **Ruch:** sekcja wisi zawsze dokładnie pod hakiem, bez kołysania, i zachowuje kierunek względem stoczni (D-33). Kołysanie utrudniałoby trafienie i mogłoby męczyć wzrok.
+- **Wysokość bezpieczna:** poza okolicą celu spód sekcji nie schodzi poniżej 6 m, więc ładunkiem nie da się w nic uderzyć. Bliżej celu wolno zejść niżej: na każdy metr poza tolerancją 1,5 m przypada 2,5 m wysokości nad podporami. W tolerancji sekcja schodzi do 0,4 m nad podpory, dopóki żuraw się rusza (obrót szybszy niż 1,5°/s albo wysięg szybszy niż 0,4 m/s), i siada, gdy żuraw stoi.
+- **Odłożenie:** środek sekcji najwyżej 1,5 m od środka podpór, spód na wysokości podpór, żuraw spokojny. Tolerancja kąta 10° jest spełniona zawsze (D-33). Po odłożeniu sekcja zostaje na podporach, a hak jest wolny.
+- **Połowa drogi**, która kończy etap S1-2, to połowa kąta obrotu między startem a celem: żuraw zwrócony w stronę bramy.
+- **Co pomaga trafić:** ciemny ślad na nawierzchni pod wiszącą sekcją, bo z 32 m bez niego nie widać, nad czym wisi ładunek, oraz znacznik celu: żółta rama na nawierzchni i obrys sekcji nad podporami. Po odłożeniu znacznik robi się zielony.
+
+### D-43. Pomoc przy transporcie
+
+`03_SCENY.md`: po 15 s bez postępu podpowiedź wizualna, po kolejnych 15 s lektor powtarza polecenie, po limicie czasu kroku scena sama pomaga i idzie dalej.
+
+- **Postęp** to droga ładunku do celu krótsza o co najmniej 0,5 m (po łuku, wzdłuż wysięgu i w dół), a w etapie S1-1 kolejna sprawdzona dźwignia. Postęp chowa podpowiedź i zeruje licznik.
+- **Po 15 s:** na tablicy na progu okna pojawia się następny ruch, na przykład „OBRÓT w prawo”, „WYSIĘG od siebie”, „HAK w dół” albo „Puść dźwignie”, z jednym zdaniem opisu. Właściwa dźwignia pulsuje światłem, a znacznik celu pulsuje jaśniej. Podpowiedź liczy się na bieżąco z położenia żurawia, więc po wykonaniu ruchu pokazuje następny. W etapie S1-1 pulsują dźwignie, których gracz jeszcze nie użył.
+- **Po kolejnych 15 s:** lektor powtarza polecenie etapu, L1-02 w etapie S1-2 i L1-05 w etapie S1-3, o ile akurat nie mówi.
+- **Limit czasu:** etapy S1-1 (40 s) i S1-2 (60 s) idą dalej same. W etapie S1-3 po 75 s scena sama kładzie sekcję na podpory. Robi to w tym samym wygaszeniu, które zmienia etap na S1-4, więc ładunek nie przeskakuje na oczach gracza.
+
+### D-44. Sygnalista i strzałki na placu
+
+- **Decyzja:** postać z brył, bez rysów twarzy: kask, żółta kamizelka i dwie pomarańczowe tarcze sygnałowe o boku 55 cm. Stoi na placu za miejscem startu ładunku, 51 m od osi żurawia i 7° w prawo od kierunku startu, twarzą do żurawia. W etapie S1-2 jedną ręką wskazuje kierunek obrotu w prawo, a drugą zatacza łuk nad głową w tę samą stronę. Stoi w jasnym pierścieniu na nawierzchni, a obok niego leżą trzy żółte strzałki zwrócone w tę samą stronę, które jaśnieją w rytm ruchu rąk.
+- **Dlaczego w tym miejscu:** z fotela widać ziemię tylko przez okno dolne, w wąskim polu, a wisząca sekcja zasłania jego środek. Sygnalista stojący pod ładunkiem albo przed nim był niewidoczny; tak wyszło w pierwszej próbie, 36 m od osi. Za ładunkiem i nieco w prawo widać go ponad sekcją.
+- **Dlaczego strzałki:** z ok. 60 m postać zajmuje niecałe 2° pola widzenia i gest rąk jest ledwo czytelny. Strzałki powtarzają ten sam kierunek jako podpowiedź wizualną sceny. Są dodatkiem do sygnalisty, którego wymaga `03_SCENY.md`, a nie jego zamiennikiem, i widać je tylko wtedy, gdy sygnalista daje znak.
+- **Po połowie drogi** sygnalista opuszcza ręce, a strzałki znikają: w etapie S1-3 praca na dole ustaje.
+- **Fikcja:** sygnalista jest postacią fikcyjną, co mówi plansza końcowa sceny. Kamizelka i tarcze są wyborem inscenizacyjnym, a nie rekonstrukcją: bez nich postaci nie widać z kabiny. Pytanie K-14 w `docs/DO_KONSULTANTA.md`.
+
+### D-45. Napisy i podpowiedzi w jednym miejscu kabiny, potwierdzenie odłożenia
+
+- **Miejsce:** nad progiem okna przedniego, 1,2 m przed fotelem, pochylone do gracza. To miejsce leży poniżej horyzontu i bramy, tuż nad oknem dolnym, przez które gracz patrzy na ładunek. Szerokość 1,3 m. Napisy są zakotwiczone w kabinie.
+- **Pierwszeństwo:** gdy lektor mówi, w tym miejscu są napisy, a podpowiedź czeka. Pismo napisów i podpowiedzi jest liczone dla 1,5 m (3,75 cm), bo `04_WYMAGANIA_TECHNICZNE.md` wymaga liter czytelnych z 1,5–2 m.
+- **Potwierdzenie odłożenia:** dwa tony, krótka wibracja obu kontrolerów, znacznik celu zmienia kolor na zielony, a na tablicy stoi „Sekcja leży na podporach.” Etap S1-3 kończy się dopiero wtedy, gdy ten napis był widoczny co najmniej 2,5 s i lektor skończył mówić.
+- **Polecenie już wykonane:** jeśli gracz odłożył sekcję, zanim lektor zaczął kwestię L1-05 („Opuść ładunek na podpory i zatrzymaj żuraw.”), ta kwestia nie pada. Polecenie zrobienia czegoś, co już jest zrobione, myliłoby gracza. Zdarza się to tylko przy bardzo sprawnym przejściu: lektor dochodzi do L1-05 po ok. 18 s etapu.
+
+### D-46. Lektor, syrena i plansza sceny 1 zrobione przed punktem K2
+
+- **Powód:** automat etapów potrzebuje końca kwestii jako zdarzenia (etap S1-4 kończy się po L1-07), a pomoc z zadania T16 wymaga powtórki polecenia przez lektora. Kwestie L1-01–L1-07 z napisami są więc podłączone już teraz. To zadania T19, T20 i T23 oraz części T21 i T22 z punktu K2.
+- **Syrena:** syntetyzowana w przeglądarce, więc nie zużywa limitu dźwięków. Dwa lekko rozstrojone tony narastają od 150 do 400 Hz przez 1,6 s, trwają i opadają przez 2,2 s; całość ma 7 s i przechodzi przez filtr, który tłumi wysokie tony. Jest wyraźnie cichsza od mowy. Lektor zaczyna kwestię L1-04 po 3,6 s, na tle cichnącej syreny. Brzmienie jest umowne: pytanie K-09 w `docs/DO_KONSULTANTA.md`.
+- **Kierunek syreny:** źródłem jest sąsiedni żuraw nr 1 z danych układu, 105 m od osi żurawia gracza (wymóg: 80–150 m). Dźwięk jest panoramowany w lewo albo w prawo według tego, gdzie ten żuraw jest względem głowy gracza, a źródło za plecami brzmi ciemniej. Gracz syreny nie uruchamia; rączka pod sufitem zostaje elementem wystroju.
+- **Plansza końcowa:** stoi przed oknem przednim, 2,4 m od oczu, szeroka na 2,3 m, z pismem 6 cm (D-22) i przyciskami „Dalej” i „Jeszcze raz” wybieranymi promieniem. Dopóki scena 2 jest w budowie, „Dalej” wraca na ekran startowy.
+- **Czego jeszcze nie ma:** ludzi (grupy w etapie S1-3, pochód w S1-4), odgłosów pracy i ich cichnięcia oraz odległego głosu z głośników. To zadania T21, T22, T24 i T25 z punktu K2. Lektor mówi więc w tym wydaniu o pochodzie, którego jeszcze nie widać; karta sceny na ekranie startowym ma dopisek „wersja robocza: bez ludzi i dźwięków stoczni”.
 
 ## Wnioski z obrazów referencyjnych
 

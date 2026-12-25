@@ -138,3 +138,80 @@ Sekcja kadłuba leży na placu pod hakiem. Zawiesia i przenoszenie to zadanie T1
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
 
 **Następny krok:** po raporcie z testu tag `k0`, jeśli liczby go potwierdzą, i druga część K1: T10 oraz T15–T18.
+
+## Cykl 3, 25 grudnia 2026 r.: raport z testu pierwszej części K1, poprawki, druga część punktu K1
+
+**Stan po cyklu:** wydanie v0.3. K0 jest nadal niepotwierdzony, bo drugi raport też nie podał liczb klatek; tagu `k0` nie ma. K1 w toku: T13 jest zaliczone, a T10, T11 i T14–T18 czekają na test w goglach.
+
+**Raport studenta z testu pierwszej części K1 (25 grudnia, 19.45):**
+
+- Scena testowa: dźwignia za daleko. Napisy idą razem z głosem; uwaga: „mogą być o 0,4s dłuższe przerwy między zadaniami”. Liczb klatek brak.
+- Scena 1, krok „siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy”: NIE. Dźwignie za daleko. Student użył przycisku Meta.
+- Chwyt bez pomocy: TAK. Tablica i tabliczki czytelne: TAK. Pola o tym, co robi każda dźwignia, zostały puste.
+- Obrót płynny, kabina nieruchoma, nudności 0, prędkość dobra.
+- Nic nie miga i nie znika. Pytania o bramę i o pulpity przy obrocie z krzesłem: brak informacji.
+- Liczb ze sceny 1 brak. Samopoczucie: „3 - dobre”. Komunikatów błędów brak.
+
+Wyniki krok po kroku, ocena zadań i punktu K0 są w `docs/TESTY.md`.
+
+**Poprawione po raporcie:**
+
+- Komunikat „Zanim zaczniesz”: scena staje wokół gracza po naciśnięciu spustu, a dźwignie tam, gdzie gracz trzyma dłonie. Położenie domyślne jest o 7 cm bliżej (D-35).
+- Dłoń chwyta gałkę z 16 cm, a wychylenie liczy się od miejsca chwytu (D-36).
+- Skok położenia głowy, na przykład po wyśrodkowaniu widoku przyciskiem Meta, ustawia scenę na nowo (D-37).
+- Przerwy między zdaniami lektora są dłuższe o 0,4 s; pliki nagrań zostają bez zmian (D-38).
+- Liczby do raportu: ramka na stronie, tablica w scenie testowej, wiersz na planszy końcowej i odnośnik trybu diagnostycznego w stopce (D-39).
+- Częstotliwość odświeżania wybiera aplikacja w trakcie sceny: zaczyna od 90 Hz i schodzi na 80, a potem na 72 Hz, gdy scena stale nie nadąża. Próg zapisany wcześniej w D-06 był za ostry; poprawka i powód są w D-40.
+
+**Zrobione z punktu K1, zadania T10 i T15–T18:**
+
+- Automat etapów czytany z `content/scena*.json`, zmiany etapów przez wygaszenie, parametr `?skip=` (D-41).
+- Sekcja kadłuba na czterech zawiesiach, przenoszona z placu na podpory: wysokość bezpieczna, znacznik celu, ślad pod ładunkiem, potwierdzenie odłożenia (D-42, D-45).
+- Pomoc: podpowiedź następnego ruchu po 15 s, powtórka polecenia przez lektora po kolejnych 15 s, dokończenie przez scenę po 75 s (D-43).
+- Sygnalista z tarczami i strzałki na placu (D-44).
+- Pomiar płynności całej sceny, z liczbami na planszy końcowej (D-39, D-40).
+
+**Zrobione przed czasem z punktu K2:** kwestie L1-01–L1-07 z napisami w stałym miejscu kabiny, syrena z sąsiedniego żurawia i plansza końcowa z przyciskami (D-45, D-46). Automat etapów i pomoc nie działają bez lektora, więc nie było sensu tego rozdzielać. Ludzi, pochodu i odgłosów pracy jeszcze nie ma.
+
+**Decyzje:** D-35–D-46 i dopiski do D-06, D-11, D-13, D-18, D-22, D-24, D-25, D-29 i D-33.
+
+**Poprawione po własnych kontrolach w trakcie cyklu:**
+
+- Sygnalista stał przed wiszącą sekcją i nie było go widać z fotela. Stoi teraz za miejscem startu ładunku, a obok niego leżą strzałki (D-44).
+- Spust naciśnięty przy komunikacie „Zanim zaczniesz” mógł od razu chwycić dźwignię. Scena czeka teraz, aż stanie wokół gracza (D-35).
+- Podpowiedzi miały mniejsze pismo niż napisy. Mają teraz to samo, liczone dla 1,5 m (D-45).
+- Pierwsza wersja wyboru częstotliwości schodziła na 72 Hz już przy 1% spóźnionych klatek. Przy 72 Hz średnia nie ma zapasu nad wymaganymi 72 kl./s, więc próg jest teraz dużo wyższy, a po drodze jest 80 Hz (D-40).
+- Wpis w ramce „Do raportu z testu” był jednym długim wierszem. Jest teraz krótki wiersz do przepisania i drobny wiersz szczegółów (D-39).
+
+**Sprawdzone bez gogli, po ostatniej zmianie kodu:** kontrola tekstów zgodna (4703 znaki), budowanie każdego z commitów kodu, scena 1 z dźwigniami od wejścia do „Jeszcze raz” (9 z 9 kontroli), scena 1 bez ruchu gracza (9 z 9), sześć adresów z `?skip=` (6 z 6), scena testowa z komunikatem gotowości (7 z 7), przerwy między zdaniami na 19 nagraniach, zbudowana strona w podkatalogu (35 z 35), neutralność nazw. Do `docs/TESTY.md` dopisałem też kontrolę wdrożonej strony po cyklu 2 (47 z 47 plików, 21 z 21 kontroli).
+
+**Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 0/6. Syrena i dźwięk potwierdzenia są syntetyzowane w przeglądarce, a nowe bryły powstają w kodzie.
+
+**Czas studenta:** 0:20 według raportu z 25 grudnia. Limit dla K0: 0:45, dla K1: 1:45.
+
+**Commity cyklu:**
+
+| Skrót | Opis |
+| --- | --- |
+| `c138547` | Silnik: automat etapów, kolejka lektora, plansza końcowa, przerwy między zdaniami, chwyt dźwigni liczony od miejsca chwytu |
+| `3158578` | Scena 1: sygnalista z tarczami i strzałkami na placu, najniższe dozwolone położenie haka |
+| `cdf44a0` | Druga część K1: komunikat gotowości, ładunek z placu na podpory, pomoc, etapy z parametrem ?skip=, liczby do raportu |
+| `b33a805` | Częstotliwość odświeżania: kroki 90, 80 i 72 Hz, zejście dopiero wtedy, gdy scena stale nie nadąża |
+| ten commit | Dokumenty cyklu 3: wyniki testu pierwszej części K1, decyzje D-35–D-46, plan, dziennik, rejestry |
+
+**Otwarte sprawy:**
+
+- Liczby klatek ze sceny testowej, potrzebne do zaliczenia K0, i pierwsze liczby ze sceny 1.
+- Czy „przerwy między zadaniami” to przerwy między zdaniami lektora i czy wolno je wydłużać przy odtwarzaniu, skoro nagrania są wspólne dla obu wersji (D-38). Pytanie zadałem studentowi.
+- Co dokładnie nie przeszło w kroku „siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy”. Pytanie zadałem studentowi; następny test rozdziela ten krok na trzy odpowiedzi.
+- Czy wygaszenie przy zmianie etapu S1-2 na S1-3, które wypada w trakcie obrotu, nie myli gracza (D-41).
+- Czy sygnalistę i strzałki widać z fotela w goglach (D-44).
+- Lektor mówi w tym wydaniu o pochodzie, którego jeszcze nie widać. Ludzie i odgłosy pracy to cykl 4.
+- Etap S1-4: z położenia nad pochylnią pochód będzie widać 60° w lewo. Sposób pokazania wybiorę razem z pochodem.
+- Pytania o bramę i o pulpity przy obrocie z krzesłem zostały bez odpowiedzi; wracają w teście K2.
+- Dłuższe przerwy między zdaniami a krótkie kwestie postaci w scenie 2 (D-38).
+- Przeglądarka gogli a zdarzenie `reset`: bez potwierdzenia w dokumentacji Mety (D-37).
+- Śledzenie dłoni nadal nie było testowane. Komunikat gotowości czeka na spust; bez kontrolerów scena zaczyna się sama po 30 s.
+- Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
+
+**Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s, i tag `k1`, jeśli test potwierdzi kabinę, dźwignie i przeniesienie ładunku. Potem cykl 4: ludzie w etapach S1-3 i S1-4 oraz odgłosy pracy.

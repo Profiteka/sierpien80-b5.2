@@ -4,10 +4,10 @@ Każdy tekst historyczny, który aplikacja pokazuje albo odtwarza, z przypisanie
 
 - Teksty są przepisane znak po znaku z `content/*.json`. Tam jest jedyne źródło tekstów aplikacji.
 - Polecenie `npm run sprawdz` porównuje `content/*.json` z `docs/pakiet/03_SCENY.md` i sprawdza, czy każdy tekst scen ma wiersz w tym pliku. Uruchamia się przy każdym budowaniu, także przed wdrożeniem.
-- Kolumna „Widoczne od” podaje punkt kontrolny, od którego gracz widzi albo słyszy tekst. Teksty scen 1 i 2 są już w danych aplikacji, a na ekranie pojawią się w punktach K2 i K4.
+- Kolumna „Widoczne od” podaje punkt kontrolny, od którego gracz widzi albo słyszy tekst. Teksty sceny 1 gracz widzi i słyszy od wydania v0.3, czyli od drugiej części punktu K1: lektor, napisy i plansza weszły wcześniej, niż zakładał plan. Teksty sceny 2 są w danych aplikacji i pojawią się na ekranie w punkcie K4.
 - Przypisanie pojedynczych punktów plansz do faktów jest analizą wykonawcy. Podstawę całej planszy podaje `03_SCENY.md` i jest ona powtórzona pod każdą tabelą plansz.
 
-Stan: po cyklu 2 (pierwsza część punktu K1), 25 grudnia 2026 r.
+Stan: po cyklu 3 (druga część punktu K1), 25 grudnia 2026 r.
 
 ## Ekran startowy
 
@@ -27,24 +27,24 @@ Stan: po cyklu 2 (pierwsza część punktu K1), 25 grudnia 2026 r.
 
 | Etap i kwestia | Kto mówi | Dokładny tekst | Fakt albo „fikcja” | Widoczne od |
 | --- | --- | --- | --- | --- |
-| S1-1, L1-01 | lektor | Czwartek, 14 sierpnia 1980 roku. Stocznia Gdańska imienia Lenina. Szósta rano. Zaczynasz zmianę w kabinie żurawia. | F1-01, fikcja | K2 |
-| S1-2, L1-02 | lektor | Na haku wisi sekcja kadłuba. Przenieś ją nad pochylnię i opuść na podpory. Sygnalista na dole pokaże ci kierunek. | fikcja | K2 |
-| S1-3, L1-03 | lektor | Na dole coś się zmienia. Zaraz po szóstej pracy nie podejmują wydziały K-1, K-3, C-5 i wydziały silnikowe. | F1-02 | K2 |
-| S1-3, L1-04 | lektor | To syrena dźwigowa. Tego dnia obwieściła strajk. | F1-05 | K2 |
-| S1-3, L1-05 | lektor | Opuść ładunek na podpory i zatrzymaj żuraw. | fikcja | K2 |
-| S1-4, L1-06 | lektor | Robotnicy tworzą pochód i idą w stronę bramy numer dwa. | F1-05 | K2 |
-| S1-4, L1-07 | lektor | Na placu między bramą a dyrekcją zebrało się ponad dziesięć tysięcy robotników. Oddali hołd poległym w grudniu 1970 roku i zaśpiewali hymn. Do południa strajkowała prawie cała stocznia. | F1-06, F1-02 | K2 |
+| S1-1, L1-01 | lektor | Czwartek, 14 sierpnia 1980 roku. Stocznia Gdańska imienia Lenina. Szósta rano. Zaczynasz zmianę w kabinie żurawia. | F1-01, fikcja | K1, wydanie v0.3 |
+| S1-2, L1-02 | lektor | Na haku wisi sekcja kadłuba. Przenieś ją nad pochylnię i opuść na podpory. Sygnalista na dole pokaże ci kierunek. | fikcja | K1, wydanie v0.3 |
+| S1-3, L1-03 | lektor | Na dole coś się zmienia. Zaraz po szóstej pracy nie podejmują wydziały K-1, K-3, C-5 i wydziały silnikowe. | F1-02 | K1, wydanie v0.3 |
+| S1-3, L1-04 | lektor | To syrena dźwigowa. Tego dnia obwieściła strajk. | F1-05 | K1, wydanie v0.3 |
+| S1-3, L1-05 | lektor | Opuść ładunek na podpory i zatrzymaj żuraw. | fikcja | K1, wydanie v0.3 |
+| S1-4, L1-06 | lektor | Robotnicy tworzą pochód i idą w stronę bramy numer dwa. | F1-05 | K1, wydanie v0.3 |
+| S1-4, L1-07 | lektor | Na placu między bramą a dyrekcją zebrało się ponad dziesięć tysięcy robotników. Oddali hołd poległym w grudniu 1970 roku i zaśpiewali hymn. Do południa strajkowała prawie cała stocznia. | F1-06, F1-02 | K1, wydanie v0.3 |
 
 ## Scena 1: plansza końcowa (S1-5)
 
 | Miejsce na planszy | Dokładny tekst | Fakt albo „fikcja” | Widoczne od |
 | --- | --- | --- | --- |
-| „Co było prawdą”, punkt 1 | 14 sierpnia 1980 r. o 6.00 w Stoczni Gdańskiej im. Lenina zaczął się strajk. Pracy nie podjęły wydziały K-1, K-3, C-5 i wydziały silnikowe. (IPN) | F1-01, F1-02 | K2 |
-| „Co było prawdą”, punkt 2 | Strajk obwieściła syrena dźwigowa. Robotnicy utworzyli pochód i poszli w kierunku bramy nr 2. („Wprost”) | F1-05 | K2 |
-| „Co było prawdą”, punkt 3 | Na placu zebrało się ponad 10 tys. robotników. Oddali hołd poległym w Grudniu 1970 i zaśpiewali hymn. („Wprost”) | F1-06 | K2 |
-| „Co było prawdą”, punkt 4 | Pierwszym żądaniem było przywrócenie do pracy Anny Walentynowicz, suwnicowej z wydziału W-2. (IPN, „Wolność i Solidarność”) | F1-09, F1-10 | K2 |
-| „Co było fikcją” | Operator żurawia, zlecenie transportu i sygnalista. Układ stoczni jest poglądowy. Scena skraca kilka godzin do czterech minut. | fikcja, nazwana na planszy | K2 |
-| „Zobacz w ECS:” | suwnicę, na której pracowała Anna Walentynowicz. | F1-10 | K2 |
+| „Co było prawdą”, punkt 1 | 14 sierpnia 1980 r. o 6.00 w Stoczni Gdańskiej im. Lenina zaczął się strajk. Pracy nie podjęły wydziały K-1, K-3, C-5 i wydziały silnikowe. (IPN) | F1-01, F1-02 | K1, wydanie v0.3 |
+| „Co było prawdą”, punkt 2 | Strajk obwieściła syrena dźwigowa. Robotnicy utworzyli pochód i poszli w kierunku bramy nr 2. („Wprost”) | F1-05 | K1, wydanie v0.3 |
+| „Co było prawdą”, punkt 3 | Na placu zebrało się ponad 10 tys. robotników. Oddali hołd poległym w Grudniu 1970 i zaśpiewali hymn. („Wprost”) | F1-06 | K1, wydanie v0.3 |
+| „Co było prawdą”, punkt 4 | Pierwszym żądaniem było przywrócenie do pracy Anny Walentynowicz, suwnicowej z wydziału W-2. (IPN, „Wolność i Solidarność”) | F1-09, F1-10 | K1, wydanie v0.3 |
+| „Co było fikcją” | Operator żurawia, zlecenie transportu i sygnalista. Układ stoczni jest poglądowy. Scena skraca kilka godzin do czterech minut. | fikcja, nazwana na planszy | K1, wydanie v0.3 |
+| „Zobacz w ECS:” | suwnicę, na której pracowała Anna Walentynowicz. | F1-10 | K1, wydanie v0.3 |
 
 Podstawa planszy według `03_SCENY.md`: F1-01, F1-02, F1-05, F1-06, F1-09, F1-10.
 
@@ -84,6 +84,8 @@ Podstawa planszy według `03_SCENY.md`: F2-02, F2-03, F2-04, F2-06, F2-08, F2-10
 Teksty z `content/interfejs.json` (ekran startowy, scena testowa, okno przerwania sceny) opisują obsługę aplikacji i nie zawierają zdań o historii.
 
 Od wydania v0.2 należą do nich teksty w kabinie sceny 1: tabliczki dźwigni „OBRÓT”, „WYSIĘG” i „HAK” z kierunkami ruchu oraz tablica „Wypróbuj trzy dźwignie” z opisem chwytu i licznikiem. One też mówią tylko o obsłudze. Napisy przycisków plansz końcowych („Dalej”, „Jeszcze raz”, „Zakończ”) pochodzą z opisu etapów S1-5 i S2-5 w `03_SCENY.md`.
+
+Od wydania v0.3 dochodzą: tablica „Zanim zaczniesz” z trzema krokami przed sceną, podpowiedzi ruchu w scenie 1 (na przykład „OBRÓT w prawo” i „Przenieś sekcję nad żółtą ramę na pochylni.”), potwierdzenie „Sekcja leży na podporach.”, ramka „Do raportu z testu” na ekranie startowym oraz wiersze pomiaru w scenie testowej i na planszy końcowej w trybie diagnostycznym. Żaden z tych tekstów nie jest zdaniem o historii.
 
 ## Czego w aplikacji nie ma
 

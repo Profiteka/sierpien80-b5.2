@@ -97,6 +97,77 @@ Na zrzutach ekranu z emulatora obejrzane: widok z góry na cały teren (brama na
 
 Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: nudności przy obrocie, zasięg i zrozumiałość dźwigni, czytelność tabliczek, tempo napisów w odbiorze, płynność.
 
+### Wdrożona strona po cyklu 2, 25 grudnia 2026 r., ok. 1.55
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Pliki pod adresem aplikacji a lokalne budowanie commita `e6b7211` | Pobranie każdego pliku i porównanie bajt po bajcie | 47 z 47 plików aplikacji identycznych. |
+| Wdrożona strona w przeglądarce na komputerze, okno 1280 × 670 | Automat: 21 kontroli z listy „Zbudowana strona” wyżej | 21 z 21. Stopka pokazuje „wydanie v0.2” i `e6b7211`. |
+
+### Po teście pierwszej części K1, przed testem drugiej części, 25 grudnia 2026 r.
+
+Stan kodu: commit `b33a805`, wydanie v0.3. Wszystkie kontrole z tabeli powtórzyłem po ostatniej zmianie kodu. Emulator gogli rysuje obraz programowo, ok. 20 kl./s, więc liczby klatek z tych przebiegów pomijam. Z tego samego powodu aplikacja schodzi w emulatorze na 80 Hz po 25 s sceny i na 72 Hz po 45 s (D-40).
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Teksty aplikacji a `03_SCENY.md`, znak po znaku | `npm run sprawdz` w ramach `npm run build` | ZGODNE, porównano 4703 znaki. 7 i 12 kwestii, 19 nagrań mowy, 34 teksty scen w rejestrze faktów. |
+| Budowanie | `npm run build` | Bez błędów. Folder `dist/` ma 6,1 MB przy limicie 80 MB, 50 plików. Trzy wcześniejsze commity tego cyklu (`c138547`, `3158578`, `cdf44a0`) zbudowane osobno, też bez błędów. |
+| Formatowanie kodu | `npx prettier --check .` | Wszystkie pliki zgodne. |
+| Scena 1 z dźwigniami, od wejścia do „Jeszcze raz” | Automat w emulatorze, który steruje głową i kontrolerami | 9 z 9 kontroli, lista pod tabelą. Konsola bez błędów. |
+| Scena 1 bez żadnego ruchu gracza | Automat w emulatorze: gracz potwierdza gotowość i potem nic nie robi | 9 z 9 kontroli, lista pod tabelą. Scena dochodzi do planszy sama w 205 s. |
+| Parametr `?skip=` | Automat w emulatorze, sześć adresów | 6 z 6: `S1-2`, `S1-3`, `S1-4`, `S1-5`, nieznany etap `S9-9` (scena zaczyna od S1-1) i `s1-3` małymi literami. Żuraw i ładunek mają stan opisany w D-41. |
+| Scena testowa: komunikat „Zanim zaczniesz” i dźwignia przy dłoni | Automat w emulatorze: gracz siedzący, który pokazuje miejsce dłonią, i gracz stojący, który nie naciska spustu | 7 z 7 kontroli, lista pod tabelą. |
+| Wybór częstotliwości odświeżania (D-40) | Konsola i wiersz do raportu w tych samych przebiegach | Po 25 s sceny sesja schodzi z 90 na 80 Hz, po 45 s na 72 Hz. Wiersz do raportu podaje wtedy „80 Hz (obniżone z 90 Hz)” albo „72 Hz (obniżone z 90 Hz)”. W emulatorze to oczekiwane, bo rysuje on ok. 20 kl./s. |
+| Przerwy między zdaniami (D-38) | Skrypt na 19 nagraniach mowy | 19 z 19. W 18 kwestiach znaleziony koniec każdego zdania; N2-01 gra bez zmiany. Każde cięcie wypada w ciszy trwającej od 0,24 do 0,82 s. Odcinki pokrywają nagranie bez dziur i bez powtórzeń. Przykład L1-01 (11,68 s): odcinki od 0,00 s, 5,00 s i 9,38 s. |
+| Zbudowana strona w podkatalogu, okno 1280 × 670 | Automat w przeglądarce bez gogli | 35 z 35 kontroli, lista pod tabelą. |
+| Wywołania rysowania i trójkąty | Tryb diagnostyczny w emulatorze, wartości dla obu oczu razem | Scena 1: do 56 wywołań i ok. 58 tys. trójkątów w klatce. Scena testowa: do 50 wywołań i ok. 22 tys. trójkątów. Wymóg: mniej niż 100 wywołań. |
+| Zdarzenie `reset` po wyśrodkowaniu widoku | Dokumentacja: specyfikacja WebXR (W3C) i MDN; wyszukiwanie w dokumentacji Mety | Zdarzenie jest w specyfikacji i w MDN. W dokumentacji Mety nie znalazłem potwierdzenia, że przeglądarka gogli zgłasza je po przytrzymaniu przycisku Meta. Dlatego aplikacja wykrywa także sam skok położenia głowy (D-37). |
+| Neutralność nazw | Wyszukiwanie w treści plików, nazwach plików i komunikatach commitów | Bez wystąpień. |
+
+Scena 1 z dźwigniami, kontrole:
+
+1. Scena zaczyna w etapie S1-1.
+2. Sekcja stoi na placu, a wolny hak wisi 12 m nad ziemią.
+3. Po użyciu trzech dźwigni scena przechodzi do S1-2.
+4. W S1-2 żuraw jest znowu nad placem (−60°, wysięg 28 m), a sekcja wisi 6 m nad ziemią.
+5. Scena przechodzi do S1-3 w połowie drogi; pierwszy odczyt po zmianie etapu pokazuje obrót 5°.
+6. Sekcja daje się odłożyć na podpory: obrót 59°, wysięg 31,0 m, czyli 1,1 m od środka podpór przy tolerancji 1,5 m.
+7. S1-3 kończy się po odłożeniu i po kwestiach lektora.
+8. S1-4 kończy się po kwestii L1-07.
+9. „Jeszcze raz” zaczyna scenę od S1-1, bez komunikatu gotowości i z tym samym ustawieniem pulpitów.
+
+Scena 1 bez ruchu gracza, kontrole:
+
+1. Scena zaczyna w etapie S1-1.
+2. S1-1 kończy się po 40 s (zmierzone 39,0 s).
+3. S1-2 kończy się po 60 s (zmierzone 60,9 s).
+4. S1-3 zaczyna z ładunkiem tam, gdzie zostawił go gracz, czyli nad placem.
+5. S1-3 kończy się po 75 s z pomocą sceny (zmierzone 76,3 s razem z wygaszeniem).
+6. Scena sama położyła sekcję na podporach (obrót 60°, wysięg 30,0 m).
+7. S1-4 kończy się po kwestii L1-07 (20,4 s).
+8. „Dalej” bez sceny 2 wraca na ekran startowy.
+9. Ramka „Do raportu z testu” ma wpis sceny 1 z etapem S1-5.
+
+Na zrzutach ekranu z tego przebiegu obejrzane: napisy kwestii L1-01, a po niej tablica „Wypróbuj trzy dźwignie”; podpowiedź „OBRÓT w prawo” i pulsująca dźwignia w 18. sekundzie etapu S1-2; powtórka kwestii L1-02 w 33. sekundzie; napisy L1-03 i L1-04; podpowiedź w etapie S1-3 i powtórka kwestii L1-05; sekcja na podporach z zielonym znacznikiem; plansza końcowa z wierszem „Pomiar sceny”.
+
+Scena testowa, kontrole:
+
+1. Wybrana jest scena testowa.
+2. Przed sceną stoi komunikat gotowości, a scena jeszcze nie biegnie.
+3. Po naciśnięciu spustu gałka stoi tam, gdzie była prawa dłoń: 0,31 m w prawo, 0,32 m przed głową, 0,78 m nad podłogą.
+4. Przycisk sceny wraca na ekran startowy.
+5. Ramka „Do raportu z testu” ma wpis sceny testowej.
+6. Bez naciśnięcia spustu scena zaczyna się sama (32,1 s od kliknięcia „Wejdź do VR”).
+7. Bez pokazania dłonią gałka stoi w miejscu domyślnym: 0,30 m w prawo, 0,27 m przed głową, 1,23 m nad podłogą przy oczach na wysokości 1,68 m.
+
+Zbudowana strona, kontrole: komunikat o braku VR; oznaczenie wersji i tytuł; trzy karty scen; scena 1 zaznaczona domyślnie, z dopiskiem „wersja robocza: bez ludzi i dźwięków stoczni”; scena 2 „w budowie” i nieaktywna; scena testowa dostępna; stopka „wydanie v0.3” ze skrótem commita i odnośnikiem trybu diagnostycznego; przycisk „Wejdź do VR” widoczny bez przewijania (dolna krawędź na 587 z 670 pikseli, bez trybu diagnostycznego 580), także z dwoma wpisami w ramce; ramka „Do raportu z testu” najpierw pusta; nakładka diagnostyczna nie zasłania przycisku; podgląd sceny 1 pokazuje etap S1-1 i wiersz kabiny; po scenie ramka ma wpis „Scena 1” z liczbami; wpis zostaje po ponownym otwarciu strony; `?scene=test` zaznacza scenę testową; podgląd sceny testowej pokazuje etap TEST i położenie dźwigni; dwa wpisy, nowszy na górze; `?skip=S1-3` zaznacza scenę 1 i zaczyna ją od etapu S1-3 z sekcją na haku w połowie drogi; `?scene=2` zostawia zaznaczoną scenę 1; bez `?debug=1` nie ma nakładki, przycisku podglądu ani ramki; odnośnik ze stopki włącza tryb diagnostyczny i pokazuje zapisane wpisy; wiersze zapisane przez wydanie v0.2 przechodzą do ramki; żądania tylko do własnego adresu i tylko w podkatalogu aplikacji; konsola bez błędów.
+
+Błąd znaleziony tymi kontrolami i poprawiony przed commitem: spust naciśnięty przy komunikacie „Zanim zaczniesz” mógł od razu chwycić dźwignię, która akurat była przy dłoni, bo scena przyjmowała chwyty, zanim stanęła wokół gracza. Teraz scena czeka (D-35).
+
+Uwaga do zrzutów ekranu: przy patrzeniu w dół emulator rysuje na obrazie biały okrąg. Rysuje go nakładka emulatora, a nie aplikacja: okrąg zostaje po schowaniu płótna aplikacji i nie ma go w zbudowanej stronie.
+
+Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: czy komunikat „Zanim zaczniesz” jest zrozumiały, czy gałki są przy dłoniach, czy odłożenie sekcji jest wykonalne bez pomocy, czy sygnalistę i strzałki widać z fotela, głośność syreny, odbiór przerw między zdaniami i płynność.
+
 ## Testy w goglach
 
 ### K0: adres, ekran startowy, wejście do VR, scena testowa
@@ -144,32 +215,87 @@ Test do 10 minut, wydanie v0.2. Adres aplikacji z dopiskiem `?debug=1`. Usiądź
 
 | Nr | Krok w goglach | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres aplikacji z dopiskiem `?debug=1`. Przeczytaj stopkę. | Zaznaczona jest karta „Scena 1” z dopiskiem „wersja robocza: kabina i dźwignie”. Stopka: „wydanie v0.2” i siedmioznakowy skrót commita. | czeka na raport |
-| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Sięgnij do żółtej gałki dźwigni po prawej, pchnij ją i puść. | Tablica stoi przed tobą. Do gałki sięgasz bez pochylania się. Znacznik robi się zielony, dźwignia wraca do środka. | czeka na raport |
-| 3 | Wskaż przycisk „Próba dźwięku i napisów” i naciśnij spust. | Napisy pojawiają się w trzech porcjach, każda razem ze zdaniami, które lektor właśnie mówi. | czeka na raport |
-| 4 | Odczekaj 20 s, potem wybierz przycisk „Wróć do ekranu startowego”. Z nakładki w prawym górnym rogu strony przepisz wiersz „wynik · test”. | Wiersz podaje średnią liczbę klatek, 1% najgorszych, częstotliwość odświeżania i wywołania rysowania. Średnio co najmniej 72 kl./s. | czeka na raport |
-| 5 | Usiądź prosto. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Przez sekundę nie ruszaj głową. | Siedzisz w kabinie żurawia wysoko nad stocznią. Podłoga jest pod stopami, wokół ramy okien, po bokach dwa pulpity z żółtymi gałkami w zasięgu dłoni. Horyzont stoi nieruchomo. W dole przed tobą plac z czerwoną sekcją kadłuba pod hakiem. | czeka na raport |
-| 6 | Przeczytaj tablicę „Wypróbuj trzy dźwignie” na dolnej ramie okna przed tobą i tabliczki przy dźwigniach. Wypróbuj po kolei OBRÓT, WYSIĘG i HAK. | Gałka jaśnieje przy dłoni. Licznik na tablicy dochodzi do „Sprawdzone: 3 z 3”. Bez pomocy wiesz, co robi każda dźwignia. Przy ruchu słychać cichy szum silnika. | czeka na raport |
-| 7 | Trzymaj OBRÓT w prawo, aż pod hakiem zobaczysz pochylnię z kadłubem i puste podpory. Wróć w lewo i jeszcze raz w prawo, razem ok. minuty. | Otoczenie przesuwa się powoli i płynnie, kabina stoi w miejscu. W połowie drogi na wprost widać drogę do bramy. Po puszczeniu dźwigni żuraw staje w ciągu sekundy. Nudności 0 albo 1 w skali 0–3. | czeka na raport |
-| 8 | Zostań nad pochylnią i rozejrzyj się: w lewo, w stronę bramy, i w górę przez okno w dachu. Potem obróć się z krzesłem i wróć. | Nic nie miga i nie znika. W dachu widać żółty wysięgnik i liny. Pulpity zostają z przodu kabiny. | czeka na raport |
-| 9 | Przytrzymaj B albo Y przez sekundę i wybierz „Wróć do ekranu startowego”. Przepisz wiersz „wynik · scena1”. | Wiersz podaje klatki, częstotliwość, wywołania rysowania i „kabina: oczy … m nad ziemią” z wartością między 30 a 35. | czeka na raport |
-| 10 | Oceń samopoczucie w skali 0–3. | 0 albo 1. | czeka na raport |
+| 1 | Otwórz adres aplikacji z dopiskiem `?debug=1`. Przeczytaj stopkę. | Zaznaczona jest karta „Scena 1” z dopiskiem „wersja robocza: kabina i dźwignie”. Stopka: „wydanie v0.2” i siedmioznakowy skrót commita. | Wydanie v0.2. W polu skrótu commita raport ma „k1”, a nie skrót ze stopki. |
+| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Sięgnij do żółtej gałki dźwigni po prawej, pchnij ją i puść. | Tablica stoi przed tobą. Do gałki sięgasz bez pochylania się. Znacznik robi się zielony, dźwignia wraca do środka. | „Dźwignia w zasięgu bez pochylania się: za daleko” |
+| 3 | Wskaż przycisk „Próba dźwięku i napisów” i naciśnij spust. | Napisy pojawiają się w trzech porcjach, każda razem ze zdaniami, które lektor właśnie mówi. | „Napisy: razem z głosem. Zdążam czytać: TAK, ale mogą być o 0,4s dłuższe przerwy między zadaniami” |
+| 4 | Odczekaj 20 s, potem wybierz przycisk „Wróć do ekranu startowego”. Z nakładki w prawym górnym rogu strony przepisz wiersz „wynik · test”. | Wiersz podaje średnią liczbę klatek, 1% najgorszych, częstotliwość odświeżania i wywołania rysowania. Średnio co najmniej 72 kl./s. | „BRAK”. Bez liczb. |
+| 5 | Usiądź prosto. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Przez sekundę nie ruszaj głową. | Siedzisz w kabinie żurawia wysoko nad stocznią. Podłoga jest pod stopami, wokół ramy okien, po bokach dwa pulpity z żółtymi gałkami w zasięgu dłoni. Horyzont stoi nieruchomo. W dole przed tobą plac z czerwoną sekcją kadłuba pod hakiem. | „Siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy: NIE. Dźwignie przy dłoniach: za daleko. Użyłem przycisku Meta: TAK” |
+| 6 | Przeczytaj tablicę „Wypróbuj trzy dźwignie” na dolnej ramie okna przed tobą i tabliczki przy dźwigniach. Wypróbuj po kolei OBRÓT, WYSIĘG i HAK. | Gałka jaśnieje przy dłoni. Licznik na tablicy dochodzi do „Sprawdzone: 3 z 3”. Bez pomocy wiesz, co robi każda dźwignia. Przy ruchu słychać cichy szum silnika. | „Chwyt bez pomocy: TAK. Tablica i tabliczki czytelne: TAK”. Pola o tym, co robi każda dźwignia, zostały puste. |
+| 7 | Trzymaj OBRÓT w prawo, aż pod hakiem zobaczysz pochylnię z kadłubem i puste podpory. Wróć w lewo i jeszcze raz w prawo, razem ok. minuty. | Otoczenie przesuwa się powoli i płynnie, kabina stoi w miejscu. W połowie drogi na wprost widać drogę do bramy. Po puszczeniu dźwigni żuraw staje w ciągu sekundy. Nudności 0 albo 1 w skali 0–3. | „Obrót płynny, kabina nieruchoma: TAK. Nudności 0–3: 0. Prędkość obrotu: dobrze” |
+| 8 | Zostań nad pochylnią i rozejrzyj się: w lewo, w stronę bramy, i w górę przez okno w dachu. Potem obróć się z krzesłem i wróć. | Nic nie miga i nie znika. W dachu widać żółty wysięgnik i liny. Pulpity zostają z przodu kabiny. | „Coś miga albo znika: NIE. Brama widoczna: brak informacji. Nieruchome pulpity przy obrocie z krzesłem: brak informacji” |
+| 9 | Przytrzymaj B albo Y przez sekundę i wybierz „Wróć do ekranu startowego”. Przepisz wiersz „wynik · scena1”. | Wiersz podaje klatki, częstotliwość, wywołania rysowania i „kabina: oczy … m nad ziemią” z wartością między 30 a 35. | „Brak informacji”. Bez liczb. |
+| 10 | Oceń samopoczucie w skali 0–3. | 0 albo 1. | „3 - dobre” |
 
 Jeśli po wejściu do sceny 1 dźwignie nie są przy dłoniach, usiądź prosto i przytrzymaj przycisk Meta na prawym kontrolerze: gogle wyśrodkują widok, a kabina ustawi się na nowo.
 
 W tym wydaniu sekcja kadłuba leży na placu i nie daje się podnieść. Lektor i dźwięki stoczni wejdą w następnych cyklach.
 
+**Raport studenta z 25 grudnia 2026 r., godz. 19.45**, wydanie v0.2:
+
+- Czas studenta zużyty do tej pory: „20 minut”, czyli 0:20. Zapis „0:5” z raportu K0 czytam więc jako 5 minut. Limity z protokołu: K0 do 0:45, K1 do 1:45.
+- Komunikaty błędów: brak. Inne uwagi: brak.
+- Wdrożony był commit `e6b7211`; to jedyne wdrożenie wydania v0.2.
+- Samopoczucie „3 - dobre”: lista testu nie mówiła, który koniec skali jest dobry. Nudności przy obrocie student ocenił na 0, a przy samopoczuciu dopisał „dobre”, więc czytam tę odpowiedź jako brak dolegliwości. Następny test pyta o nudności i podaje, że 0 to brak, a 3 to silne.
+
+**Wynik K0: nadal niepotwierdzony, bez tagu `k0`.** Raport nie podaje liczby klatek ze sceny testowej (krok 4: „BRAK”). Pozostałe warunki K0 są potwierdzone od testu z 24 grudnia. Liczby zbiera następny test, z ramki „Do raportu z testu” (D-39).
+
+Ocena zadań pierwszej części K1:
+
+| Zadanie | Co mówi raport | Stan |
+| --- | --- | --- |
+| T11, kabina i wysokość oczu | Krok 5: NIE. Krok 9: bez liczb. | Niezaliczone. Poprawki D-35 i D-37, ponowny test w drugiej części K1. |
+| T12, otoczenie | Nic nie miga i nie znika. Pytanie o bramę bez odpowiedzi. | Potwierdzone w części. Brama wraca w teście K2, przy pochodzie. |
+| T13, obrót żurawia | Płynny, kabina nieruchoma, nudności 0, prędkość dobra. | Zaliczone. |
+| T14, dźwignie | Chwyt bez pomocy: TAK. Tabliczki czytelne: TAK. Dźwignie za daleko. Co robi każda dźwignia: pola puste. | Niezaliczone w całości. Poprawki D-35 i D-36, ponowny test w drugiej części K1. |
+| T08, liczby ze sceny testowej | Brak. | Do ponownego testu. Poprawka D-39. |
+
+Co poprawiłem po tym raporcie:
+
+| Uwaga | Poprawka | Decyzja |
+| --- | --- | --- |
+| Dźwignia próbna i dźwignie w kabinie za daleko | Przed sceną gracz trzyma kontrolery tam, gdzie chce mieć dźwignie, i naciska spust; dźwignie stają w tym miejscu. Położenie domyślne jest o 7 cm bliżej. Dłoń chwyta gałkę z 16 cm, a wychylenie liczy się od miejsca chwytu. | D-35, D-36 |
+| Krok 5: NIE, użyty przycisk Meta | Scena staje wokół gracza dopiero wtedy, gdy ten potwierdzi spustem, że siedzi. Wyśrodkowanie widoku przyciskiem Meta ustawia scenę na nowo także wtedy, gdy przeglądarka tego nie zgłosi. | D-35, D-37 |
+| Przerwy dłuższe o 0,4 s | Po każdym zdaniu lektora jest 0,4 s ciszy więcej. Pliki nagrań zostają bez zmian. | D-38 |
+| Brak liczb w krokach 4 i 9 | Ramka „Do raportu z testu” pod przyciskiem „Wejdź do VR”, tablica „Pomiar do raportu” w scenie testowej, wiersz pomiaru na planszy końcowej. | D-39 |
+| Wybór częstotliwości z D-06 nie ma na czym się oprzeć | Aplikacja sama mierzy płynność w scenie. Zaczyna od 90 Hz i schodzi na 80, a potem na 72 Hz, gdy spóźnia się więcej niż co ósma klatka. Próg z D-06 był za ostry i jest poprawiony. | D-40 |
+| Puste pola „co robi każda dźwignia” | Bez zmiany w dźwigniach. Pytanie wraca w teście drugiej części K1, po przeniesieniu ładunku. | D-29 |
+| Brama i pulpity przy obrocie z krzesłem: brak informacji | Bez zmiany. Oba pytania wracają w teście K2. | D-27, D-31 |
+
+Pytania do studenta po tym raporcie, zadane w odpowiedzi z cyklu 3:
+
+1. Czy „przerwy między zadaniami” to przerwy między zdaniami lektora i czy wolno je wydłużać przy odtwarzaniu, skoro nagrania są wspólne dla obu wersji?
+2. Co dokładnie było nie tak w kroku 5: kabina, podłoga czy horyzont?
+
+### K1, część druga: komunikat gotowości, dźwignie przy dłoniach, ładunek, pomoc, sygnalista, liczby (T10, T15–T18, ponownie T08, T11, T14)
+
+Test do 10 minut, wydanie v0.3. Adres aplikacji z dopiskiem `?debug=1`. Ten sam tryb włącza odnośnik „włącz tryb diagnostyczny” w stopce strony.
+
+| Nr | Krok w goglach | Oczekiwany wynik | Wynik |
+| --- | --- | --- | --- |
+| 1 | Otwórz adres aplikacji z dopiskiem `?debug=1`. Przeczytaj stopkę. Jeśli w ramce „Do raportu z testu” pod przyciskiem „Wejdź do VR” są wiersze zaczynające się od „wynik ·”, przepisz z nich liczby. | Stopka: „wydanie v0.3” i siedmioznakowy skrót commita. Pod przyciskiem jest ramka „Do raportu z testu”. Wiersze „wynik · test” i „wynik · scena1” to liczby z poprzedniego testu, o ile gogle je zachowały. | czeka na raport |
+| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Przeczytaj tablicę „Zanim zaczniesz”. Trzymaj prawy kontroler tam, gdzie chcesz mieć dźwignię, i naciśnij spust. Potem chwyć żółtą gałkę i pchnij ją od siebie. | Tablica „Zanim zaczniesz” jest czytelna i stoi przed tobą. Po naciśnięciu spustu obraz się rozjaśnia, a gałka jest przy prawej dłoni. Sięgasz do niej bez pochylania się. Znacznik robi się zielony. | czeka na raport |
+| 3 | Wskaż przycisk „Próba dźwięku i napisów” i naciśnij spust. | Lektor robi po każdym zdaniu wyraźną przerwę, a napisy zmieniają się razem z głosem. Oceń przerwy: za krótkie, dobre albo za długie. | czeka na raport |
+| 4 | Zostań w scenie co najmniej 30 s. Spójrz na tablicę „Pomiar do raportu” po prawej stronie tablicy głównej. Potem wybierz przycisk „Wróć do ekranu startowego” i przepisz pierwszy wiersz z ramki „Do raportu z testu”. | Wiersz ma postać „Scena testowa: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. | czeka na raport |
+| 5 | Usiądź na krześle. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Przy tablicy „Zanim zaczniesz” usiądź prosto, trzymaj oba kontrolery tam, gdzie chcesz mieć dźwignie, i naciśnij spust. | Siedzisz w kabinie żurawia wysoko nad stocznią. Podłoga kabiny jest na wysokości prawdziwej podłogi, horyzont stoi nieruchomo, a żółte gałki OBRÓT i WYSIĘG są przy dłoniach. Odpowiedz osobno: kabina, podłoga, gałki (dobrze, za daleko, za blisko, za nisko albo za wysoko). | czeka na raport |
+| 6 | Posłuchaj lektora. Potem wypróbuj po kolei OBRÓT, WYSIĘG i HAK. | Napisy stoją na progu okna przed tobą. Po lektorze jest tam tablica „Wypróbuj trzy dźwignie” z licznikiem do „Sprawdzone: 3 z 3”. Potem obraz na chwilę ciemnieje i sekcja kadłuba wisi na haku. Na placu, za sekcją, stoi sygnalista z pomarańczowymi tarczami, a obok niego żółte strzałki pokazują w prawo. | czeka na raport |
+| 7 | Przez 20 s nie ruszaj dźwigni. | Po kilkunastu sekundach na progu okna pojawia się tablica „OBRÓT w prawo”, a gałka OBRÓT pulsuje światłem. | czeka na raport |
+| 8 | Trzymaj OBRÓT w prawo. | W połowie drogi, gdy brama jest na wprost, obraz na chwilę ciemnieje. Lektor mówi dalej, a z oddali słychać syrenę. Oceń syrenę: za cicha, dobra albo za głośna. | czeka na raport |
+| 9 | Ustaw sekcję nad żółtą ramą na pochylni: OBRÓT, w razie potrzeby WYSIĘG od siebie. Potem HAK w dół, aż sekcja siądzie, i puść dźwignie. | Dwa tony, krótka wibracja, rama robi się zielona, na progu okna stoi „Sekcja leży na podporach.” Po wypowiedziach lektora pojawia się plansza końcowa. Jeśli nie zdążysz w 75 s, scena kładzie sekcję sama. | czeka na raport |
+| 10 | Na planszy wybierz „Dalej”. Z ramki „Do raportu z testu” przepisz pierwszy wiersz i, z drobnego wiersza pod nim, wartość „oczy … m nad podłogą”. Oceń nudności w skali 0–3, gdzie 0 to brak, a 3 to silne. | Wiersz ma postać „Scena 1: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. Nudności 0 albo 1. | czeka na raport |
+
+W tym wydaniu nie ma jeszcze ludzi ani odgłosów stoczni, choć lektor mówi o pochodzie. Wejdą w następnym cyklu. Obraz ciemnieje na chwilę przy każdej zmianie etapu; tak ma być.
+
 ### K2: lista „Test odbioru sceny 1” z `03_SCENY.md`
 
 | Punkt listy | Wynik |
 | --- | --- |
-| Po wejściu siedzę w kabinie, podłoga jest pod stopami, horyzont stoi nieruchomo. | do testu w pierwszej części K1 |
-| Rozumiem bez pomocy, jak chwycić dźwignie i co robi każda z nich. | do testu w pierwszej części K1 |
-| Ładunek daje się przenieść i odłożyć. Gdy mi nie wychodzi, scena pomaga i idzie dalej. | scena w budowie |
-| Słyszę, jak cichną odgłosy pracy, a potem syrenę z oddali. | scena w budowie |
+| Po wejściu siedzę w kabinie, podłoga jest pod stopami, horyzont stoi nieruchomo. | test z 25 grudnia 2026 r.: NIE. Poprawione (D-35, D-37), ponowny test w drugiej części K1. |
+| Rozumiem bez pomocy, jak chwycić dźwignie i co robi każda z nich. | chwyt bez pomocy: TAK (25 grudnia 2026 r.). Co robi każda dźwignia: bez odpowiedzi, pytanie wraca w drugiej części K1. |
+| Ładunek daje się przenieść i odłożyć. Gdy mi nie wychodzi, scena pomaga i idzie dalej. | zrobione w wydaniu v0.3, do testu w drugiej części K1 |
+| Słyszę, jak cichną odgłosy pracy, a potem syrenę z oddali. | syrena jest w wydaniu v0.3; odgłosy pracy w budowie |
 | Widzę pochód idący w stronę bramy. | scena w budowie |
-| Lektor i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | scena w budowie |
-| Przez całą scenę nie mam nudności i obraz nie szarpie. | scena w budowie |
+| Lektor i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | lektor, napisy i plansza są w wydaniu v0.3; dane zgodne według kontroli automatycznej; do testu K2 |
+| Przez całą scenę nie mam nudności i obraz nie szarpie. | obrót żurawia: nudności 0 (25 grudnia 2026 r.); cała scena do testu K2 |
 
 ### K4: lista „Test odbioru sceny 2” z `03_SCENY.md`
 
@@ -189,7 +315,7 @@ W tym wydaniu sekcja kadłuba leży na placu i nie daje się podnieść. Lektor 
 | --- | --- |
 | Aplikacja działa pod publicznym adresem HTTPS i wchodzi w tryb VR na Quest 3. | potwierdzone w teście K0 24 grudnia 2026 r., kroki 1 i 2 |
 | Scenę 1 i scenę 2 da się przejść od początku do planszy końcowej bez pomocy z zewnątrz. | sceny w budowie |
-| Każde zdanie lektora i każda plansza zgadzają się co do słowa z `03_SCENY.md`. | dane zgodne (kontrola automatyczna); na ekranie od K2 i K4 |
+| Każde zdanie lektora i każda plansza zgadzają się co do słowa z `03_SCENY.md`. | dane zgodne (kontrola automatyczna); scena 1 na ekranie od wydania v0.3, scena 2 od K4 |
 | Plik `docs/FAKTY_UZYTE.md` przypisuje każdy tekst historyczny w aplikacji do identyfikatora faktu. | spełnione dla tekstów w danych aplikacji |
 | Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3. | sceny w budowie |
 | W aplikacji, repozytorium i komunikatach commitów nie pada nazwa asystenta AI, który buduje tę wersję, ani jego producenta. | patrz kontrola neutralności; nazwę repozytorium zespół zmienił 24 grudnia 2026 r. (Z-01) |

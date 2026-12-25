@@ -8,16 +8,16 @@ https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
-Stan prac: wydanie v0.2. Działają ekran startowy, wejście do VR, scena testowa i wersja robocza sceny 1: kabina żurawia na wysokości, otoczenie stoczni, obrót żurawia i trzy dźwignie. Ładunku nie da się jeszcze przenosić; lektor i dźwięki sceny wejdą w następnych cyklach. Scena 2 jest w budowie. Plan zadań: `docs/PLAN.md`.
+Stan prac: wydanie v0.3. Działają ekran startowy, wejście do VR, scena testowa i wersja robocza sceny 1: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista, lektor z napisami, syrena i plansza końcowa. Ludzi, pochodu i odgłosów pracy jeszcze nie ma. Scena 2 jest w budowie. Plan zadań: `docs/PLAN.md`.
 
 ### Parametry adresu
 
 | Parametr | Działanie |
 | --- | --- |
 | `?scene=1`, `?scene=2`, `?scene=test` | Zaznacza scenę na ekranie startowym. Sceny w budowie nie da się zaznaczyć; zaznaczona zostaje wtedy pierwsza dostępna |
-| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na stronie nakładka w rogu. Po wyjściu ze sceny nakładka pokazuje wiersz „wynik” z liczbami całej sceny; wiersz zostaje do następnego przebiegu tej sceny |
-| `?skip=S1-3` | Skok do etapu o podanym identyfikatorze (działa od punktu K1) |
-| `?hz=72`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja wybiera 90 Hz, a gdy gogle jej nie zgłaszają, 72 Hz |
+| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na stronie nakładka w rogu. Po wyjściu ze sceny ramka „Do raportu z testu” pod przyciskiem „Wejdź do VR” pokazuje średnią i 1% najgorszych klatek całej sceny; sześć ostatnich wpisów zostaje w przeglądarce. Plansza końcowa sceny pokazuje te same liczby. Tryb włącza też odnośnik w stopce strony |
+| `?skip=S1-3` | Scena zaczyna od etapu o podanym identyfikatorze, ze stanem, z jakim gracz doszedłby do niego sam. Działa w scenie 1; nieznany identyfikator oznacza etap początkowy |
+| `?hz=72`, `?hz=80`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja zaczyna od najwyższej z częstotliwości 90, 80 i 72 Hz, którą zgłaszają gogle, i sama schodzi na następną, jeśli scena jej nie utrzymuje |
 
 Parametry można łączyć, na przykład `?scene=test&debug=1`.
 
@@ -73,9 +73,9 @@ src/                         kod aplikacji
   config.ts                  stałe, w tym oznaczenie wersji
   params.ts                  parametry adresu
   start/                     ekran startowy
-  app/                       sesja VR, uruchamianie scen, przerwanie sceny
-  scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, otoczenie i niebo sceny 1
-  engine/                    tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce
+  app/                       sesja VR, uruchamianie scen, komunikat gotowości, przerwanie sceny
+  scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, ładunek, sygnalista, otoczenie i niebo sceny 1
+  engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce
   debug/                     tryb diagnostyczny
   types/                     typy danych z content/
 content/scena1.json          etapy, czasy, teksty i warunki przejść sceny 1
