@@ -1,0 +1,79 @@
+{
+  "format": "sierpien80.uklad.v1",
+  "opis": "Układ sceny 1. Jednostka: metr. Początek układu: oś obrotu żurawia gracza na poziomie ziemi. Oś Y w górę, kierunek −Z wskazuje bramę, +X stronę pochylni. Kąty w stopniach, liczone od kierunku na bramę, dodatnie w prawo. Wartości opisane w docs/pakiet/03_SCENY.md mają dopisek „03_SCENY”; pozostałe są decyzją projektową (docs/DECYZJE.md).",
+  "zuraw": {
+    "wysokosc_podlogi_kabiny": 31.2,
+    "kabina_przed_osia": 3.6,
+    "kabina_na_lewo_od_wysiegnika": 1.75,
+    "wysiegnik": {
+      "dlugosc": 44,
+      "przegub_przed_osia": 1.1,
+      "przegub_nad_podloga_kabiny": 0.9
+    },
+    "wysieg": {
+      "min": 16,
+      "max": 40,
+      "predkosc": 2,
+      "przyspieszenie": 2.5
+    },
+    "hak": {
+      "min": 2,
+      "max": 30,
+      "predkosc": 3,
+      "przyspieszenie": 4
+    },
+    "obrot": {
+      "predkosc": 6,
+      "przyspieszenie": 5,
+      "hamowanie": 8
+    },
+    "start": {
+      "uwaga": "Żuraw zaczyna scenę zwrócony w stronę miejsca startu ładunku, z hakiem nad nim.",
+      "obrot": -60,
+      "wysieg": 28,
+      "hak": 12
+    }
+  },
+  "ladunek": {
+    "uwaga": "03_SCENY: ok. 10 × 6 × 4 m; start ok. 28 m od osi po lewej; cel ok. 30 m od osi po prawej; tolerancja 1,5 m i 10°. Kierunki 60° w lewo i w prawo od bramy są decyzją projektową.",
+    "szerokosc": 10,
+    "dlugosc": 6,
+    "wysokosc": 4,
+    "start": {
+      "kierunek": -60,
+      "odleglosc": 28
+    },
+    "cel": {
+      "kierunek": 60,
+      "odleglosc": 30
+    },
+    "tolerancja_polozenia": 1.5,
+    "tolerancja_obrotu": 10
+  },
+  "otoczenie": {
+    "uwaga": "03_SCENY: hale po lewej ok. 80 m; brama i plac ok. 250 m na wprost; pochylnia z kadłubem po prawej, woda w oddali; oczy siedzącego gracza 30–35 m nad ziemią; syrena z innego żurawia 80–150 m od gracza, dlatego sąsiednie żurawie stoją w tej odległości.",
+    "hale_po_lewej": 80,
+    "brama_na_wprost": 250,
+    "nabrzeze_po_prawej": 170,
+    "inne_zurawie": [
+      {
+        "x": 95,
+        "z": -45,
+        "obrot": 200,
+        "wysieg": 24
+      },
+      {
+        "x": 126,
+        "z": 15,
+        "obrot": -35,
+        "wysieg": 30
+      },
+      {
+        "x": -44,
+        "z": 81,
+        "obrot": 110,
+        "wysieg": 26
+      }
+    ]
+  }
+}

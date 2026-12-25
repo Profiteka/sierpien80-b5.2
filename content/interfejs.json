@@ -3,7 +3,11 @@
   "start": {
     "wprowadzenie": "Demo VR na gogle Meta Quest 3. Dwie sceny, razem ok. 7 minut.",
     "naglowek_scen": "Wybierz scenę",
-    "etykiety_scen": { "scena1": "Scena 1", "scena2": "Scena 2", "test": "Scena testowa" },
+    "etykiety_scen": {
+      "scena1": "Scena 1",
+      "scena2": "Scena 2",
+      "test": "Scena testowa"
+    },
     "opis_sceny": "ok. {min} min · {postawa}",
     "scena_testowa": {
       "tytul": "Sprawdzenie gogli i kontrolerów",
@@ -19,7 +23,7 @@
       "blad_wejscia": "Nie udało się uruchomić VR. Spróbuj jeszcze raz.",
       "blad_ladowania": "Nie udało się załadować aplikacji. Odśwież stronę.",
       "po_scenie": "Scena zakończona. Możesz wybrać następną.",
-      "scena_w_budowie": "{scena} jest w budowie. Wybrano scenę testową."
+      "scena_w_budowie": "{scena} jest w budowie. Wybrano: {wybrana}."
     },
     "naglowek_sterowania": "Sterowanie",
     "sterowanie": [
@@ -30,7 +34,8 @@
     ],
     "stopka": "wydanie {wydanie} · {commit}",
     "podglad": "Podgląd bez gogli (diagnostyka)",
-    "koniec_podgladu": "Zamknij podgląd"
+    "koniec_podgladu": "Zamknij podgląd",
+    "w_budowie_czesc": "wersja robocza: kabina i dźwignie"
   },
   "przerwanie": {
     "pytanie": "Przerwać scenę?",
@@ -52,6 +57,38 @@
     "przycisk_wyjscia": "Wróć do ekranu startowego",
     "kwestia_probna": "L1-01",
     "dzwignia": "Dźwignia próbna",
-    "odleglosci": ["1 m", "2 m"]
+    "odleglosci": [
+      "1 m",
+      "2 m"
+    ]
+  },
+  "scena1": {
+    "dzwignie": {
+      "obrot": {
+        "nazwa": "OBRÓT",
+        "opis": [
+          "w lewo albo w prawo"
+        ]
+      },
+      "wysieg": {
+        "nazwa": "WYSIĘG",
+        "opis": [
+          "od siebie: dalej",
+          "do siebie: bliżej"
+        ]
+      },
+      "hak": {
+        "nazwa": "HAK",
+        "opis": [
+          "w górę albo w dół"
+        ]
+      }
+    },
+    "nauka": {
+      "tytul": "Wypróbuj trzy dźwignie",
+      "jak": "Zbliż dłoń do żółtej gałki. Przytrzymaj przycisk chwytu albo spust i przesuń dźwignię.",
+      "postep": "Sprawdzone: {ile} z 3",
+      "gotowe": "Wszystkie trzy dźwignie sprawdzone."
+    }
   }
 }

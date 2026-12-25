@@ -12,7 +12,7 @@ export const APP_TITLE = 'Sierpień 80 – demo';
 export const VERSION_LABEL = 'Wersja B';
 
 /** Numer wydania: stopka ekranu startowego i tryb diagnostyczny. */
-export const RELEASE = 'v0.1';
+export const RELEASE = 'v0.2';
 
 /** Skrót commita, z którego zbudowano stronę. */
 export const BUILD_ID: string = __BUILD_ID__;

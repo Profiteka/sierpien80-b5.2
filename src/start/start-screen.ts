@@ -83,7 +83,10 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
   let selected: SceneId = requested && isSceneAvailable(requested) ? requested : defaultScene();
   const fallbackNote =
     requested && !isSceneAvailable(requested)
-      ? fill(texts.stan.scena_w_budowie, { scena: texts.etykiety_scen[requested] })
+      ? fill(texts.stan.scena_w_budowie, {
+          scena: texts.etykiety_scen[requested],
+          wybrana: texts.etykiety_scen[selected],
+        })
       : '';
 
   root.replaceChildren();
@@ -132,6 +135,8 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
     if (!entry.available) {
       card.classList.add('scene-card--unavailable');
       body.append(element('span', 'scene-card__chip', texts.w_budowie));
+    } else if (entry.partial) {
+      body.append(element('span', 'scene-card__chip', texts.w_budowie_czesc));
     }
     card.append(input, body);
     list.append(card);

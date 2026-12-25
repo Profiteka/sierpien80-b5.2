@@ -20,8 +20,8 @@
     },
     "render": {
       "fov": 60,
-      "near": 0.05,
-      "far": 1500,
+      "near": 0.1,
+      "far": 1600,
       "camera": {
         "position": [0, 1.25, 0],
         "lookAt": [0, 1.2, -2]

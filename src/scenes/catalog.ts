@@ -8,10 +8,12 @@ export interface SceneEntry {
   readonly id: SceneId;
   /** Czy scenę można już uruchomić. Sceny w budowie są widoczne, ale nieaktywne. */
   readonly available: boolean;
+  /** Scena daje się uruchomić, ale nie jest jeszcze cała: karta dostaje dopisek o wersji roboczej. */
+  readonly partial?: boolean;
 }
 
 export const SCENE_CATALOG: readonly SceneEntry[] = [
-  { id: 'scena1', available: false },
+  { id: 'scena1', available: true, partial: true },
   { id: 'scena2', available: false },
   { id: 'test', available: true },
 ];
