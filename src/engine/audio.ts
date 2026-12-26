@@ -44,6 +44,12 @@ export interface DirectedPlayback extends Playback {
   aim(side: number, behind: number): void;
 }
 
+/** Wejście dla dźwięków, które scena syntetyzuje sama: kontekst dźwięku i szyna efektów. */
+export interface SynthOutput {
+  readonly context: AudioContext;
+  readonly output: AudioNode;
+}
+
 type Bus = 'speech' | 'effects';
 
 /** Opóźnienie startu kwestii względem chwili wywołania (s): zapas na ułożenie odcinków w kolejce. */
@@ -93,6 +99,16 @@ export class AudioEngine {
     } else if (!paused && this.context.state === 'suspended') {
       void this.context.resume();
     }
+  }
+
+  /**
+   * Wejście dla dźwięków syntetyzowanych przez scenę (tło, odgłosy). `null`, dopóki dźwięk
+   * nie został uruchomiony gestem użytkownika.
+   */
+  synth(): SynthOutput | null {
+    return this.context && this.buses
+      ? { context: this.context, output: this.buses.effects }
+      : null;
   }
 
   /**

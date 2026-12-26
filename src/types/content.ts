@@ -29,6 +29,11 @@ export interface StageData {
   kwestie: string[];
   /** Warunek przejścia słowami dokumentacji. */
   kiedy_dalej: string;
+  /**
+   * Czas ściemnienia i rozjaśnienia obrazu przy wejściu w ten etap (s). Brak oznacza czas
+   * domyślny. Krótki czas ma etap, który zaczyna się w trakcie ruchu gracza.
+   */
+  wygaszenie_s?: number;
   przejscia: StageTransition[];
 }
 

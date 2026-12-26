@@ -24,11 +24,16 @@ export interface EndBoardOptions {
   confirm(): void;
 }
 
+/** Odstęp między dolną krawędzią planszy a przyciskami (m). */
+const BUTTON_GAP = 0.07;
+
 export class EndBoard {
   /** Plansza z przyciskami. Środek planszy leży w początku układu; tekst widać od strony +Z. */
   readonly object = new Group();
   /** Wysokość planszy bez przycisków (m). */
   readonly height: number;
+  /** O tyle metrów przyciski sięgają poniżej dolnej krawędzi planszy. */
+  readonly below: number;
 
   private readonly entity: Entity;
   private readonly panel: TextPanel;
@@ -83,6 +88,7 @@ export class EndBoard {
     // Przyciski pod planszą, lekko bliżej gracza i odchylone do góry.
     const buttonWidth = Math.min(0.9, options.width / data.przyciski.length - 0.12);
     const spacing = buttonWidth + 0.14;
+    let below = 0;
     data.przyciski.forEach((item, index) => {
       const button = new RayButton(world, this.entity, {
         label: item.napis,
@@ -95,12 +101,14 @@ export class EndBoard {
       });
       button.object.position.set(
         (index - (data.przyciski.length - 1) / 2) * spacing,
-        -this.height / 2 - button.height / 2 - 0.07,
+        -this.height / 2 - button.height / 2 - BUTTON_GAP,
         0.06,
       );
       button.object.rotation.x = -0.18;
+      below = Math.max(below, button.height + BUTTON_GAP);
       this.buttons.push(button);
     });
+    this.below = below;
   }
 
   dispose(): void {

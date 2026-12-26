@@ -15,6 +15,7 @@
  * Powierzchnie leżące na sobie mają różne wysokości, żeby z daleka nie migotały.
  */
 import type { BufferGeometry, ColorRepresentation } from '@iwsdk/core';
+import { seededRandom } from '../../engine/random';
 import { ShapeBatch, type Triple } from '../../engine/shape-batch';
 import { CABIN_FLOOR_HEIGHT, DEGREES, LOAD, SURROUNDINGS } from './layout';
 import { DAWN } from './palette';
@@ -65,18 +66,6 @@ export function buildShipyardGeometry(options: ShipyardOptions): BufferGeometry 
     addCrane(shapes, crane.x, crane.z, crane.obrot, crane.wysieg);
   }
   return shapes.build();
-}
-
-/** Powtarzalny generator liczb z zakresu 0–1: sylwetki w oddali wyglądają zawsze tak samo. */
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Płaska płyta na wysokości `y`, widoczna z góry. */
@@ -296,7 +285,7 @@ function addYard(shapes: ShapeBatch): void {
 
   // Stosy blach i wiązki kształtowników.
   const stacks: [number, number, number, number, number][] = [
-    [-22, -31, 9, 4, 1.4],
+    [-50, -35.5, 9, 4, 1.4],
     [-33, -33, 7, 3, 0.9],
     [-62, -30, 8, 5, 1.8],
     [-63, 30, 9, 4, 1.1],
