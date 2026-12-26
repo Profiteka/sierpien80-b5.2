@@ -1,0 +1,510 @@
+{
+  "format": "sierpien80.ludzie.v1",
+  "opis": "Ludzie w scenie 1 (03_SCENY.md: w S1-3 kilkadziesiąt postaci w grupach, w S1-4 pochód kilkuset postaci i wrażenie tysięcy w oddali). Jednostka: metr. Układ stoczni: początek w osi obrotu żurawia gracza, −Z wskazuje bramę, +X pochylnię. Miejsca, liczby i czasy są decyzją projektową (docs/DECYZJE.md). Postacie są stylizowane i fikcyjne, bez rysów twarzy, bez transparentów i znaków.",
+  "limit_postaci": 520,
+  "praca": {
+    "uwaga": "Etapy S1-1 i S1-2: ludzie przy pracy. Każde miejsce: środek, promień rozstawienia, liczba osób, punkt, na który patrzą, i grupa, do której idą w etapie S1-3.",
+    "miejsca": [
+      {
+        "x": -38.2,
+        "z": 7,
+        "promien": 1.7,
+        "ile": 3,
+        "patrzy_na": [
+          -44,
+          7
+        ],
+        "grupa": "plac"
+      },
+      {
+        "x": -54,
+        "z": -13,
+        "promien": 1.3,
+        "ile": 2,
+        "patrzy_na": [
+          -60,
+          -13
+        ],
+        "grupa": "plac"
+      },
+      {
+        "x": -40.4,
+        "z": -39,
+        "promien": 1.5,
+        "ile": 3,
+        "patrzy_na": [
+          -46,
+          -39
+        ],
+        "grupa": "sekcje"
+      },
+      {
+        "x": -30,
+        "z": -7,
+        "promien": 1.2,
+        "ile": 2,
+        "patrzy_na": [
+          -30,
+          -3
+        ],
+        "grupa": "plac"
+      },
+      {
+        "x": -21,
+        "z": -31.5,
+        "promien": 1.2,
+        "ile": 2,
+        "patrzy_na": [
+          -20,
+          -28
+        ],
+        "grupa": "sekcje",
+        "przez": [
+          [
+            -27,
+            -31
+          ]
+        ]
+      },
+      {
+        "x": -32,
+        "z": -9.5,
+        "promien": 1.1,
+        "ile": 2,
+        "patrzy_na": [
+          -24.2,
+          -14
+        ],
+        "grupa": "plac"
+      },
+      {
+        "x": 30,
+        "z": -45,
+        "promien": 1.5,
+        "ile": 3,
+        "patrzy_na": [
+          26,
+          -15
+        ],
+        "grupa": "tory"
+      },
+      {
+        "x": 49,
+        "z": -24,
+        "promien": 1.6,
+        "ile": 3,
+        "patrzy_na": [
+          52,
+          -17
+        ],
+        "grupa": "dziob"
+      },
+      {
+        "x": 64,
+        "z": -28.5,
+        "promien": 1.5,
+        "ile": 3,
+        "patrzy_na": [
+          64,
+          -24
+        ],
+        "grupa": "burta"
+      },
+      {
+        "x": 39,
+        "z": -8.5,
+        "promien": 1.3,
+        "ile": 2,
+        "patrzy_na": [
+          46,
+          -14
+        ],
+        "grupa": "dziob"
+      },
+      {
+        "x": 51,
+        "z": -5.5,
+        "promien": 1.5,
+        "ile": 3,
+        "patrzy_na": [
+          52,
+          -11
+        ],
+        "grupa": "dziob",
+        "przez": [
+          [
+            41,
+            -11
+          ]
+        ]
+      },
+      {
+        "x": 68,
+        "z": -2.6,
+        "promien": 1.4,
+        "ile": 2,
+        "patrzy_na": [
+          68,
+          -6
+        ],
+        "grupa": "dziob",
+        "przez": [
+          [
+            62,
+            -1
+          ],
+          [
+            41,
+            -8
+          ]
+        ]
+      },
+      {
+        "x": 7,
+        "z": -63,
+        "promien": 1.4,
+        "ile": 2,
+        "patrzy_na": [
+          7,
+          -70
+        ],
+        "grupa": "naroznik"
+      },
+      {
+        "x": -11.5,
+        "z": -36,
+        "promien": 1.2,
+        "ile": 2,
+        "patrzy_na": [
+          -5,
+          -42
+        ],
+        "grupa": "droga"
+      }
+    ],
+    "spacery": [
+      {
+        "od": [
+          10,
+          -52
+        ],
+        "do": [
+          58,
+          -53
+        ],
+        "ile": 2,
+        "grupa": "tory"
+      },
+      {
+        "od": [
+          -30,
+          -64
+        ],
+        "do": [
+          22,
+          -66
+        ],
+        "ile": 2,
+        "grupa": "droga"
+      },
+      {
+        "od": [
+          38,
+          -38
+        ],
+        "do": [
+          70,
+          -34
+        ],
+        "ile": 1,
+        "grupa": "dziob"
+      }
+    ]
+  },
+  "grupy": {
+    "uwaga": "Etap S1-3: ludzie odkładają narzędzia i zbierają się w grupach. Każda grupa: środek, liczba miejsc i punkty pośrednie drogi do pochodu w etapie S1-4.",
+    "zwloka_s": [
+      2,
+      16
+    ],
+    "miejsca": [
+      {
+        "id": "droga",
+        "x": -1,
+        "z": -64,
+        "ile": 16,
+        "do_pochodu": []
+      },
+      {
+        "id": "naroznik",
+        "x": 15,
+        "z": -59,
+        "ile": 8,
+        "do_pochodu": []
+      },
+      {
+        "id": "tory",
+        "x": 36,
+        "z": -47,
+        "ile": 10,
+        "do_pochodu": [
+          [
+            18,
+            -56
+          ]
+        ]
+      },
+      {
+        "id": "dziob",
+        "x": 40,
+        "z": -31,
+        "ile": 12,
+        "do_pochodu": [
+          [
+            24,
+            -50
+          ]
+        ]
+      },
+      {
+        "id": "burta",
+        "x": 56,
+        "z": -32,
+        "ile": 8,
+        "do_pochodu": [
+          [
+            30,
+            -53
+          ]
+        ]
+      },
+      {
+        "id": "sekcje",
+        "x": -35,
+        "z": -27,
+        "ile": 6,
+        "do_pochodu": [
+          [
+            -27,
+            -33.5
+          ],
+          [
+            -12,
+            -36
+          ]
+        ]
+      },
+      {
+        "id": "plac",
+        "x": -36,
+        "z": -12,
+        "ile": 10,
+        "do_pochodu": [
+          [
+            -30,
+            -22
+          ],
+          [
+            -27,
+            -33
+          ],
+          [
+            -12,
+            -36
+          ]
+        ]
+      }
+    ],
+    "przybysze": {
+      "uwaga": "Ludzie, którzy w etapie S1-3 wychodzą z hal i dołączają do grup: miejsce wyjścia, grupa, liczba osób i przedział czasu od początku etapu.",
+      "miejsca": [
+        {
+          "x": -16.5,
+          "z": -98,
+          "grupa": "droga",
+          "ile": 5,
+          "od_s": 6,
+          "do_s": 34
+        },
+        {
+          "x": 16.5,
+          "z": -98,
+          "grupa": "naroznik",
+          "ile": 4,
+          "od_s": 8,
+          "do_s": 36
+        },
+        {
+          "x": 3,
+          "z": 28,
+          "grupa": "droga",
+          "ile": 4,
+          "od_s": 4,
+          "do_s": 20
+        },
+        {
+          "x": 103,
+          "z": -80.4,
+          "grupa": "tory",
+          "ile": 5,
+          "od_s": 2,
+          "do_s": 24
+        },
+        {
+          "x": 86,
+          "z": -29.5,
+          "grupa": "burta",
+          "ile": 4,
+          "od_s": 2,
+          "do_s": 22
+        }
+      ]
+    }
+  },
+  "pochod": {
+    "uwaga": "Etap S1-4: pochód idzie drogą w stronę bramy. Kolumna to ruchoma siatka miejsc: kolumny w poprzek drogi, rzędy wzdłuż. Kto dochodzi do drogi, zajmuje najbliższe wolne miejsce i idzie dalej z kolumną.",
+    "kolumny": 7,
+    "odstep_kolumn": 1.3,
+    "odstep_rzedow": 1.7,
+    "predkosc": 1.25,
+    "predkosc_dojscia": 1.9,
+    "czolo_na_starcie": -104,
+    "ogon_na_starcie": 28,
+    "wypelnienie": 0.5,
+    "koniec": -203,
+    "zwloka_grup_s": [
+      0,
+      6
+    ],
+    "zrodla": [
+      {
+        "uwaga": "droga zza żurawia",
+        "x": 0,
+        "z": 30,
+        "rozrzut": [
+          3.6,
+          3
+        ],
+        "co_s": 0.9,
+        "przez": []
+      },
+      {
+        "uwaga": "hala po lewej stronie placu",
+        "x": -79,
+        "z": -53,
+        "rozrzut": [
+          0.5,
+          4
+        ],
+        "co_s": 2.4,
+        "przez": [
+          [
+            -66,
+            -63
+          ],
+          [
+            -16,
+            -64
+          ]
+        ]
+      },
+      {
+        "uwaga": "hala za pochylnią",
+        "x": 103,
+        "z": -80.2,
+        "rozrzut": [
+          4,
+          0.4
+        ],
+        "co_s": 2.2,
+        "przez": [
+          [
+            98,
+            -68
+          ],
+          [
+            16,
+            -66
+          ]
+        ]
+      },
+      {
+        "uwaga": "brama hali przy drodze, lewa",
+        "x": -16,
+        "z": -98,
+        "rozrzut": [
+          0.4,
+          4
+        ],
+        "co_s": 2.8,
+        "przez": []
+      },
+      {
+        "uwaga": "brama hali przy drodze, prawa",
+        "x": 16,
+        "z": -98,
+        "rozrzut": [
+          0.4,
+          4
+        ],
+        "co_s": 2.8,
+        "przez": []
+      },
+      {
+        "uwaga": "brama hali przy drodze, lewa dalsza",
+        "x": -16,
+        "z": -137,
+        "rozrzut": [
+          0.4,
+          4
+        ],
+        "co_s": 3.4,
+        "przez": []
+      },
+      {
+        "uwaga": "brama hali przy drodze, prawa dalsza",
+        "x": 16,
+        "z": -137,
+        "rozrzut": [
+          0.4,
+          4
+        ],
+        "co_s": 3.4,
+        "przez": []
+      }
+    ],
+    "na_starcie_w_drodze": 40
+  },
+  "plac": {
+    "uwaga": "Tłum w oddali na placu przed bramą: nieruchome sylwetki, których przybywa w etapie S1-4. Obszar, liczba sylwetek, część widoczna na początku etapu i czas narastania do pełnej liczby.",
+    "x0": -45,
+    "x1": 43,
+    "z0": -247,
+    "z1": -207.5,
+    "ile": 1400,
+    "na_starcie": 0.12,
+    "narastanie_s": 36,
+    "wejscia": [
+      [
+        0,
+        -207
+      ],
+      [
+        -46,
+        -226
+      ],
+      [
+        44,
+        -226
+      ]
+    ],
+    "wolne": [
+      {
+        "x0": -15.5,
+        "x1": -4.4,
+        "z0": -250,
+        "z1": -242
+      }
+    ]
+  }
+}

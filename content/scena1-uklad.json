@@ -75,5 +75,27 @@
         "wysieg": 26
       }
     ]
+  },
+  "prowadzenie": {
+    "uwaga": "Podpowiedź wizualna sceny (decyzja projektowa, docs/DECYZJE.md): sygnalista stoi na placu, a od niego do ramy celu biegnie po nawierzchni ślad strzałek. Ślad leży dalej od żurawia niż droga ładunku: z fotela widać go wtedy w oknie dolnym ponad wiszącą sekcją, między pulpitami. Sygnalista stoi po lewej stronie sekcji wiszącej nad miejscem startu.",
+    "sygnalista": {
+      "kierunek": -70,
+      "odleglosc": 49
+    },
+    "slad": [
+      {
+        "kierunek": -67.5,
+        "odleglosc": 49
+      },
+      {
+        "kierunek": 34,
+        "odleglosc": 49
+      },
+      {
+        "kierunek": 54,
+        "odleglosc": 38.5
+      }
+    ],
+    "odstep": 4.4
   }
 }
