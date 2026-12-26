@@ -5,7 +5,7 @@
 import ui from '../../content/interfejs.json';
 import scene1 from '../../content/scena1.json';
 import scene2 from '../../content/scena2.json';
-import { APP_TITLE, BUILD_ID, RELEASE, VERSION_LABEL } from '../config';
+import { APP_TITLE, BUILD_ID, RELEASE, TEST_BUILD, VERSION_LABEL } from '../config';
 import { fill } from '../engine/template';
 import { withNonBreakingSpaces } from '../engine/typography';
 import type { LaunchParams, SceneId } from '../params';
@@ -175,11 +175,20 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
   }
   controls.append(element('h2', 'start__heading', texts.naglowek_sterowania), controlList);
 
-  // Ramka z pomiarami scen: tylko w trybie diagnostycznym.
+  // Ramka z wydaniem i pomiarami scen: w wydaniach roboczych zawsze, potem tylko w trybie
+  // diagnostycznym. Student przepisuje z niej wszystko, czego potrzebuje raport z testu.
   const report = element('section', 'start__report');
   const reportList = element('ul', 'start__report-list');
-  report.append(element('h2', 'start__heading', texts.do_raportu.tytul), reportList);
-  report.hidden = !params.debug;
+  report.append(
+    element('h2', 'start__heading', texts.do_raportu.tytul),
+    element(
+      'p',
+      'start__report-build',
+      fill(texts.do_raportu.wydanie, { wydanie: RELEASE, commit: BUILD_ID }),
+    ),
+    reportList,
+  );
+  report.hidden = !(params.debug || TEST_BUILD);
 
   // Stopka: wydanie, skrót commita i przełącznik trybu diagnostycznego (parametr ?debug=1).
   const footer = element('footer', 'start__footer');

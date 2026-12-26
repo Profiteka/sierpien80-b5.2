@@ -401,6 +401,12 @@ body {
   display: none;
 }
 
+.start__report-build {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
 .start__report-list {
   margin: 0;
   padding: 0;

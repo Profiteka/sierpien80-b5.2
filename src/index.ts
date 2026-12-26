@@ -88,6 +88,7 @@ function describeReport(report: SceneReport): ReportEntry {
     rysowanie: report.maxDrawCalls,
     czas: Math.round(report.seconds),
     oczy: report.eyeHeight.toFixed(2).replace('.', ','),
+    brzegi: report.edgeRelief ? texts.brzegi_obnizone : texts.brzegi_pelne,
     etap: report.scene === 'test' ? '' : fill(texts.etap, { etap: report.stage }),
   });
   return { text, note: report.note ? `${details} · ${report.note}` : details };

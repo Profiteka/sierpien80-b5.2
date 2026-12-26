@@ -4,7 +4,7 @@
  */
 import { Vector3, VisibilityState, World } from '@iwsdk/core';
 import projectOptions from 'virtual:iwsdk-project';
-import { FADE_SECONDS, FOVEATION, PREFERRED_FRAME_RATES } from '../config';
+import { FADE_SECONDS, FOVEATION, PREFERRED_FRAME_RATES, TEST_BUILD } from '../config';
 import { DebugPanel } from '../debug/debug-panel';
 import type { Diagnostics } from '../debug/diagnostics';
 import { FrameStats, formatFps, type FrameSummary } from '../debug/frame-stats';
@@ -30,6 +30,8 @@ export interface SceneReport {
   refreshRate: number;
   /** Częstotliwość, z której aplikacja zeszła w trakcie sceny, w Hz; 0, gdy nie zmieniała. */
   loweredFrom: number;
+  /** Czy scena kończyła z obniżoną rozdzielczością na brzegach obrazu (odciążenie karty graficznej). */
+  edgeRelief: boolean;
   /** Największa liczba wywołań rysowania i trójkątów w jednej klatce (oba oczy razem). */
   maxDrawCalls: number;
   maxTriangles: number;
@@ -159,6 +161,8 @@ export class App {
   /** Najwyższa częstotliwość, o jaką aplikacja prosi do zamknięcia strony; `null` = bez ograniczenia. */
   private rateCap: number | null = null;
   private loweredFrom = 0;
+  /** Obniżenie rozdzielczości na brzegach obrazu; raz podniesione zostaje do zamknięcia strony. */
+  private foveation: number = FOVEATION.normal;
   private rateWindow = { ms: 0, frames: 0, late: 0 };
   private badWindows = 0;
   private frameRateNote = '';
@@ -195,6 +199,7 @@ export class App {
       hands: this.hands,
       params,
       diagnostics,
+      showMeasure: params.debug || TEST_BUILD,
       confirm: () => this.confirm(),
       exit: () => this.leave(),
       head: () => readHeadPose(world.camera),
@@ -213,7 +218,7 @@ export class App {
       },
     };
 
-    world.renderer.xr.setFoveation(FOVEATION);
+    world.renderer.xr.setFoveation(this.foveation);
     world.renderer.xr.addEventListener('sessionstart', () => this.onSessionStart());
     world.renderer.xr.addEventListener('sessionend', () => this.onSessionEnd());
     world.visibilityState.subscribe((state) => {
@@ -386,6 +391,7 @@ export class App {
           frames: this.sceneStats.summary(),
           refreshRate: this.refreshRate,
           loweredFrom: this.loweredFrom,
+          edgeRelief: this.foveation > FOVEATION.normal,
           maxDrawCalls: this.maxDrawCalls,
           maxTriangles: this.maxTriangles,
           eyeHeight: this.eyeHeight,
@@ -645,7 +651,8 @@ export class App {
 
   /**
    * Ocena płynności w oknach czasu. Dwa złe okna z rzędu przełączają sesję na niższą
-   * częstotliwość z listy; zostaje ona do zamknięcia strony. Parametr ?hz= wyłącza ocenę.
+   * częstotliwość z listy; zostaje ona do zamknięcia strony. Gdy niższej już nie ma,
+   * aplikacja obniża rozdzielczość na brzegach obrazu. Parametr ?hz= wyłącza ocenę.
    */
   private watchFrameRate(frameMs: number): void {
     const rate = this.rateTarget;
@@ -655,7 +662,7 @@ export class App {
     const lower = PREFERRED_FRAME_RATES.find(
       (candidate) => candidate < rate && this.supportedRates.includes(candidate),
     );
-    if (lower === undefined) {
+    if (lower === undefined && this.foveation >= FOVEATION.relief) {
       return;
     }
     const window = this.rateWindow;
@@ -677,14 +684,20 @@ export class App {
       return;
     }
 
+    this.badWindows = 0;
+    const share = (lateShare * 100).toFixed(1).replace('.', ',');
+    const why = `średnio ${formatFps(average)} kl./s, spóźnione klatki ${share}%`;
+    if (lower === undefined) {
+      // Niższej częstotliwości już nie ma: karta graficzna dostaje mniej pikseli na brzegach.
+      this.foveation = FOVEATION.relief;
+      this.world.renderer.xr.setFoveation(this.foveation);
+      this.describeFrameRate(`brzegi obrazu w niższej rozdzielczości: ${why}`);
+      return;
+    }
     this.loweredFrom = this.loweredFrom || rate;
     this.rateCap = lower;
     this.rateTarget = lower;
-    this.badWindows = 0;
-    const share = (lateShare * 100).toFixed(1).replace('.', ',');
-    this.describeFrameRate(
-      `obniżone z ${rate} Hz: średnio ${formatFps(average)} kl./s, spóźnione klatki ${share}%`,
-    );
+    this.describeFrameRate(`obniżone z ${rate} Hz: ${why}`);
     this.requestFrameRate();
   }
 

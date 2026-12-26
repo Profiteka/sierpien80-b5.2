@@ -15,6 +15,11 @@ export interface SceneContext {
   readonly hands: Hands;
   readonly params: LaunchParams;
   readonly diagnostics: Diagnostics;
+  /**
+   * Czy scena pokazuje graczowi liczby pomiaru płynności: w trybie diagnostycznym zawsze,
+   * a w wydaniach roboczych także bez niego, żeby dało się je przepisać do raportu z testu.
+   */
+  readonly showMeasure: boolean;
   /** Potwierdzenie wyboru: krótki dźwięk i wibracja kontrolera. */
   confirm(): void;
   /** Kończy scenę i wraca do ekranu startowego. */
@@ -41,7 +46,7 @@ export interface SceneContext {
   measure(): SceneMeasure;
 }
 
-/** Liczby do planszy końcowej w trybie diagnostycznym (04_WYMAGANIA_TECHNICZNE.md). */
+/** Liczby do planszy końcowej (04_WYMAGANIA_TECHNICZNE.md); kiedy są widoczne: `showMeasure`. */
 export interface SceneMeasure {
   averageFps: number;
   onePercentLowFps: number;

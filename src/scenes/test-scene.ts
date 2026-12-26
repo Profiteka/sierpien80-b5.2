@@ -99,7 +99,7 @@ export class TestScene implements GameScene {
     this.buildBoard();
     this.buildButtons();
     this.gaugeMarker = this.buildLeverStand();
-    this.measurePanel = context.params.debug ? this.buildMeasurePanel() : null;
+    this.measurePanel = context.showMeasure ? this.buildMeasurePanel() : null;
 
     this.subtitles.object.position.set(0, 0.74, -BOARD_DISTANCE + 0.05);
     this.group.add(this.subtitles.object);
