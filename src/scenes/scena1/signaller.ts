@@ -2,21 +2,14 @@
  * Sygnalista na placu: stylizowana postać z brył, bez rysów twarzy (03_SCENY.md).
  * Stoi twarzą do żurawia i pokazuje rękami, w którą stronę prowadzić ładunek: jedna ręka
  * z tarczą sygnałową wskazuje kierunek, druga zatacza łuk nad głową w tę samą stronę.
- * Z kabiny widać go z ok. 60 m, dlatego ten sam kierunek powtarzają strzałki na nawierzchni
- * obok niego: to podpowiedź wizualna sceny, widoczna tylko wtedy, gdy sygnalista daje znak.
+ * Z kabiny widać go z ok. 55 m, dlatego ten sam kierunek powtarza ślad strzałek na
+ * nawierzchni, który zaczyna się przy nim (trail.ts).
  *
  * Postać stoi w układzie stoczni i jest fikcyjna, tak jak mówi plansza końcowa sceny.
  */
-import {
-  Color,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  type BufferGeometry,
-  type Material,
-} from '@iwsdk/core';
+import { Group, Mesh, type BufferGeometry, type Material } from '@iwsdk/core';
 import { ShapeBatch } from '../../engine/shape-batch';
-import { DAWN, MARKER } from './palette';
+import { DAWN } from './palette';
 
 /** Co pokazuje sygnalista: nic albo kierunek, w którym ma jechać ładunek. */
 export type SignalPose = 'idle' | 'direction';
@@ -29,11 +22,8 @@ const ARM_SPEED = 4;
 const WAVE_HZ = 0.7;
 /** Ręce opuszczone: lekko odchylone od ciała, żeby tarcze nie wchodziły w nogi (rad). */
 const REST_ANGLE = 0.3;
-/** Bok kwadratowej tarczy sygnałowej (m). Z kabiny widać ją z ok. 60 m, stąd jej wielkość. */
+/** Bok kwadratowej tarczy sygnałowej (m). Z kabiny widać ją z ok. 55 m, stąd jej wielkość. */
 const PADDLE = 0.55;
-/** Strzałki na nawierzchni: odległość pierwszej od postaci, odstęp, głębokość, połowa rozpiętości i szerokość ramienia (m). */
-const ARROWS = { first: 3.7, step: 2.5, depth: 1.7, halfSpan: 1.5, bar: 0.6, count: 3 } as const;
-const ARROW_DIM = new Color(MARKER.target).multiplyScalar(0.55);
 
 export class Signaller {
   /** Postać; dziecko układu stoczni. Przód postaci to oś +Z jej układu. */
@@ -44,7 +34,6 @@ export class Signaller {
   /** Ręka po stronie +X postaci wskazuje kierunek; druga macha. */
   private readonly pointing: Mesh;
   private readonly waving: Mesh;
-  private readonly arrows: Mesh<BufferGeometry, MeshBasicMaterial>;
   private time = 0;
 
   /**
@@ -57,12 +46,7 @@ export class Signaller {
     this.waving = new Mesh(buildArmGeometry(), material);
     this.pointing.position.set(SHOULDER_OFFSET, SHOULDER_HEIGHT, 0);
     this.waving.position.set(-SHOULDER_OFFSET, SHOULDER_HEIGHT, 0);
-    this.arrows = new Mesh(
-      buildArrowGeometry(),
-      new MeshBasicMaterial({ color: MARKER.target, fog: false }),
-    );
-    this.arrows.visible = false;
-    this.object.add(this.body, this.pointing, this.waving, this.arrows);
+    this.object.add(this.body, this.pointing, this.waving);
 
     this.object.position.set(x, 0, z);
     this.object.rotation.y = Math.atan2(-x, -z);
@@ -72,21 +56,12 @@ export class Signaller {
   update(deltaSeconds: number): void {
     this.time += deltaSeconds;
     this.settle(Math.min(1, ARM_SPEED * deltaSeconds));
-    const signalling = this.pose === 'direction';
-    this.arrows.visible = signalling;
-    if (signalling) {
-      // Strzałki jaśnieją w rytm ruchu rąk.
-      const wave = 0.5 - 0.5 * Math.cos(this.time * Math.PI * 2 * WAVE_HZ);
-      this.arrows.material.color.copy(ARROW_DIM).lerp(ARROW_BRIGHT, wave);
-    }
   }
 
   dispose(): void {
     this.body.geometry.dispose();
     this.pointing.geometry.dispose();
     this.waving.geometry.dispose();
-    this.arrows.geometry.dispose();
-    this.arrows.material.dispose();
   }
 
   /** Przesuwa ręce w stronę bieżącej pozy o część `share` pozostałej drogi. */
@@ -97,44 +72,13 @@ export class Signaller {
       const phase = this.time * Math.PI * 2 * WAVE_HZ;
       // Ręka wskazująca: poziomo w bok, z lekkim pompowaniem.
       point = Math.PI / 2 + 0.14 * Math.sin(phase);
-      // Druga ręka: od pionu nad głową do skosu w stronę wskazanego kierunku i z powrotem.
+      // Druga ręka: od pionu nad głową szerokim łukiem w stronę wskazanego kierunku i z powrotem.
       const swing = 0.5 - 0.5 * Math.cos(phase);
-      wave = Math.PI - 0.1 - swing * 1.05;
+      wave = Math.PI - 0.1 - swing * 1.3;
     }
     this.pointing.rotation.z += (point - this.pointing.rotation.z) * share;
     this.waving.rotation.z += (wave - this.waving.rotation.z) * share;
   }
-}
-
-const ARROW_BRIGHT = new Color(MARKER.target);
-
-/**
- * Strzałki na nawierzchni po stronie +X postaci, zwrócone grotami w tę stronę.
- * Każda to dwa ukośne pasy; kolor nadaje materiał.
- */
-function buildArrowGeometry(): BufferGeometry {
-  const shapes = new ShapeBatch();
-  const { first, step, depth, halfSpan, bar, count } = ARROWS;
-  const bottom = 0.2;
-  const top = 0.27;
-  for (let index = 0; index < count; index += 1) {
-    const back = first + index * step - depth / 2;
-    const tip = back + depth;
-    for (const side of [-1, 1]) {
-      shapes.prism(
-        [
-          [back, side * halfSpan],
-          [back + bar, side * halfSpan],
-          [tip, 0],
-          [tip - bar, 0],
-        ],
-        bottom,
-        top,
-        0xffffff,
-      );
-    }
-  }
-  return shapes.build();
 }
 
 /** Tułów, nogi, głowa bez twarzy, kask i jasne koło na ziemi, na którym stoi sygnalista. */

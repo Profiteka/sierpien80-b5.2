@@ -22,7 +22,7 @@ import {
 } from '@iwsdk/core';
 import { ShapeBatch } from '../../engine/shape-batch';
 import type { Crane } from './crane';
-import { DEGREES, LOAD } from './layout';
+import { AXIS_IN_CABIN, CABIN_FLOOR_HEIGHT, DEGREES, LOAD } from './layout';
 import { DAWN, MARKER } from './palette';
 import { SUPPORT_TOP, addSection } from './shipyard';
 
@@ -61,6 +61,11 @@ const CALM_SLEW = 1.5 * DEGREES;
 const CALM_REACH = 0.4;
 /** Odchyłka od celu, od której podpowiedź każe poprawić obrót albo wysięg (m). */
 const GUIDE_MARGIN = 1;
+/**
+ * Znak potwierdzenia nad odłożoną sekcją: środek znaku tyle metrów nad górą sekcji,
+ * a znak rośnie do pełnej wielkości przez `pop` sekund.
+ */
+const CHECK = { above: 3.4, pop: 0.45, eyeHeight: 1.1 } as const;
 
 const TARGET_BEARING = Math.atan2(LOAD.target.x, -LOAD.target.z);
 const START_BEARING = Math.atan2(LOAD.start.x, -LOAD.start.z);
@@ -95,8 +100,11 @@ export class Load {
   private readonly slings: Mesh;
   private readonly shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly marker: Mesh<BufferGeometry, MeshBasicMaterial>;
+  private readonly check: Mesh<BufferGeometry, MeshBasicMaterial>;
   private markerMode: MarkerMode = 'hidden';
   private pulse = 0;
+  /** Ile sekund temu pojawił się znak potwierdzenia; wartość ujemna, gdy go nie ma. */
+  private checkAge = -1;
   /** Położenie środka spodu sekcji w układzie stoczni. */
   private x: number = LOAD.start.x;
   private z: number = LOAD.start.z;
@@ -151,7 +159,20 @@ export class Load {
     this.marker.position.set(LOAD.target.x, 0, LOAD.target.z);
     this.marker.visible = false;
 
-    this.object.add(this.section, this.shadow, this.marker);
+    // Znak potwierdzenia stoi nad podporami celu, zwrócony do kabiny w chwili odłożenia sekcji.
+    this.check = new Mesh(
+      buildCheckGeometry(),
+      new MeshBasicMaterial({ color: MARKER.done, fog: false }),
+    );
+    this.check.position.set(LOAD.target.x, SUPPORT_TOP + LOAD.height + CHECK.above, LOAD.target.z);
+    this.check.lookAt(
+      Math.sin(TARGET_BEARING) * AXIS_IN_CABIN.z,
+      CABIN_FLOOR_HEIGHT + CHECK.eyeHeight,
+      -Math.cos(TARGET_BEARING) * AXIS_IN_CABIN.z,
+    );
+    this.check.visible = false;
+
+    this.object.add(this.section, this.shadow, this.marker, this.check);
     this.restAtStart();
   }
 
@@ -194,6 +215,19 @@ export class Load {
     }
   }
 
+  /** Pokazuje nad sekcją duży znak potwierdzenia: sekcja leży na podporach. */
+  celebrate(): void {
+    this.checkAge = 0;
+    this.check.scale.setScalar(0.01);
+    this.check.visible = true;
+  }
+
+  /** Chowa znak potwierdzenia. */
+  clearCelebration(): void {
+    this.checkAge = -1;
+    this.check.visible = false;
+  }
+
   /** Najniższe położenie haka dozwolone przy bieżącym stanie żurawia (m nad ziemią). */
   hookFloor(crane: Crane): number {
     if (this.state !== 'hanging') {
@@ -217,6 +251,12 @@ export class Load {
       this.pulse += deltaSeconds;
       const wave = 0.5 - 0.5 * Math.cos(this.pulse * Math.PI * 2.4);
       this.marker.material.color.set(MARKER.target).lerp(HELP_COLOR, wave);
+    }
+    if (this.checkAge >= 0 && this.checkAge < CHECK.pop) {
+      // Znak wyskakuje nieco ponad pełną wielkość i wraca do niej.
+      this.checkAge = Math.min(CHECK.pop, this.checkAge + deltaSeconds);
+      const share = this.checkAge / CHECK.pop - 1;
+      this.check.scale.setScalar(Math.max(0.01, 1 + 2.7 * share ** 3 + 1.7 * share ** 2));
     }
     if (this.state !== 'hanging') {
       return false;
@@ -284,6 +324,8 @@ export class Load {
     this.shadow.material.dispose();
     this.marker.geometry.dispose();
     this.marker.material.dispose();
+    this.check.geometry.dispose();
+    this.check.material.dispose();
   }
 
   /** Odległość środka sekcji od środka podpór celu, mierzona w poziomie (m). */
@@ -312,6 +354,19 @@ function isCalm(crane: Crane): boolean {
 function wrapAngle(angle: number): number {
   const turn = Math.PI * 2;
   return angle - turn * Math.round(angle / turn);
+}
+
+/**
+ * Znak potwierdzenia: dwie belki w kształcie „ptaszka”, w płaszczyźnie XY, widziane od
+ * strony +Z. Środek znaku leży w początku układu.
+ */
+function buildCheckGeometry(): BufferGeometry {
+  const shapes = new ShapeBatch();
+  const thick = 0.85;
+  const color = 0xffffff;
+  shapes.beam([-2.5, 0.4, 0], [-0.9, -1.5, 0], thick, color);
+  shapes.beam([-0.9, -1.5, 0], [2.6, 1.9, 0], thick, color);
+  return shapes.build();
 }
 
 /**
