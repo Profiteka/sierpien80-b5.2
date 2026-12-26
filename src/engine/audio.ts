@@ -196,29 +196,6 @@ export class AudioEngine {
     oscillator.stop(now + 0.14);
   }
 
-  /** Dwa czyste tony w górę: potwierdzenie wykonanego zadania (synteza w przeglądarce). */
-  chime(): void {
-    const context = this.context;
-    const buses = this.buses;
-    if (!context || !buses) {
-      return;
-    }
-    const now = context.currentTime;
-    [523.25, 783.99].forEach((frequency, index) => {
-      const start = now + index * 0.16;
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = frequency;
-      envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(0.4, start + 0.02);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
-      oscillator.connect(envelope).connect(buses.effects);
-      oscillator.start(start);
-      oscillator.stop(start + 0.75);
-    });
-  }
-
   /**
    * Syrena z oddali (synteza w przeglądarce): ton narasta, trwa i opada. Dźwięk jest
    * przytłumiony i cichszy od mowy. Kierunek ustawia scena przez `aim`.
