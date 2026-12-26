@@ -8,16 +8,16 @@ https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
-Stan prac: wydanie v0.3. Działają ekran startowy, wejście do VR, scena testowa i wersja robocza sceny 1: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista, lektor z napisami, syrena i plansza końcowa. Ludzi, pochodu i odgłosów pracy jeszcze nie ma. Scena 2 jest w budowie. Plan zadań: `docs/PLAN.md`.
+Stan prac: wydanie v0.4. Działają ekran startowy, wejście do VR, scena testowa i wersja robocza sceny 1 ze wszystkimi etapami: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista i rząd strzałek, lektor z napisami, ludzie przy pracy i w grupach, odgłosy stoczni z wyciszeniem, syrena, pochód w stronę bramy i plansza końcowa. Ludzie i otoczenie są z prostych brył, a dźwięki tła syntetyzuje przeglądarka. Scena 2 jest w budowie. Plan zadań: `docs/PLAN.md`.
 
 ### Parametry adresu
 
 | Parametr | Działanie |
 | --- | --- |
 | `?scene=1`, `?scene=2`, `?scene=test` | Zaznacza scenę na ekranie startowym. Sceny w budowie nie da się zaznaczyć; zaznaczona zostaje wtedy pierwsza dostępna |
-| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na stronie nakładka w rogu. Po wyjściu ze sceny ramka „Do raportu z testu” pod przyciskiem „Wejdź do VR” pokazuje średnią i 1% najgorszych klatek całej sceny; sześć ostatnich wpisów zostaje w przeglądarce. Plansza końcowa sceny pokazuje te same liczby. Tryb włącza też odnośnik w stopce strony |
+| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na stronie nakładka w rogu. Po wyjściu ze sceny ramka „Do raportu z testu” pod przyciskiem „Wejdź do VR” pokazuje średnią i 1% najgorszych klatek całej sceny; sześć ostatnich wpisów zostaje w przeglądarce. Plansza końcowa sceny pokazuje te same liczby. Tryb włącza też odnośnik w stopce strony. W wydaniach roboczych, czyli o numerze zaczynającym się od „v0.”, ramka „Do raportu z testu”, tablica pomiaru w scenie testowej i wiersz pomiaru na planszy końcowej są widoczne także bez tego parametru |
 | `?skip=S1-3` | Scena zaczyna od etapu o podanym identyfikatorze, ze stanem, z jakim gracz doszedłby do niego sam. Działa w scenie 1; nieznany identyfikator oznacza etap początkowy |
-| `?hz=72`, `?hz=80`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja zaczyna od najwyższej z częstotliwości 90, 80 i 72 Hz, którą zgłaszają gogle, i sama schodzi na następną, jeśli scena jej nie utrzymuje |
+| `?hz=72`, `?hz=80`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja zaczyna od najwyższej z częstotliwości 90, 80 i 72 Hz, którą zgłaszają gogle, i sama schodzi na następną, jeśli scena jej nie utrzymuje; po najniższej obniża rozdzielczość na brzegach obrazu. Z parametrem częstotliwość i rozdzielczość zostają bez zmian |
 
 Parametry można łączyć, na przykład `?scene=test&debug=1`.
 
@@ -74,12 +74,13 @@ src/                         kod aplikacji
   params.ts                  parametry adresu
   start/                     ekran startowy
   app/                       sesja VR, uruchamianie scen, komunikat gotowości, przerwanie sceny
-  scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, ładunek, sygnalista, otoczenie i niebo sceny 1
-  engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce
+  scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, ładunek, sygnalista, rząd strzałek, ludzie, tło dźwiękowe, otoczenie i niebo sceny 1
+  engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce, postacie rysowane instancjami
   debug/                     tryb diagnostyczny
   types/                     typy danych z content/
 content/scena1.json          etapy, czasy, teksty i warunki przejść sceny 1
-content/scena1-uklad.json    wymiary i położenia sceny 1: żuraw, ładunek, otoczenie
+content/scena1-uklad.json    wymiary i położenia sceny 1: żuraw, ładunek, otoczenie, prowadzenie ładunku
+content/scena1-ludzie.json   ludzie sceny 1: miejsca pracy, grupy, pochód, tłum na placu
 content/scena2.json          to samo dla sceny 2
 content/interfejs.json       teksty ekranu startowego i interfejsu
 scripts/sprawdz-teksty.mjs   kontrola tekstów

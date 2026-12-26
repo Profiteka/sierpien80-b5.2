@@ -11,8 +11,10 @@ Pytania zadane studentowi po prompcie startowym. Na odpowiedź nie czekam; pracu
 | Z-01 | Czy nazwa repozytorium, a z nią adres aplikacji, zostaje taka, jaką nadał zespół? `06_KRYTERIA_OCENY.md` ocenia neutralność także w adresie i w repozytorium. | Zostaje. Nazwę repozytorium nadaje zespół i ja jej nie zmieniam. Kod nie zawiera nazwy repozytorium (ścieżki względne), więc po zmianie nazwy poprawiam tylko adres w `README.md`. | rozstrzygnięte 24 grudnia 2026 r.: zespół zmienił nazwę repozytorium przed pierwszą wysyłką. Adres w `README.md` poprawiony, kod bez zmian. |
 | Z-02 | Na jakim krześle siedzi gracz w scenie 1: zwykłym czy obrotowym? | Zwykłe krzesło, bez obracania się z krzesłem. Wszystko, co ważne w scenie 1, mieści się w zasięgu obrotu samej głowy. | rozstrzygnięte 24 grudnia 2026 r.: student odpowiedział w raporcie z testu K0 „krzesło w scenie 1 obrotowe”. Skutki opisuje D-31. Zasada, że scena nie wymaga obracania się z krzesłem, zostaje. |
 | Z-03 | Czy w goglach jest zainstalowane OVR Metrics Tool? | Nie ma. Do punktu K2 płynność mierzę trybem `?debug=1`; o OVR Metrics Tool poproszę przy K2. | potwierdzone 24 grudnia 2026 r.: student odpowiedział „OVR Metrics Tool nie ma”. Płynność mierzę trybem `?debug=1` (D-25). O instalację poproszę przy K2, bo zadanie T46 przewiduje pomiar także tym narzędziem. |
+| Z-04 | Czy „przerwy między zadaniami” z raportu z 25 grudnia to przerwy między zdaniami lektora i czy wolno je wydłużać przy odtwarzaniu, skoro nagrania mowy są wspólne dla obu wersji? | Tak. Aplikacja dodaje 0,4 s ciszy po każdym zdaniu, a pliki nagrań i treść kwestii zostają bez zmian (D-38). Stała `SENTENCE_GAP_SECONDS` ustawiona na 0 wyłącza tę zmianę. | potwierdzone 26 grudnia 2026 r.: student odpowiedział „„Przerwy między zadaniami” to przerwy między zdaniami lektora: TAK. Wydłużanie przerw przy odtwarzaniu jest dozwolone: TAK”. W teście ocenił przerwy jako „dobre”. D-38 zostaje bez zmian. |
+| Z-05 | Co dokładnie nie zgadzało się w kroku 5 testu pierwszej części K1 („Siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy: NIE”)? | Kabina stała obok gracza albo na złej wysokości. Poprawki D-35 i D-37; następny test pyta o kabinę, podłogę i horyzont osobno. | rozstrzygnięte 26 grudnia 2026 r.: student odpowiedział „kabina po bokach lekko "flickuje"”. Podłogę i horyzont potwierdził test drugiej części K1. Poprawka migotania: D-47. |
 
-Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, bo dodają informację, której nie ma w dokumentacji startowej.
+Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, bo dodają informację, której nie ma w dokumentacji startowej. Odpowiedź na pytanie Z-05 jest wynikiem testu tej wersji, więc jest tylko w `docs/TESTY.md`.
 
 ## Technologia
 
@@ -58,6 +60,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Decyzja:** stały poziom 0,5 (`renderer.xr.setFoveation`).
 - **Dlaczego:** odciąża kartę graficzną tam, gdzie soczewki i tak dają mniej ostry obraz. Napisy i plansze leżą w środku pola widzenia.
 - **Do sprawdzenia:** czytelność napisów na brzegach w teście K0.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** scena zaczyna teraz z poziomem 0, czyli z pełną rozdzielczością w całym polu widzenia. Powód i warunek powrotu do obniżonej rozdzielczości: D-47.
 
 ### D-40. Częstotliwość odświeżania wybiera aplikacja w trakcie sceny
 
@@ -69,6 +72,18 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Parametr `?hz=`** wymusza częstotliwość i wyłącza ocenę; służy do testu.
 - **Co widzi tester:** wiersz do raportu podaje na przykład „80 Hz (obniżone z 90 Hz)”, a tryb diagnostyczny także średnią i udział spóźnionych klatek z okna, które o tym zdecydowało. Klatka liczy się jako spóźniona, gdy trwa dłużej niż półtora okresu odświeżania.
 - **Sprawdzone bez gogli:** emulator rysuje obraz programowo, ok. 20 kl./s, więc sesja schodzi w nim na 80 Hz po 25 s sceny i na 72 Hz po 45 s. Zachowanie w goglach pokaże test.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** po najniższej częstotliwości jest jeszcze jeden krok: obniżenie rozdzielczości na brzegach obrazu (D-47).
+
+### D-47. Pełna rozdzielczość na brzegach obrazu; obniżona dopiero po najniższej częstotliwości
+
+- **Powód:** raport z 26 grudnia 2026 r.: „kabina po bokach lekko "flickuje"”. Do wydania v0.3 brzegi obrazu były rysowane w obniżonej rozdzielczości (D-07, poziom 0,5). Na bokach pola widzenia leżą w kabinie cienkie, kontrastowe krawędzie: ramy okien na tle jasnego nieba i krata wysięgnika. Przy obniżonej rozdzielczości taka krawędź przeskakuje o cały duży piksel przy każdym ruchu głowy, co wygląda jak migotanie.
+- **Podstawa:** dokumentacja Mety „WebXR Fixed Foveated Rendering”, https://developers.meta.com/vr/documentation/web/webxr-ffr/ (odczyt 26 grudnia 2026 r.). Poziom ustawia właściwość `fixedFoveation` warstwy sesji, wartością od 0 do 1, i wolno go zmieniać w trakcie sesji. Strona ostrzega, że obniżenie bywa widoczne zwłaszcza w scenach o dużym kontraście i z tekstem.
+- **Co jeszcze sprawdziłem:** ściany boczne kabiny nie mają nakładających się płaszczyzn, które mogłyby migotać z powodu dokładności bufora głębi. Kopuła nieba (1400 m) i tarcza słońca (1360 m) leżą przed daleką płaszczyzną kamery (1600 m). Okna kabiny nie mają szyb, więc nie ma w nich przezroczystych brył, które mogłyby się źle sortować.
+- **Decyzja:** scena zaczyna z pełną rozdzielczością w całym polu widzenia (poziom 0). Poziom 0,6 wchodzi dopiero wtedy, gdy scena nie nadąża nawet przy najniższej częstotliwości odświeżania, czyli po dwóch złych oknach pomiaru z rzędu przy 72 Hz (okna z D-40). Zostaje wtedy do zamknięcia strony.
+- **Dlaczego w tej kolejności:** migotanie brzegów zgłosił tester, a 72 Hz spełnia wymaganie płynności. Najpierw oddaję więc zapas częstotliwości, a ostrość brzegów na końcu.
+- **Koszt:** karta graficzna rysuje więcej pikseli. Scena ma materiały bez tekstur i nie ma cieni rzucanych (D-32), więc spodziewam się zapasu. Potwierdzi to dopiero liczba klatek z gogli.
+- **Co widzi tester:** drobny wiersz w ramce „Do raportu z testu” podaje „brzegi obrazu: pełna rozdzielczość” albo „brzegi obrazu: obniżona rozdzielczość”.
+- **Do sprawdzenia w goglach:** czy boki kabiny nadal migają, a jeśli tak, to kiedy: przy ruchu głowy, przy obrocie żurawia czy także w bezruchu.
 
 ## Interfejs i sterowanie
 
@@ -109,6 +124,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Decyzja:** czarna sfera wokół głowy, 0,6 s wygaszenia i rozjaśnienia.
 - **Dlaczego:** wymóg z `03_SCENY.md`. Wygaszenie zasłania też chwilę, w której scena się wczytuje.
 - **Dopisek z 25 grudnia 2026 r., cykl 3:** zmiany etapów w obrębie sceny też idą przez wygaszenie, krótsze: 0,4 s. Opis: D-41.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** wejście w etap S1-3, które wypada w trakcie obrotu żurawia, ma wygaszenie skrócone do 0,15 s. Opis: D-50.
 
 ### D-14. Sceny w budowie są widoczne, ale nieaktywne
 
@@ -203,6 +219,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Skutek:** napisy liczą chwile zmiany porcji na osi czasu po wydłużeniu. Kwestie sceny 1 trwają razem o 3,6 s dłużej, sceny 2 o 5,6 s.
 - **Sprawdzone:** na 19 nagraniach odcinki pokrywają każde nagranie bez dziur i bez powtórzeń, a każde cięcie wypada w ciszy trwającej od 0,24 do 0,82 s. W 18 kwestiach znalazł się koniec każdego zdania. W kwestii N2-01 dwa zdania nie mają między sobą wykrywalnej pauzy, więc gra ona bez zmiany.
 - **Do oceny przy scenie 2:** czy dłuższe przerwy pasują także do krótkich kwestii postaci.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** student potwierdził, że chodziło o przerwy między zdaniami i że wolno je wydłużać przy odtwarzaniu (Z-04; `docs/pakiet/UZUPELNIENIA.md`, wiersz 2). W teście ocenił przerwy jako „dobre”.
 
 ### D-39. Liczby do raportu: ramka na stronie, tablica w scenie testowej, wiersz na planszy
 
@@ -213,6 +230,15 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **W scenach:** scena testowa ma w trybie diagnostycznym tablicę „Pomiar do raportu” po prawej stronie tablicy głównej, z liczbami po 10 s. Plansza końcowa sceny 1 ma w trybie diagnostycznym wiersz „Pomiar sceny” ze średnią i 1% najgorszych klatek całej sceny, czego wymaga `04_WYMAGANIA_TECHNICZNE.md`.
 - **Nakładka w rogu strony** nie pokazuje już wierszy „wynik”, więc nie sięga kart scen. To zamyka uwagę z cyklu 2.
 - **Zakres:** ramka i tablice są tylko w trybie diagnostycznym. Aplikacja niczego nie wysyła.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** trzeci raport z gogli też nie podał liczb, bo ramka była widoczna tylko w trybie diagnostycznym. W wydaniach roboczych ramka i liczby w scenach są teraz widoczne zawsze. Opis: D-48.
+
+### D-48. Liczby do raportu widoczne bez trybu diagnostycznego w wydaniach roboczych
+
+- **Powód:** raport z 26 grudnia 2026 r.: wiersze z liczbami się nie pojawiły, a pole „stopka strony” było niezrozumiałe („nie rozumiem o co chodzi”). Ramkę „Do raportu z testu” pokazywał tylko dopisek `?debug=1` w adresie albo drobny odnośnik w stopce. To trzeci raport bez liczby klatek, a od niej zależy punkt K0.
+- **Decyzja:** w wydaniach roboczych, czyli o numerze zaczynającym się od „v0.”, ramka pod przyciskiem „Wejdź do VR” jest widoczna zawsze. Jej pierwszy wiersz to „wydanie v0.4” ze skrótem commita, więc tester przepisuje wydanie i liczby z jednego miejsca i nie musi niczego włączać. Bez trybu diagnostycznego widać w tych wydaniach także tablicę „Pomiar do raportu” w scenie testowej i wiersz „Pomiar sceny” na planszy końcowej.
+- **Zgodność z `04_WYMAGANIA_TECHNICZNE.md`:** wymaganie mówi, co plansza końcowa pokazuje w trybie diagnostycznym, i to zostaje. Wersja do oceny dostanie numer od 1.0; liczby wrócą wtedy wyłącznie do trybu `?debug=1`. Decyduje o tym jedna stała `TEST_BUILD` w `src/config.ts`, liczona z numeru wydania.
+- **Bez zmian:** panel diagnostyczny w scenie, nakładka w rogu strony i podgląd bez gogli działają tylko z `?debug=1`. Oznaczenie wersji jest tylko na ekranie startowym.
+- **Nowość w wierszu szczegółów:** „brzegi obrazu: pełna rozdzielczość” albo „obniżona rozdzielczość” (D-47).
 
 ## Dane, kod i repozytorium
 
@@ -243,6 +269,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Wygaszenie:** każda zmiana etapu idzie przez wygaszenie obrazu, 0,4 s ściemnienia i 0,4 s rozjaśnienia, bo `03_SCENY.md` mówi: „Zmiany etapów i scen odbywają się przez wygaszenie obrazu.” Zegar etapu stoi w tym czasie. Dotyczy to także zmiany S1-2 → S1-3, która wypada w trakcie obrotu żurawia: żuraw jedzie dalej, a obraz ciemnieje na niecałą sekundę. Pytam o to w teście. Jeśli okaże się mylące, skrócę wygaszenie; nie usuwam go, bo to zapis dokumentacji.
 - **Parametr `?skip=S1-3`:** scena zaczyna od podanego etapu, a żuraw i ładunek dostają stan, z jakim gracz doszedłby do tego etapu sam. S1-2: sekcja na haku nad placem. S1-3: sekcja na haku w połowie drogi. S1-4 i S1-5: sekcja na podporach. Parametr działa przy wejściu z ekranu startowego; „Jeszcze raz” zaczyna od S1-1. Nieznany etap oznacza etap początkowy. Wielkość liter nie ma znaczenia.
 - **Przenośność:** dane etapów i automat nie zależą od zestawu (D-18), więc przenoszą się do innego silnika bez zmian w logice.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** test w goglach: wygaszenie w połowie drogi „przeszkadza”. Etap może teraz mieć własny czas wygaszenia (`wygaszenie_s` w danych etapu); wejście w S1-3 ma 0,15 s (D-50). Od etapu S1-4 żuraw staje przy wygaszonym obrazie zwrócony w stronę bramy (D-55), więc `?skip=S1-4` i `?skip=S1-5` zaczynają z tym ustawieniem, a `?skip=S1-5` także z pochodem po 45 s marszu.
 
 ## Scena 1
 
@@ -315,6 +342,7 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Głębia:** mgła liniowa od 140 do 1380 m w kolorze horyzontu, bliska płaszczyzna kamery 0,1 m, daleka 1600 m.
 - **Światło:** światło nieba i jedno światło słońca. Bez cieni rzucanych, bo kosztują klatki, a z tej wysokości mało wnoszą. Oświetlenie z otoczenia zapisane w pliku poziomu usunąłem: w używanym wydaniu Three.js materiał Lambert bierze je pod uwagę, więc scena była prześwietlona, a obliczenie kosztowało dodatkowy czas na każdy piksel. Scena testowa dostała w zamian jaśniejsze światło nieba.
 - **Do sprawdzenia:** płynność na Quest 3 (zadanie T18) i to, czy nic nie miga przy ruchu głową (T12).
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** z ludźmi, rzędem strzałek i znakiem potwierdzenia scena ma w emulatorze do 58 wywołań rysowania i do 259 tys. trójkątów w klatce, dla obu oczu razem. Ludzie to dwa wywołania na oko (D-53).
 
 ### D-33. Ładunek zachowuje kierunek względem stoczni
 
@@ -354,12 +382,14 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Dlaczego strzałki:** z ok. 60 m postać zajmuje niecałe 2° pola widzenia i gest rąk jest ledwo czytelny. Strzałki powtarzają ten sam kierunek jako podpowiedź wizualną sceny. Są dodatkiem do sygnalisty, którego wymaga `03_SCENY.md`, a nie jego zamiennikiem, i widać je tylko wtedy, gdy sygnalista daje znak.
 - **Po połowie drogi** sygnalista opuszcza ręce, a strzałki znikają: w etapie S1-3 praca na dole ustaje.
 - **Fikcja:** sygnalista jest postacią fikcyjną, co mówi plansza końcowa sceny. Kamizelka i tarcze są wyborem inscenizacyjnym, a nie rekonstrukcją: bez nich postaci nie widać z kabiny. Pytanie K-14 w `docs/DO_KONSULTANTA.md`.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** test w goglach: „Sygnalista i strzałki widoczne i zrozumiałe: NIE, mało intuicyjne”. Trzy strzałki obok sygnalisty zastąpił rząd strzałek prowadzący do ramy celu, a sygnalista stoi teraz po lewej stronie wiszącej sekcji. Postać, strój i gest zostają. Opis: D-49.
 
 ### D-45. Napisy i podpowiedzi w jednym miejscu kabiny, potwierdzenie odłożenia
 
 - **Miejsce:** nad progiem okna przedniego, 1,2 m przed fotelem, pochylone do gracza. To miejsce leży poniżej horyzontu i bramy, tuż nad oknem dolnym, przez które gracz patrzy na ładunek. Szerokość 1,3 m. Napisy są zakotwiczone w kabinie.
 - **Pierwszeństwo:** gdy lektor mówi, w tym miejscu są napisy, a podpowiedź czeka. Pismo napisów i podpowiedzi jest liczone dla 1,5 m (3,75 cm), bo `04_WYMAGANIA_TECHNICZNE.md` wymaga liter czytelnych z 1,5–2 m.
 - **Potwierdzenie odłożenia:** dwa tony, krótka wibracja obu kontrolerów, znacznik celu zmienia kolor na zielony, a na tablicy stoi „Sekcja leży na podporach.” Etap S1-3 kończy się dopiero wtedy, gdy ten napis był widoczny co najmniej 2,5 s i lektor skończył mówić.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** na pytanie o potwierdzenie odłożenia student odpowiedział „nie wiem”. Potwierdzenie jest teraz mocniejsze i nie czeka na koniec kwestii lektora. Opis: D-51.
 - **Polecenie już wykonane:** jeśli gracz odłożył sekcję, zanim lektor zaczął kwestię L1-05 („Opuść ładunek na podpory i zatrzymaj żuraw.”), ta kwestia nie pada. Polecenie zrobienia czegoś, co już jest zrobione, myliłoby gracza. Zdarza się to tylko przy bardzo sprawnym przejściu: lektor dochodzi do L1-05 po ok. 18 s etapu.
 
 ### D-46. Lektor, syrena i plansza sceny 1 zrobione przed punktem K2
@@ -369,6 +399,93 @@ Obie odpowiedzi są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, b
 - **Kierunek syreny:** źródłem jest sąsiedni żuraw nr 1 z danych układu, 105 m od osi żurawia gracza (wymóg: 80–150 m). Dźwięk jest panoramowany w lewo albo w prawo według tego, gdzie ten żuraw jest względem głowy gracza, a źródło za plecami brzmi ciemniej. Gracz syreny nie uruchamia; rączka pod sufitem zostaje elementem wystroju.
 - **Plansza końcowa:** stoi przed oknem przednim, 2,4 m od oczu, szeroka na 2,3 m, z pismem 6 cm (D-22) i przyciskami „Dalej” i „Jeszcze raz” wybieranymi promieniem. Dopóki scena 2 jest w budowie, „Dalej” wraca na ekran startowy.
 - **Czego jeszcze nie ma:** ludzi (grupy w etapie S1-3, pochód w S1-4), odgłosów pracy i ich cichnięcia oraz odległego głosu z głośników. To zadania T21, T22, T24 i T25 z punktu K2. Lektor mówi więc w tym wydaniu o pochodzie, którego jeszcze nie widać; karta sceny na ekranie startowym ma dopisek „wersja robocza: bez ludzi i dźwięków stoczni”.
+- **Dopisek z 26 grudnia 2026 r., cykl 4:** ludzie, pochód, odgłosy pracy i głos z głośników są w wydaniu v0.4 (D-53–D-56). Plansza końcowa stoi teraz w kabinie, na wysokości oczu (D-52). Karta sceny ma dopisek „wersja robocza: wygląd i dźwięk w dopracowaniu”.
+
+### D-49. Prowadzenie do miejsca odłożenia: sygnalista obok sekcji i rząd strzałek do ramy
+
+- **Powód:** raport z 26 grudnia 2026 r.: „Sygnalista i strzałki widoczne i zrozumiałe: NIE, mało intuicyjne”. Trzy strzałki obok sygnalisty mówiły „w prawo”, ale nie pokazywały dokąd, a sygnalista stał w wąskim skrawku pola widzenia za sekcją.
+- **Decyzja:** od sygnalisty do ramy celu biegnie po nawierzchni rząd żółtych strzałek. Idzie łukiem wokół żurawia, 49 m od jego osi, a na końcu skręca do ramy na pochylni. Strzałki stoją w miejscu, a wzdłuż rzędu biegnie w stronę celu fala jasności, jedna co 1,8 s. Strzałka ma 3,6 m rozpiętości i 2,8 m długości; odstęp to 4,4 m. Sygnalista stoi na początku rzędu, 49 m od osi i 10° w lewo od kierunku startu, czyli po lewej stronie wiszącej sekcji, i pokazuje rękami wzdłuż rzędu.
+- **Dlaczego 49 m:** z fotela ziemię widać tylko przez okno dolne, między pulpitami, a wisząca sekcja zasłania to, co leży bliżej niż ok. 43 m od osi. Rząd położony dalej widać ponad sekcją przez całą drogę. Bufory torów żurawia są 51,7 m od osi, więc pas między 47 a 51 m jest wolny. Jeden stos blach i jedną grupę ludzi przesunąłem poza ten pas.
+- **Jak to prowadzi:** gracz widzi rząd strzałek wychodzący w prawo poza pole widzenia. Gdy obraca żuraw w prawo, rząd przesuwa się w oknie w lewo, a z prawej strony wjeżdża rama celu. Rząd jest widoczny, dopóki sekcja wisi na haku, także w etapie S1-3, gdy sygnalista opuścił już ręce.
+- **Sygnalista a strzałki:** `03_SCENY.md` wymaga sygnalisty, który pokazuje kierunek rękami, i lektor na niego wskazuje; to zostaje. Strzałki są podpowiedzią wizualną sceny, a ta należy do swobody wykonawcy.
+- **Dane:** kierunki i odległości są w `content/scena1-uklad.json`, w części `prowadzenie`. Rysowanie: `src/scenes/scena1/trail.ts`.
+- **Sprawdzone bez gogli:** na zrzutach z fotela rząd i sygnalistę widać ponad sekcją; mapa z góry potwierdza, że pas strzałek nie przecina sekcji, stosów ani buforów.
+- **Do sprawdzenia w goglach:** czy rząd strzałek i sygnalista są zrozumiałe bez podpowiedzi.
+
+### D-50. Zmiana S1-2 → S1-3: wygaszenie skrócone do mgnienia
+
+- **Powód:** raport z 26 grudnia 2026 r.: „Wygaszenie obrazu w połowie drogi: przeszkadza”. Ta zmiana etapu wypada w trakcie obrotu żurawia, gdy gracz prowadzi ładunek. Ściemnienie i rozjaśnienie po 0,4 s przerywały mu pracę.
+- **Decyzja:** przy wejściu w etap S1-3 ściemnienie i rozjaśnienie trwają po 0,15 s. Żuraw i dźwignie działają przez cały czas, a w scenie nic się w tej chwili nie przestawia. Pozostałe zmiany etapów zostają przy 0,4 s, bo zasłaniają przestawienie żurawia, ładunku albo ludzi.
+- **Dlaczego nie usuwam wygaszenia:** `03_SCENY.md` mówi: „Zmiany etapów i scen odbywają się przez wygaszenie obrazu.” Skracam je więc do najkrótszego, które jeszcze jest wygaszeniem. Pojedyncze mgnienie mieści się w wymaganiu o błyskach (najwyżej trzy na sekundę).
+- **Dane:** czas jest zapisany przy etapie w `content/scena1.json` (`wygaszenie_s`). Etap bez tego pola ma 0,4 s.
+- **Do sprawdzenia w goglach:** czy mgnienie jeszcze przeszkadza.
+
+### D-51. Potwierdzenie odłożenia sekcji
+
+- **Powód:** raport z 26 grudnia 2026 r.: student odłożył sekcję sam, ale na pytanie o potwierdzenie (dwa tony, zielona rama, napis) odpowiedział „nie wiem”. Potwierdzenie było za słabe: rama leży 32 m niżej, a napis czekał, aż lektor skończy mówić.
+- **Decyzja:** w chwili, gdy sekcja siada na podporach, dzieje się naraz pięć rzeczy:
+  1. nad sekcją wyskakuje zielony znak „✓” zwrócony do kabiny, szeroki na ok. 5 m i wysoki na ok. 3,5 m,
+  2. rama celu zmienia kolor na zielony,
+  3. słychać głuche uderzenie stali i dwa wznoszące się tony; ten dźwięk nie jest ściszany, gdy mówi lektor,
+  4. oba kontrolery drżą przez 0,22 s,
+  5. nad progiem okna pojawia się napis „Sekcja leży na podporach.”, zielony i półtora raza większy od podpowiedzi. Jeśli w tej chwili są tam napisy lektora, napis staje tuż nad nimi.
+- **Czas:** napis jest widoczny co najmniej 3,5 s (wcześniej 2,5 s), zanim etap pójdzie dalej.
+- **Kolor:** zielony znaczy w scenie „zrobione”. Cel, strzałki i podpowiedzi są żółte.
+- **Do sprawdzenia w goglach:** czy gracz zauważa chwilę odłożenia.
+
+### D-52. Plansza końcowa w kabinie, na wysokości oczu
+
+- **Powód:** raport z 26 grudnia 2026 r.: „Plansza końcowa czytelna: TAK, za wysoko”. Plansza stała 2,4 m od oczu, przed oknem przednim, na wysokości ustalonej z góry. Ten sam raport podaje oczy testera 1 m nad podłogą, czyli niżej, niż zakładałem.
+- **Decyzja:** plansza stoi w kabinie, 1,22 m przed fotelem, tuż przed oknem przednim. Jej środek leży 6 cm poniżej oczu gracza, zmierzonych wtedy, gdy scena staje wokół niego. Szerokość 1,13 m; pismo liczone tą samą miarą co pozostałe teksty (D-22), dla 1,3 m. Plansza zajmuje ok. 51° pola widzenia w poziomie i 41° w pionie, więc mieści się w nim bez ruszania głową. Przyciski „Dalej” i „Jeszcze raz” są pod planszą i nie schodzą niżej niż 0,36 m nad podłogę.
+- **Błąd znaleziony po drodze:** przy starcie od etapu S1-5 plansza była ustawiana, zanim scena stanęła wokół gracza, więc brała złą wysokość oczu. Ustawia się teraz także po każdym ustawieniu sceny.
+- **Co zasłania:** plansza zakrywa środek okna przedniego. Pochód widać nadal w oknie dolnym i po bokach, a etap S1-5 zaczyna się dopiero po ostatniej kwestii lektora.
+- **Do sprawdzenia w goglach:** wysokość i wielkość planszy.
+
+### D-53. Postacie: jedna siatka rysowana instancjami
+
+- **Wymóg:** `04_WYMAGANIA_TECHNICZNE.md`: tłum rysowany instancjami (`THREE.InstancedMesh`) albo równoważną techniką. `03_SCENY.md`: postacie stylizowane, bez rysów twarzy.
+- **Decyzja:** `src/engine/figure-crowd.ts` ma dwie siatki. Postać bliska składa się z 11 brył (132 trójkąty): nogi z butami, tułów, ręce z dłońmi, gładka głowa bez twarzy i kask. Do 520 takich postaci rysuje jedno wywołanie. Sylwetka daleka to 2 bryły (24 trójkąty), ok. 1400 sztuk w drugim wywołaniu. Wszyscy ludzie kosztują więc dwa wywołania rysowania na oko.
+- **Chód** liczy karta graficzna w programie wierzchołków: nogi i ręce wahają się wokół bioder i barków, a ciało lekko unosi się przy kroku. Każda postać ma własną fazę kroku i znacznik, czy idzie, czy stoi. Procesor ustawia tylko położenie i kierunek postaci.
+- **Wygląd:** granatowy kombinezon i żółty kask, bez oznaczeń. Sześć odcieni mnoży kolor postaci, a wzrost różni się o kilka procent, żeby tłum nie wyglądał jak kopie jednej figury. Nie ma transparentów, flag ani znaków. Kolory są umowne: pytanie K-07 w `docs/DO_KONSULTANTA.md`.
+- **Liczby z emulatora:** scena 1 ma do 58 wywołań rysowania i do 259 tys. trójkątów w klatce w etapie S1-5, dla obu oczu razem, z panelem diagnostycznym. Wymóg: mniej niż 100 wywołań.
+- **Przenośność:** miejsca, liczby i czasy są w `content/scena1-ludzie.json`. Logika faz w `src/scenes/scena1/people.ts` nie zależy od sposobu rysowania.
+- **Do sprawdzenia w goglach:** płynność w etapie S1-4, gdy widać najwięcej postaci.
+
+### D-54. Etap S1-3: ludzie przerywają pracę i zbierają się w grupach
+
+- **Wymóg:** `03_SCENY.md`: „Ludzie odkładają narzędzia i zbierają się w grupach”, kilkadziesiąt postaci.
+- **Etapy S1-1 i S1-2:** 39 ludzi przy pracy. 34 stoi w 14 miejscach przy sekcjach na placu, przy kadłubie i przy drogach, zwróconych do tego, przy czym pracują; 5 chodzi tam i z powrotem. Miejsca leżą tam, gdzie widać je z fotela podczas obrotu żurawia.
+- **Etap S1-3:** każdy rusza po własnej zwłoce, od 2 do 16 s, i idzie do jednej z siedmiu grup. Staje w kręgu, twarzą do środka. Z bram hal dochodzą 22 osoby, więc w grupach zbiera się ok. 60 postaci. Największa grupa stoi na skrzyżowaniu dróg przed żurawiem, w stronę bramy, czyli tam, gdzie gracz patrzy w połowie drogi.
+- **Narzędzia:** postacie nie trzymają narzędzi, bo z 30–60 m nie byłoby ich widać. „Odkładają narzędzia” pokazuję tym, że ludzie odchodzą od miejsc pracy, a słychać to w cichnących odgłosach (D-56).
+- **Drogi** mają punkty pośrednie tam, gdzie linia prosta przecinałaby sekcję albo stos. Sprawdziłem je na mapie z góry.
+- **`?skip=S1-3`** zaczyna od ludzi przy pracy, którzy zaraz ruszają do grup.
+- **Znane ograniczenie:** gdy gracz skończy etap S1-3 bardzo szybko, ludzie, którzy jeszcze idą do grup, skręcają prosto w stronę pochodu i mogą przejść przez przeszkodę.
+
+### D-55. Etap S1-4: żuraw zwrócony w stronę bramy, pochód i tłum na placu
+
+- **Wymóg:** `03_SCENY.md`: „Ludzie tworzą pochód i idą w stronę bramy nr 2. Tłum rośnie.” Pochód kilkuset postaci i wrażenie tysięcy w oddali. Gracz „patrzy z góry”.
+- **Żuraw:** przy wygaszeniu przed etapem S1-4 żuraw staje zwrócony 10° w prawo od kierunku na bramę, z wysięgiem 36 m i hakiem wysoko. Gracz ma wtedy drogę do bramy przed sobą: bliższą część w oknie dolnym, dalszą i plac przed bramą w oknie przednim. Bez tego żuraw stałby po odłożeniu sekcji zwrócony w stronę pochylni, a pochód byłby 60° w lewo, za pulpitem. Obrót dzieje się przy wygaszonym obrazie, więc nie łamie zasady, że kamera rusza się tylko z głową gracza. To zamyka otwartą sprawę z cyklu 3.
+- **Pochód:** kolumna po siedem osób w poprzek drogi idzie w stronę bramy z prędkością 1,25 m/s. Na początku etapu ma ok. 130 m długości i ok. 270 postaci, bo scena skraca czas. Grupy z etapu S1-3 ruszają po kolei do drogi i zajmują wolne miejsca w kolumnie. Z siedmiu miejsc, czyli z drogi zza żurawia i z bram hal, dochodzą następni. W pobliżu jest naraz do 520 postaci, z czego w kolumnie i w drodze do niej do ok. 470.
+- **Tłum w oddali:** na placu przed bramą staje ok. 1400 nieruchomych sylwetek. Na początku etapu widać 12% z nich, a po 36 s wszystkie; przybywa ich od wejść w głąb placu. Postać, która dojdzie drogą do placu, znika z kolumny i zwalnia miejsce następnej.
+- **Rytm etapu:** 5 s patrzenia, kwestia L1-06, 22 s patrzenia, kwestia L1-07, plansza. Etap trwa ok. 50 s, tyle co w `03_SCENY.md`.
+- **Czego nie ma:** transparentów, flag, znaków, postaci wyróżnionych z tłumu i hymnu. Liczba „ponad dziesięć tysięcy” pada tylko w kwestii lektora; scena daje wrażenie tłumu, a nie liczy ludzi.
+- **Fikcja i skrót:** trasa pochodu między halami, miejsca grup i tempo, w jakim zapełnia się plac, są inscenizacją. Plansza końcowa mówi, że układ stoczni jest poglądowy i że scena skraca kilka godzin do czterech minut. Pytania K-15 i K-17.
+- **Do sprawdzenia w goglach:** czy pochód widać z fotela bez wychylania się i czy płynność nie spada.
+
+### D-56. Odgłosy stoczni: praca, wyciszenie, głos z głośników, pochód
+
+- **Wymóg:** `03_SCENY.md`: w etapie S1-1 odgłosy pracy, w S1-3 „odgłosy pracy cichną”; dopuszczalny odległy, niezrozumiały głos z głośników, bez słów; bez nagrania hymnu. `04_WYMAGANIA_TECHNICZNE.md`: głośność mowy wyrównana, syrena nie jest boleśnie głośna.
+- **Decyzja:** całe tło syntetyzuje przeglądarka (`src/scenes/scena1/soundscape.ts`). Nie zużywa to limitu dźwięków i nie dodaje plików. Składniki: szum maszyn z niskim buczeniem; zdarzenia pracy mniej więcej co sekundę z dziewięciu kierunków stoczni (serie uderzeń młota o blachę, nitownica, szlifierka); cichy wiatr przez całą scenę; kroki i gwar pochodu; głos z głośników.
+- **Kierunek:** każde zdarzenie pracy ma kierunek w układzie stoczni i jest panoramowane według tego, gdzie ten kierunek leży względem głowy gracza. Gdy żuraw się obraca, odgłosy zostają na swoich miejscach. Pochód i głośniki słychać od strony bramy.
+- **Wyciszenie w etapie S1-3:** odgłosy pracy gasną w 9 s od początku etapu: zdarzenia rzedną, a szum cichnie. Lektor zaczyna kwestię L1-03 dopiero po 3 s, żeby gracz najpierw usłyszał, że robi się ciszej. Syrena odzywa się w ciszy, w której został sam wiatr.
+- **Głos z głośników:** ciąg sylab o melodii mowy, złożony z samych samogłosek, w wąskim paśmie megafonu, z echem. Nie zawiera żadnego słowa ani nagrania. Odzywa się tylko w etapie S1-3, po ostatniej kwestii lektora w tym etapie, i milknie przy zmianie etapu. `03_SCENY.md` dopuszcza taki głos w S1-3 i wskazuje fakt F1-07. Gdzie stały głośniki i od kiedy nadawały, nie wiem: pytanie K-16.
+- **Pochód:** kroki wielu osób i gwar bez słów, tym głośniejsze, im więcej postaci idzie w kolumnie.
+- **Głośność:** zmierzona bez gogli na wyjściu silnika dźwięku, średnio w oknach po 2 s, w dB względem pełnej skali. Mowa lektora: od −17 do −24 dB. Odgłosy pracy: ok. −28 dB. Syrena: ok. −19,5 dB. Głos z głośników: ok. −30 dB. Pochód: ok. −30,5 dB. Gdy mówi lektor, całe tło jest ściszane o 5 dB w ćwierć sekundy.
+- **Wyrównanie mowy:** 19 nagrań mowy ma głośność zintegrowaną od −19,4 do −18,4 LUFS (pomiar plików według zalecenia EBU R 128), czyli rozrzut 1 dB. Aplikacja odtwarza wszystkie kwestie z tym samym wzmocnieniem i nie koryguje ich osobno.
+- **Barwa:** główna część tła leży powyżej 250 Hz. Przyjmuję, że małe głośniki gogli słabo oddają niższe tony; to założenie, a nie pomiar.
+- **Hymn:** w scenie nie ma żadnej melodii ani śpiewu.
+- **Plan zasobów:** pozycje S-1, S-3 i S-5 z `docs/ZASOBY.md` (odgłosy pracy, głos z głośników, kroki) zostają jako możliwość, gdyby test pokazał, że synteza brzmi źle.
+- **Do sprawdzenia w goglach:** czy słychać, że odgłosy pracy cichną, i czy tło nie zagłusza lektora.
 
 ## Wnioski z obrazów referencyjnych
 

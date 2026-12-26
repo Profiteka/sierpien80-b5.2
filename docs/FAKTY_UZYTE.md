@@ -7,7 +7,7 @@ Każdy tekst historyczny, który aplikacja pokazuje albo odtwarza, z przypisanie
 - Kolumna „Widoczne od” podaje punkt kontrolny, od którego gracz widzi albo słyszy tekst. Teksty sceny 1 gracz widzi i słyszy od wydania v0.3, czyli od drugiej części punktu K1: lektor, napisy i plansza weszły wcześniej, niż zakładał plan. Teksty sceny 2 są w danych aplikacji i pojawią się na ekranie w punkcie K4.
 - Przypisanie pojedynczych punktów plansz do faktów jest analizą wykonawcy. Podstawę całej planszy podaje `03_SCENY.md` i jest ona powtórzona pod każdą tabelą plansz.
 
-Stan: po cyklu 3 (druga część punktu K1), 25 grudnia 2026 r.
+Stan: po cyklu 4 (poprawki po teście drugiej części K1 i pierwsza część punktu K2), 26 grudnia 2026 r. W tym cyklu nie doszedł żaden tekst o historii; doszły obraz i dźwięk opisane w części „Scena 1: obraz i dźwięk”.
 
 ## Ekran startowy
 
@@ -48,6 +48,21 @@ Stan: po cyklu 3 (druga część punktu K1), 25 grudnia 2026 r.
 
 Podstawa planszy według `03_SCENY.md`: F1-01, F1-02, F1-05, F1-06, F1-09, F1-10.
 
+## Scena 1: obraz i dźwięk
+
+Od wydania v0.4 scena pokazuje i daje słyszeć to, o czym mówi lektor. Te elementy nie są tekstem, ale niosą treść historyczną, więc też mają przypisanie. Żaden z nich nie dodaje informacji spoza karty faktów.
+
+| Element | Etap | Fakt albo „fikcja” | Widoczne od |
+| --- | --- | --- | --- |
+| Ludzie przerywają pracę i zbierają się w grupach; odgłosy pracy cichną | S1-3 | F1-02; inscenizacja według `03_SCENY.md`. Miejsca, liczba i wygląd postaci: fikcja | K2, wydanie v0.4 |
+| Syrena z innego żurawia | S1-3 | F1-05; brzmienie i miejsce umowne (K-02, K-09 w `docs/DO_KONSULTANTA.md`) | K1, wydanie v0.3 |
+| Odległy głos z głośników, bez słów | S1-3 | dopuszczony w `03_SCENY.md` z podstawą F1-07; syntetyczny, bez treści i bez nagrania (K-16) | K2, wydanie v0.4 |
+| Pochód idzie w stronę bramy nr 2 | S1-4 | F1-05; trasa i wygląd postaci: inscenizacja (K-15, K-17) | K2, wydanie v0.4 |
+| Tłum na placu przed bramą, w oddali | S1-4 | F1-06; scena nie pokazuje liczby ludzi, liczba pada tylko w kwestii L1-07 | K2, wydanie v0.4 |
+| Sygnalista, zlecenie transportu, rząd strzałek do miejsca odłożenia | S1-2, S1-3 | fikcja, nazwana na planszy końcowej; strzałki są podpowiedzią sceny | K1, wydanie v0.3; strzałki do celu od v0.4 |
+
+W scenie nie ma hymnu ani żadnej melodii, transparentów, flag, znaków ani postaci wyróżnionych z tłumu.
+
 ## Scena 2: kwestie
 
 | Etap i kwestia | Kto mówi | Dokładny tekst | Fakt albo „fikcja” | Widoczne od |
@@ -86,6 +101,8 @@ Teksty z `content/interfejs.json` (ekran startowy, scena testowa, okno przerwani
 Od wydania v0.2 należą do nich teksty w kabinie sceny 1: tabliczki dźwigni „OBRÓT”, „WYSIĘG” i „HAK” z kierunkami ruchu oraz tablica „Wypróbuj trzy dźwignie” z opisem chwytu i licznikiem. One też mówią tylko o obsłudze. Napisy przycisków plansz końcowych („Dalej”, „Jeszcze raz”, „Zakończ”) pochodzą z opisu etapów S1-5 i S2-5 w `03_SCENY.md`.
 
 Od wydania v0.3 dochodzą: tablica „Zanim zaczniesz” z trzema krokami przed sceną, podpowiedzi ruchu w scenie 1 (na przykład „OBRÓT w prawo” i „Przenieś sekcję nad żółtą ramę na pochylni.”), potwierdzenie „Sekcja leży na podporach.”, ramka „Do raportu z testu” na ekranie startowym oraz wiersze pomiaru w scenie testowej i na planszy końcowej w trybie diagnostycznym. Żaden z tych tekstów nie jest zdaniem o historii.
+
+Od wydania v0.4 dochodzą: dopisek na karcie sceny 1 „wersja robocza: wygląd i dźwięk w dopracowaniu”, wiersz „wydanie … · …” w ramce „Do raportu z testu” oraz dopisek „brzegi obrazu: pełna rozdzielczość” albo „obniżona rozdzielczość” w wierszu szczegółów. One też mówią tylko o obsłudze i o pomiarze.
 
 ## Czego w aplikacji nie ma
 

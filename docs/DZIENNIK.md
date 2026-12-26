@@ -215,3 +215,86 @@ Wyniki krok po kroku, ocena zadań i punktu K0 są w `docs/TESTY.md`.
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
 
 **Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s, i tag `k1`, jeśli test potwierdzi kabinę, dźwignie i przeniesienie ładunku. Potem cykl 4: ludzie w etapach S1-3 i S1-4 oraz odgłosy pracy.
+
+## Cykl 4, 26 grudnia 2026 r.: raport z testu drugiej części K1, poprawki, pierwsza część punktu K2
+
+**Stan po cyklu:** wydanie v0.4. K1 jest zaliczony; tagu `k1` nie udało się wysłać ze środowiska wykonawcy, więc commit tego punktu jest zapisany niżej. K0 jest nadal niepotwierdzony, bo trzeci raport też nie podał liczby klatek; tagu `k0` nie ma. K2 w toku: scena 1 ma wszystkie etapy, z ludźmi i dźwiękiem tła, i czeka na test w goglach.
+
+**Raport studenta z testu drugiej części K1 (26 grudnia, 11.59):**
+
+- Scena testowa: tablica „Zanim zaczniesz” czytelna, gałka przy dłoni, przerwy między zdaniami dobre, napisy razem z głosem. Wiersz z liczbami się nie pojawił.
+- Scena 1: podłoga kabiny na wysokości prawdziwej podłogi: TAK. Horyzont nieruchomy: TAK. Gałki przy dłoniach: TAK. Pole „Kabina wokół mnie” zostało bez wyboru. Student użył przycisku Meta.
+- Trzy dźwignie opisane trafnie własnymi słowami. Napisy lektora czytelne.
+- Sygnalista i strzałki: „NIE, mało intuicyjne”. Podpowiedź po kilkunastu sekundach: TAK.
+- Wygaszenie w połowie drogi: „przeszkadza”. Syrena: „dobra”.
+- Sekcję student odłożył sam. Potwierdzenie odłożenia: „nie wiem”. Plansza końcowa czytelna, ale za wysoko.
+- Liczb ze sceny 1 brak. Oczy 1 m nad podłogą. Nudności 0. Komunikatów błędów brak.
+- Pole „stopka strony”: „nie rozumiem o co chodzi”, z prośbą o krótką wiadomość, jak to ustawić.
+- Odpowiedzi na pytania: przerwy między zdaniami wolno wydłużać przy odtwarzaniu; w kroku 5 poprzedniego testu „kabina po bokach lekko "flickuje"”.
+
+Wyniki krok po kroku, ocena zadań oraz punktów K0 i K1 są w `docs/TESTY.md`.
+
+**Poprawione po raporcie:**
+
+- Liczby do raportu widać bez dopisków w adresie. Ramka pod przyciskiem „Wejdź do VR” jest w wydaniach roboczych widoczna zawsze, a jej pierwszy wiersz to numer wydania i skrót commita (D-48).
+- Migotanie boków kabiny: scena rysuje pełną rozdzielczość w całym polu widzenia. Obniżona rozdzielczość brzegów wraca dopiero wtedy, gdy scena nie nadąża nawet przy 72 Hz (D-47).
+- Prowadzenie ładunku: sygnalista stoi po lewej stronie wiszącej sekcji, a od niego do ramy na pochylni biegnie rząd żółtych strzałek (D-49).
+- Zmiana etapu w połowie drogi: wygaszenie skrócone z 0,4 s do 0,15 s (D-50).
+- Potwierdzenie odłożenia: zielony znak nad sekcją, zielona rama, dźwięk, którego lektor nie ścisza, dłuższa wibracja i napis od razu (D-51).
+- Plansza końcowa stoi w kabinie, na wysokości oczu gracza (D-52).
+
+**Zrobione z punktu K2, zadania T21, T22, T24 i T25:**
+
+- Postacie rysowane instancjami: jedna siatka postaci bez twarzy i jedna siatka dalekich sylwetek, razem dwa wywołania rysowania na oko. Chód liczy karta graficzna (D-53).
+- Etapy S1-1 i S1-2: 39 ludzi przy pracy. Etap S1-3: ludzie odchodzą od pracy i zbierają się w siedmiu grupach, a z hal dochodzą 22 osoby (D-54).
+- Etap S1-4: żuraw staje zwrócony w stronę bramy, drogą idzie pochód, z siedmiu miejsc dochodzą do niego ludzie, a na placu przed bramą rośnie tłum dalekich sylwetek (D-55).
+- Odgłosy stoczni syntetyzowane w przeglądarce: praca z dziewięciu kierunków, wyciszenie w etapie S1-3, głos z głośników bez słów, kroki i gwar pochodu (D-56).
+- Dane ludzi są w `content/scena1-ludzie.json`, a dane prowadzenia w `content/scena1-uklad.json`.
+
+Scena 1 ma tym samym wszystkie etapy z `03_SCENY.md`. Test tego cyklu jest jej pełnym przejściem.
+
+**Decyzje:** D-47–D-56 i dopiski do D-07, D-13, D-32, D-38, D-39, D-40, D-41, D-44, D-45 i D-46. Założenia Z-04 i Z-05 zamknęła odpowiedź studenta; odpowiedź o przerwach trafiła też do `docs/pakiet/UZUPELNIENIA.md`. Nowe pytania do konsultanta: K-15, K-16 i K-17; K-07 uzupełnione o kolory postaci.
+
+**Poprawione po własnych kontrolach w trakcie cyklu:**
+
+- Przy starcie od etapu S1-5 plansza końcowa brała wysokość oczu sprzed ustawienia sceny wokół gracza. Ustawia się teraz także po każdym ustawieniu sceny (D-52).
+- Pas strzałek przecinał stos blach i miejsce jednej grupy ludzi. Oba przesunięte (D-49).
+- W etapie S1-4 liny i hak zasłaniały plac przed bramą. Żuraw staje 10° w prawo od kierunku na bramę, z hakiem wysoko (D-55).
+- Napis potwierdzenia odłożenia czekał na koniec kwestii lektora. Staje teraz nad napisami (D-51).
+
+**Sprawdzone bez gogli, po ostatniej zmianie kodu:** kontrola tekstów zgodna (4703 znaki), budowanie każdego z pięciu commitów kodu, ekran startowy i liczby bez dopisków w adresie (5 z 5 kontroli), scena testowa (7 z 7), scena 1 z dźwigniami od wejścia do „Jeszcze raz” (12 z 12), scena 1 bez ruchu gracza (11 z 11), sześć adresów z `?skip=` (6 z 6), zbudowana strona w podkatalogu (40 z 40), głośność nagrań mowy i tła, mapa tras ludzi, neutralność nazw. Do `docs/TESTY.md` dopisałem też kontrolę wdrożonej strony po cyklu 3 (47 z 47 plików, 35 z 35 kontroli).
+
+**Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 0/6. Postacie, strzałki i znak potwierdzenia powstają w kodzie, a całe tło dźwiękowe syntetyzuje przeglądarka.
+
+**Czas studenta:** 0:30 według raportu z 26 grudnia. Limit dla K0: 0:45, dla K1: 1:45, dla K2: 2:45.
+
+**Punkt kontrolny K1:** commit `b35baaa`, wydanie v0.3. Wysłanie tagu `k1` serwer odrzucił (odpowiedź 403), a środowisko wykonawcy nie pozwoliło założyć go inną drogą. Zgodnie z `05_PROTOKOL_PRACY.md` zapisuję więc skrót commita tego punktu. Tag `k1` na tym commicie zakłada student albo, po jego zgodzie, wykonawca.
+
+**Commity cyklu:**
+
+| Skrót | Opis |
+| --- | --- |
+| `b9a6376` | Liczby do raportu widoczne bez ?debug=1 w wydaniach roboczych, pełna rozdzielczość brzegów obrazu, wydanie v0.4 |
+| `1c6b934` | Silnik: postacie rysowane instancjami, losowość z ziarnem, wyjście dla dźwięków syntetyzowanych, odstęp przycisków planszy |
+| `b16d7fc` | Scena 1: dane i moduły ludzi, tła dźwiękowego i śladu strzałek |
+| `b4d1a03` | Scena 1: grupy ludzi w S1-3, pochód w S1-4, odgłosy stoczni z wyciszeniem, ślad strzałek, potwierdzenie odłożenia, plansza na wysokości oczu |
+| `588b8e9` | Silnik dźwięku: usunięty nieużywany sygnał dwóch tonów |
+| ten commit | Dokumenty cyklu 4: wyniki testu drugiej części K1, decyzje D-47–D-56, plan, dziennik, rejestry |
+
+**Otwarte sprawy:**
+
+- Liczby klatek ze sceny testowej, potrzebne do zaliczenia K0, i pierwsze liczby ze sceny 1. Od nich zależy też, czy pełna rozdzielczość brzegów oraz do 520 postaci i ok. 1400 sylwetek mieszczą się w 72 kl./s.
+- Chód postaci liczy program wierzchołków, a gogle rysują oba oczy naraz. Emulator tego trybu nie używa, więc pierwsze potwierdzenie da test w goglach.
+- Czy boki kabiny przestały migać. Jeśli nie, to kiedy migają.
+- Po co student użył przycisku Meta (D-37) i czy kabina stoi wokół niego ze wszystkich stron.
+- Czy rząd strzałek i sygnalista są zrozumiałe, czy mgnienie jeszcze przeszkadza, czy potwierdzenie odłożenia jest zauważalne i czy plansza stoi na dobrej wysokości.
+- Czy słychać, że odgłosy pracy cichną, i czy głos z głośników jest słyszalny, a zarazem niezrozumiały.
+- Znane ograniczenie: gdy gracz skończy etap S1-3 bardzo szybko, część ludzi idzie do pochodu po prostej i może przejść przez przeszkodę (D-54).
+- Odpowiedź o przerwach między zdaniami jest w `UZUPELNIENIA.md` tej wersji. Przekazanie jej drugiej wersji należy do studenta.
+- Pytanie o pulpity przy obrocie z krzesłem nadal bez odpowiedzi. Brama wraca w teście przy pochodzie.
+- Dłuższe przerwy między zdaniami a krótkie kwestie postaci w scenie 2 (D-38).
+- Przeglądarka gogli a zdarzenie `reset`: bez potwierdzenia w dokumentacji Mety (D-37).
+- Śledzenie dłoni nadal nie było testowane.
+- Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
+
+**Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s, i tag `k2`, jeśli test potwierdzi listę „Test odbioru sceny 1” i płynność sceny 1. Potem pierwsza część K3: przestrzeń sceny 2 z brył, światło zmierzchu i tłum (T28–T30).
