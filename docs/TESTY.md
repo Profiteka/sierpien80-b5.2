@@ -261,6 +261,89 @@ Błąd znaleziony tymi kontrolami i poprawiony przed commitem: przy starcie od e
 
 Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: liczba klatek z pełną rozdzielczością brzegów i z ludźmi; chód postaci liczony przez kartę graficzną w trybie rysowania obu oczu naraz, którego emulator nie używa; czy boki kabiny przestały migać; czy rząd strzałek i sygnalista są zrozumiałe; czy mgnienie w połowie drogi jeszcze przeszkadza; czy potwierdzenie odłożenia jest zauważalne; wysokość planszy końcowej; czy słychać, że odgłosy pracy cichną, i czy słychać głos z głośników.
 
+### Wdrożona strona po cyklu 4, 26 grudnia 2026 r., ok. 14.15
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Zadanie „Budowanie i wdrożenie” dla commita `be1e799` | Odczyt stanu zadania | Zakończone powodzeniem o 14.11. |
+| Pliki pod adresem aplikacji a lokalne budowanie commita `be1e799` | Pobranie każdego pliku i porównanie bajt po bajcie | 47 z 47 plików aplikacji identycznych. |
+| Wdrożona strona w przeglądarce na komputerze, okno 1280 × 670 | Automat: 40 kontroli z listy „Zbudowana strona” wyżej | 40 z 40. Ramka „Do raportu z testu” pokazuje „wydanie v0.4” i `be1e799`. |
+
+Ten wpis dopisałem w cyklu 5, z tego samego powodu co poprzedni wpis o wdrożonej stronie.
+
+### Po teście pierwszej części K2, przed testem pierwszej części K3, 28 grudnia 2026 r.
+
+Stan kodu: commit `dab8a14`, wydanie v0.5. Przebiegi w emulatorze i kontrolę zbudowanej strony zrobiłem na tym samym kodzie tuż przed podziałem na commity; potem każdy z czterech commitów kodu zbudowałem osobno. Emulator gogli rysuje obraz programowo, 12–25 kl./s, więc liczby klatek z tych przebiegów pomijam. Z tego samego powodu aplikacja schodzi w emulatorze na 80 Hz, potem na 72 Hz, a na końcu obniża rozdzielczość na brzegach obrazu (D-40, D-47).
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Teksty aplikacji a `03_SCENY.md`, znak po znaku | `npm run sprawdz` w ramach `npm run build` | ZGODNE, porównano 4703 znaki. Teksty scen nie zmieniły się w tym cyklu. |
+| Budowanie | `npm run build` | Bez błędów. Folder `dist/` ma 6,1 MB przy limicie 80 MB, 50 plików. Cztery commity kodu tego cyklu (`322d5b7`, `db92b64`, `5d2ff67`, `dab8a14`) zbudowane osobno, każdy w czystej kopii, bez błędów. |
+| Formatowanie kodu | `npx prettier --check .` | Wszystkie pliki zgodne, także w każdym z czterech commitów osobno. |
+| Zbudowana strona w podkatalogu, okno 1280 × 670 | Automat w przeglądarce bez gogli | 48 z 48, lista pod tabelą. |
+| Ekran startowy z nakładką diagnostyczną | Automat: okna 1280 × 670, 1280 × 600 i 1024 × 600, adres z `?debug=1` | Nakładka nie zasłania przycisku „Wejdź do VR”, przycisku podglądu ani ramki „Do raportu z testu”. |
+| Scena testowa | Automat w emulatorze: 33 s w scenie, wyjście przyciskiem | 3 z 3: wyjście wraca na ekran startowy; strona stoi przewinięta do góry; tabela ma wiersz „Scena testowa” z liczbami i z wydaniem v0.5. Na zrzutach wiersz „Do raportu: średnio … kl./s · 1% najgorszych … · … Hz” stoi pod tablicą główną, a napisy próby mowy pod nim. |
+| Scena 1 z dźwigniami, od wejścia do planszy, potem „Dalej” i powrót ze sceny 2 | Automat w emulatorze, który steruje głową i kontrolerami | 13 z 14, lista pod tabelą. Czternasty warunek zawiódł z winy automatu, nie aplikacji; opis pod listą. Konsola bez błędów. |
+| Zmiana etapu S1-2 → S1-3 | Seria zrzutów ekranu w połowie drogi, w osobnym przebiegu | Średnia jasność obrazu w skali 0–255: 125 przed zmianą, 68 i 65 w najciemniejszych klatkach, 119 i 125 po niej. Kabina, dźwignie i tabliczki są na wszystkich zrzutach jednakowo jasne; zarys ładunku i strzałek widać także w najciemniejszej klatce. |
+| Scena 1 bez żadnego ruchu gracza, potem „Dalej” i przerwanie sceny 2 | Automat w emulatorze: gracz potwierdza gotowość i potem nic nie robi | 13 z 13, lista pod tabelą. |
+| Parametr `?skip=` | Automat w emulatorze, sześć adresów | 6 z 6, te same odczyty co 26 grudnia. |
+| Scena 2, gracz stojący | Automat w emulatorze, oczy 1,65 m nad podłogą, jedenaście kierunków patrzenia | Bez błędów JavaScript. Wiersz diagnostyczny: „przed bramą 290 postaci, za bramą 20, najbliższa 2,2 m od gracza”. Tablica „Zanim zaczniesz” pokazuje trzy kroki sceny 2. Pulpit czytelny, wiersz „Do raportu:” i liczby w osobnych wierszach. |
+| Scena 2, gracz siedzący | Automat w emulatorze, oczy 1,15 m nad podłogą | Bez błędów JavaScript. Wiersz diagnostyczny: „oczy 1,6 m nad ziemią sceny (ziemia 0,4 m poniżej podłogi)”. Gracz patrzy z wysokości stojącego człowieka. |
+| Scena 2 w podglądzie bez gogli | Automat w przeglądarce, okno 1280 × 670 | Bez błędów. Nakładka diagnostyczna stoi w prawym dolnym rogu, przycisk „Zamknij podgląd” w lewym dolnym. Po zamknięciu tabela ma wiersz „Scena 2” z dopiskiem „bez gogli”. |
+| Rozstawienie ludzi sceny 2 | Rachunek na danych układu, bez grafiki | 290 postaci przed bramą (137 kobiet, 153 mężczyzn) i 20 za bramą. Najbliższe stoją 2,25, 2,30, 2,30, 2,40 i 2,40 m od gracza; w promieniu 2 m nie ma nikogo. W promieniu 3 m: 11 postaci, 4 m: 29, 6 m: 72, 8 m: 118, 12 m: 201. Dwunastu rozmówców stoi od 2,3 do 4,1 m od gracza. Żadna postać nie stoi bliżej niż 0,55 m od prostej między graczem a rozmówcą. Najmniejszy odstęp między dwiema postaciami: 0,65 m. |
+| Wygląd sceny 2 | Zrzuty ekranu z emulatora we wszystkich kierunkach, na stojąco i na siedząco | Brama z prętów między słupami z latarniami, wianek kolorowych żarówek, stoczniowcy w kaskach za kratą, tłum dookoła, po prawej biuro przepustek z dwiema płytami, na których są same kreski, słup z dwoma głośnikami, granatowe niebo z łuną za bramą, ciemne sylwetki w tle. Żadna postać nie ma twarzy. |
+| Sylwetki podobne do krzyża | Przegląd tych samych zrzutów | Dwie bryły poprawione przed commitem: maszt statku w tle i słup głośników (D-65). Po poprawce nie ma w scenie pionu z poprzeczką poniżej wierzchołka. |
+| Wywołania rysowania i trójkąty | Tryb diagnostyczny w emulatorze, wartości dla obu oczu razem | Scena 2: od 18 do 26 wywołań i ok. 141 tys. trójkątów w klatce. Scena 1: do 56 wywołań i do 259 tys. trójkątów. Scena testowa: do 40 wywołań. Wymóg: mniej niż 100 wywołań. |
+| Pomiary zapisane przez starsze wydania | Automat: wpisy w postaci z wydań v0.4 i v0.2 wstawione do pamięci przeglądarki przed otwarciem strony | Tabela pokazuje je jako przygaszone wiersze z numerem wydania, na przykład „Scena 1 · 89,9 · 68,3 · 90 Hz · v0.4”. Pomiar zrobiony wcześniej w tych samych goglach nie ginie. |
+| Neutralność nazw | Wyszukiwanie w treści plików, nazwach plików i komunikatach commitów | Bez wystąpień. Nazwy generatorów zasobów są tylko w `docs/pakiet/`, `docs/ZASOBY.md` i `docs/ref/POCHODZENIE.md`. |
+
+Zbudowana strona, kontrole: komunikat o braku VR; oznaczenie wersji i tytuł; trzy karty scen; scena 1 zaznaczona domyślnie, bez dopisku; scena 2 dostępna, z dopiskiem „podgląd przestrzeni i tłumu”; scena testowa dostępna; stopka „wydanie v0.5” ze skrótem commita i odnośnikiem trybu diagnostycznego; przycisk „Wejdź do VR” widoczny bez przewijania (dolna krawędź najdalej na 569. pikselu z 670); ramka „Do raportu z testu” u góry po prawej (od 23. do 204. piksela od góry), z nagłówkiem, wierszem wydania i trzema wierszami tabeli; lista szczegółów pusta przed pierwszą sceną; nakładka diagnostyczna nie zasłania przycisku ani ramki; podgląd sceny 1, sceny testowej i sceny 2 bez błędów, a po każdym tabela dostaje wiersz tej sceny; podgląd sceny 2 pokazuje 290 i 20 postaci, najbliższą 2,2 m od gracza, 9 wywołań rysowania i ok. 62 tys. trójkątów dla jednego oka; `?scene=test` i `?scene=2` zaznaczają swoje sceny; `?skip=S1-3` i `?skip=S1-4` zaczynają od tych etapów; strona bez `?debug=1` nie ma nakładki ani przycisku podglądu; odnośnik w stopce włącza tryb diagnostyczny; wpisy w postaci z wydań v0.4 i v0.2 trafiają do tabeli jako przygaszone wiersze; przeglądarka pobiera pliki wyłącznie spod adresu aplikacji (142 żądania); konsola bez błędów. Pierwszy przebieg dał 46 z 48: dwa warunki automatu były nieaktualne (szukał dopisku na karcie sceny 1, którego już nie ma, i porównywał nazwę sceny bez spacji nierozdzielającej). Po poprawieniu automatu: 48 z 48.
+
+Scena 1 z dźwigniami, kontrole:
+
+1. Scena zaczyna w etapie S1-1.
+2. Sekcja stoi na placu, a wolny hak wisi 12 m nad ziemią.
+3. Po użyciu trzech dźwigni scena przechodzi do S1-2.
+4. W S1-2 żuraw jest znowu nad placem (−60°, wysięg 28 m), a sekcja wisi 6 m nad ziemią.
+5. W S1-2 przy pracy jest 39 ludzi i nikt nie idzie w pochodzie.
+6. Scena przechodzi do S1-3 w połowie drogi; pierwszy odczyt po zmianie etapu pokazuje obrót 6°.
+7. Sekcja daje się odłożyć na podpory: obrót 60°, wysięg 29,5 m.
+8. W S1-3 na terenie jest 61 ludzi i nikt jeszcze nie idzie w pochodzie.
+9. S1-3 kończy się po odłożeniu i po kwestiach lektora.
+10. W S1-4 żuraw stoi zwrócony 10° w prawo od bramy, a w pochodzie idzie 278 postaci.
+11. S1-4 kończy się po kwestii L1-07.
+12. „Dalej” na planszy końcowej otwiera podgląd sceny 2.
+13. Przycisk „Wróć do ekranu startowego” na pulpicie sceny 2 kończy sesję i pokazuje ekran startowy.
+14. Tabela ma wiersze sceny 1 i sceny 2.
+
+Warunek 14 automat uznał za niespełniony, choć tabela wypisana w jego dzienniku ma oba wiersze: „Scena 1 · 16,0 · 8,8 · 72 Hz (z 90) · v0.5” i „Scena 2 · 17,4 · 11,2 · 72 Hz · v0.5”. Automat szukał napisu „Scena 1” ze zwykłą spacją, a strona wstawia tam spację nierozdzielającą, żeby numer nie odrywał się od słowa. Ten sam warunek, zapisany poprawnie, przeszedł w przebiegu bez ruchu gracza.
+
+Scena 1 bez ruchu gracza, kontrole:
+
+1. Scena zaczyna w etapie S1-1.
+2. S1-1 kończy się po 40 s (zmierzone 39,9 s).
+3. S1-2 kończy się po 60 s (zmierzone 60,1 s).
+4. S1-3 zaczyna z ładunkiem tam, gdzie zostawił go gracz, czyli nad placem; na terenie jest 39 ludzi.
+5. W 51. sekundzie etapu S1-3 na terenie jest 61 ludzi i nikt nie idzie w pochodzie.
+6. S1-3 kończy się po 75 s z pomocą sceny (zmierzone 76,2 s).
+7. Scena sama położyła sekcję na podporach, a żuraw stoi zwrócony 10° w prawo od bramy.
+8. W pierwszej sekundzie etapu S1-4 widać 361 postaci, z czego 261 w pochodzie.
+9. S1-4 kończy się po kwestii L1-07 (45,9 s).
+10. Po wyborze „Dalej” pomiar sceny 1 jest zapisany od razu, z etapem S1-5.
+11. „Dalej” otwiera podgląd sceny 2.
+12. Przytrzymanie przycisku B w scenie 2 i wybór „Wróć do ekranu startowego” kończą sesję.
+13. Tabela ma wiersze sceny 1 i sceny 2.
+
+Błędy znalezione tymi kontrolami i poprawione przed commitem:
+
+- Nakładka diagnostyczna zasłaniała na ekranie startowym przycisk „Wejdź do VR”, a po przesunięciu przycisk podglądu. Jest teraz blokiem pod stroną (D-57).
+- Wiersz pomiaru na pulpicie sceny 2 łamał się w połowie liczb. Tytuł „Do raportu:” i liczby stoją w osobnych wierszach.
+- Najbliższe postacie tłumu stały 1,3–1,8 m od gracza, a miejsca przyszłych rozmówców wypadały bliżej niż 2 m. Rozmówcy mają miejsca w danych, 2,3–4,1 m od gracza, a wolny promień wokół gracza to 1,9 m (D-63).
+- Pierwsza wersja światła była płaska i jasna, a lampy wyglądały jak jasne klocki. Niebo świeci słabiej, a lampy i żarówki dostały poświaty (D-61).
+- Dwie bryły przypominały z daleka krzyż (D-65).
+
+Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: liczba klatek w scenie 2 z 310 postaciami; czy tabela u góry strony i wiersz pod tablicą sceny testowej wystarczą, żeby liczby trafiły do raportu; czy przygaszenie świata za oknami przeszkadza mniej niż wygaszenie całego obrazu; czy proporcje bramy i odległość ludzi wyglądają naturalnie; czy scena jest wieczorna, a zarazem czytelna; czy kołysanie postaci nie męczy.
+
 ## Testy w goglach
 
 ### K0: adres, ekran startowy, wejście do VR, scena testowa
@@ -435,54 +518,102 @@ Test do 10 minut, wydanie v0.4. Adres aplikacji bez żadnych dopisków. Usiądź
 
 | Nr | Krok w goglach | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres aplikacji. Pod przyciskiem „Wejdź do VR” jest ramka „Do raportu z testu”. Przepisz jej pierwszy wiersz. Jeśli niżej są już wiersze z liczbami, przepisz te, które zaczynają się od „Scena testowa:” i „Scena 1:”. | Pierwszy wiersz: „wydanie v0.4” i siedem znaków. Wiersze z liczbami, jeśli są, to pomiary z poprzedniego testu. | czeka na raport |
-| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Przy tablicy „Zanim zaczniesz” naciśnij spust. Zostań w scenie 30 s. Potem wybierz przycisk „Wróć do ekranu startowego” i przepisz z ramki górny wiersz z liczbami. | Wiersz ma postać „Scena testowa: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. | czeka na raport |
-| 3 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Trzymaj kontrolery tam, gdzie chcesz mieć dźwignie, i naciśnij spust. Słuchając lektora, rozejrzyj się w lewo i w prawo, a potem spójrz w dół. | Kabina jest wokół ciebie ze wszystkich stron, jej podłoga jest na wysokości prawdziwej podłogi, a horyzont stoi nieruchomo. Ramy okien po bokach nie migają, ani przy nieruchomej głowie, ani w ruchu. W dole, przy sekcjach na placu, stoją i chodzą ludzie w żółtych kaskach. Słychać stukanie młotów i szum maszyn. Jeśli użyjesz przycisku Meta, napisz po co. | czeka na raport |
-| 4 | Wypróbuj trzy dźwignie. Po krótkim ściemnieniu sekcja wisi na haku. Spójrz w dół przez okno między pulpitami. | Po lewej stronie sekcji stoi sygnalista z pomarańczowymi tarczami i pokazuje rękami w prawo. Od niego w prawo biegnie po ziemi rząd żółtych strzałek. Bez pomocy wiesz, dokąd prowadzić sekcję. | czeka na raport |
-| 5 | Trzymaj OBRÓT w prawo i prowadź sekcję wzdłuż strzałek. | W połowie drogi obraz mrugnie, krócej niż w poprzednim teście. Odgłosy pracy cichną, ludzie odchodzą od pracy i zbierają się w grupach, z oddali słychać syrenę. Oceń mrugnięcie: przeszkadza albo nie przeszkadza. | czeka na raport |
-| 6 | Doprowadź sekcję nad żółtą ramę na pochylni, tam gdzie kończy się rząd strzałek. Poczekaj, aż lektor powie „…i zatrzymaj żuraw”, i posłuchaj jeszcze ok. 10 s. Potem opuść sekcję dźwignią HAK i puść dźwignie. | Po słowach lektora z lewej strony, od bramy, dochodzi cichy głos z głośników; nie da się w nim zrozumieć żadnego słowa. Gdy sekcja siada: nad nią wyskakuje duży zielony znak „✓”, rama robi się zielona, słychać uderzenie i dwa tony, kontrolery drżą, a nad progiem okna stoi zielony napis „Sekcja leży na podporach.” Jeśli nie zdążysz w 75 s, scena kładzie sekcję sama. | czeka na raport |
-| 7 | Po ściemnieniu żuraw stoi zwrócony w stronę bramy. Przez ok. 45 s patrz przed siebie i w dół. Niczego nie musisz robić. | Drogą w stronę bramy idzie pochód. Z boków dochodzą do niego ludzie, a na placu przed bramą, w oddali, rośnie tłum. Słychać kroki i gwar. Obraz nie szarpie. | czeka na raport |
-| 8 | Przeczytaj planszę końcową. Potem wybierz „Dalej”. | Plansza stoi przed tobą na wysokości oczu i czytasz ją bez zadzierania głowy. Oceń wysokość: dobrze, za wysoko albo za nisko. Każda wypowiedź lektora w scenie miała napisy. | czeka na raport |
-| 9 | Z ramki „Do raportu z testu” przepisz górny wiersz z liczbami i, z drobnego wiersza pod nim, słowa po „brzegi obrazu:”. | Wiersz ma postać „Scena 1: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. „brzegi obrazu: pełna rozdzielczość”. | czeka na raport |
-| 10 | Oceń nudności w skali 0–3, gdzie 0 to brak, a 3 to silne. Zapisz komunikaty błędów, jeśli były. | Nudności 0 albo 1. Bez komunikatów błędów. | czeka na raport |
+| 1 | Otwórz adres aplikacji. Pod przyciskiem „Wejdź do VR” jest ramka „Do raportu z testu”. Przepisz jej pierwszy wiersz. Jeśli niżej są już wiersze z liczbami, przepisz te, które zaczynają się od „Scena testowa:” i „Scena 1:”. | Pierwszy wiersz: „wydanie v0.4” i siedem znaków. Wiersze z liczbami, jeśli są, to pomiary z poprzedniego testu. | Pierwszy wiersz ramki: „brak”. Liczby sprzed testu: „brak”. Ramka była w oknie przeglądarki gogli poniżej dolnej krawędzi (D-57). |
+| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Przy tablicy „Zanim zaczniesz” naciśnij spust. Zostań w scenie 30 s. Potem wybierz przycisk „Wróć do ekranu startowego” i przepisz z ramki górny wiersz z liczbami. | Wiersz ma postać „Scena testowa: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. | „brak” |
+| 3 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Trzymaj kontrolery tam, gdzie chcesz mieć dźwignie, i naciśnij spust. Słuchając lektora, rozejrzyj się w lewo i w prawo, a potem spójrz w dół. | Kabina jest wokół ciebie ze wszystkich stron, jej podłoga jest na wysokości prawdziwej podłogi, a horyzont stoi nieruchomo. Ramy okien po bokach nie migają, ani przy nieruchomej głowie, ani w ruchu. W dole, przy sekcjach na placu, stoją i chodzą ludzie w żółtych kaskach. Słychać stukanie młotów i szum maszyn. Jeśli użyjesz przycisku Meta, napisz po co. | Siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy: T. Ramy okien po bokach migają: N. W dole widać ludzi przy pracy: T. Przycisk Meta: N. |
+| 4 | Wypróbuj trzy dźwignie. Po krótkim ściemnieniu sekcja wisi na haku. Spójrz w dół przez okno między pulpitami. | Po lewej stronie sekcji stoi sygnalista z pomarańczowymi tarczami i pokazuje rękami w prawo. Od niego w prawo biegnie po ziemi rząd żółtych strzałek. Bez pomocy wiesz, dokąd prowadzić sekcję. | Rozumiem bez pomocy, jak chwycić dźwignie i co robi każda z nich: T. Sygnalista i strzałki, bez pomocy wiem, dokąd prowadzić sekcję: T. |
+| 5 | Trzymaj OBRÓT w prawo i prowadź sekcję wzdłuż strzałek. | W połowie drogi obraz mrugnie, krócej niż w poprzednim teście. Odgłosy pracy cichną, ludzie odchodzą od pracy i zbierają się w grupach, z oddali słychać syrenę. Oceń mrugnięcie: przeszkadza albo nie przeszkadza. | Mrugnięcie: „przeszkadza”. Słyszę, jak cichną odgłosy pracy, a potem syrenę z oddali: T. Ludzie zbierają się w grupach: T. |
+| 6 | Doprowadź sekcję nad żółtą ramę na pochylni, tam gdzie kończy się rząd strzałek. Poczekaj, aż lektor powie „…i zatrzymaj żuraw”, i posłuchaj jeszcze ok. 10 s. Potem opuść sekcję dźwignią HAK i puść dźwignie. | Po słowach lektora z lewej strony, od bramy, dochodzi cichy głos z głośników; nie da się w nim zrozumieć żadnego słowa. Gdy sekcja siada: nad nią wyskakuje duży zielony znak „✓”, rama robi się zielona, słychać uderzenie i dwa tony, kontrolery drżą, a nad progiem okna stoi zielony napis „Sekcja leży na podporach.” Jeśli nie zdążysz w 75 s, scena kładzie sekcję sama. | Głos z głośników: „słyszę bez słów”. Sekcję odłożyłem: „sam”. Zauważyłem potwierdzenie odłożenia: T. Ładunek daje się przenieść i odłożyć, a gdy nie wychodzi, scena pomaga: T. |
+| 7 | Po ściemnieniu żuraw stoi zwrócony w stronę bramy. Przez ok. 45 s patrz przed siebie i w dół. Niczego nie musisz robić. | Drogą w stronę bramy idzie pochód. Z boków dochodzą do niego ludzie, a na placu przed bramą, w oddali, rośnie tłum. Słychać kroki i gwar. Obraz nie szarpie. | Widzę pochód idący w stronę bramy: T. Słychać kroki i gwar: T. |
+| 8 | Przeczytaj planszę końcową. Potem wybierz „Dalej”. | Plansza stoi przed tobą na wysokości oczu i czytasz ją bez zadzierania głowy. Oceń wysokość: dobrze, za wysoko albo za nisko. Każda wypowiedź lektora w scenie miała napisy. | Plansza końcowa stoi: „dobrze”. Lektor i plansza zgodne co do słowa, wszystko ma napisy: T. |
+| 9 | Z ramki „Do raportu z testu” przepisz górny wiersz z liczbami i, z drobnego wiersza pod nim, słowa po „brzegi obrazu:”. | Wiersz ma postać „Scena 1: średnio … kl./s · 1% najgorszych … · … Hz”. Średnio co najmniej 72 kl./s. „brzegi obrazu: pełna rozdzielczość”. | W raporcie trzy wiersze: „Scena 1: srednio 89,9”, „1% najgorszych 68,3”, „rysowanie do 27”. Częstotliwości odświeżania i słów po „brzegi obrazu:” raport nie podaje. |
+| 10 | Oceń nudności w skali 0–3, gdzie 0 to brak, a 3 to silne. Zapisz komunikaty błędów, jeśli były. | Nudności 0 albo 1. Bez komunikatów błędów. | Nudności: 0. Przez całą scenę nie mam nudności i obraz nie szarpie: T. Komunikaty błędów: brak. Uwagi: brak. |
 
 Wygląd ludzi, trasa pochodu i dźwięki tła są w wersji roboczej: postacie z prostych brył, dźwięk syntetyzowany. Po zmianie etapu obraz ciemnieje na chwilę; tak ma być.
 
 Ten test jest pełnym przejściem sceny 1. Raport odpowiada dodatkowo TAK albo NIE na siedem punktów listy „Test odbioru sceny 1” z `03_SCENY.md`; wyniki wpiszę do tabeli niżej. Jeśli wszystkie punkty mają TAK, a scena 1 ma średnio co najmniej 72 kl./s i 1% najgorszych co najmniej 60, K2 jest zaliczony (T26, T27).
 
+Raport ma układ formularza, który wysłałem studentowi 28 grudnia 2026 r. o 16.02, gdy poprosił o instrukcję krok po kroku i szablon do uzupełnienia. Punkty formularza odpowiadają krokom tabeli. Ta wymiana nie była cyklem: niczego nie zmieniłem w repozytorium ani we wdrożonej stronie.
+
+**Raport studenta z 28 grudnia 2026 r., godz. 17.20**, wydanie v0.4, commit `be1e799`:
+
+- Czas studenta zużyty do tej pory: pole puste. Ostatnia znana wartość to 0:30 z 26 grudnia.
+- Liczby sceny 1: średnio 89,9 kl./s, 1% najgorszych 68,3, „rysowanie do 27”. Taki układ słów ma wiersz „Pomiar sceny” na planszy końcowej, więc student przepisał je w goglach. Częstotliwości odświeżania raport nie podaje.
+- Wiersz wydania i liczby sceny testowej: „brak”.
+- Komunikaty błędów: brak. Nudności: 0. Przycisku Meta student nie użył.
+
+**Wynik K2: zaliczony 28 grudnia 2026 r. Commit punktu kontrolnego: `be1e799`** (wydanie v0.4, które student testował). Warunek z `docs/PLAN.md` to zadania T26 i T27.
+
+- T26: student przeszedł scenę 1 od ekranu startowego do planszy końcowej bez pomocy z zewnątrz i sam odłożył sekcję. Wszystkie siedem punktów listy „Test odbioru sceny 1” ma odpowiedź T; tabela jest niżej.
+- T27: średnio 89,9 kl./s przy wymaganych 72 i 1% najgorszych 68,3 przy wymaganych 60. Wywołań rysowania najwyżej 27 przy limicie 100.
+- Tag `k2`: środowisko wykonawcy nie może wysłać tagu, tak jak przy `k1`. Według `05_PROTOKOL_PRACY.md` podaję więc skrót commita, a tag zakłada student.
+- Mimo zaliczenia jedna uwaga zostaje otwarta: mrugnięcie w połowie drogi „przeszkadza”. Poprawka: D-59.
+
+**Wynik K0: nadal niepotwierdzony, bez tagu `k0`.** Brakuje jednej liczby: średniej liczby klatek w scenie testowej. Scena 1 jest cięższa od testowej i ma 89,9 kl./s, więc kłopotu z płynnością się nie spodziewam. Warunek z planu mówi jednak o pomiarze sceny testowej i nie zastępuję go domysłem. Przyczyna leżała po mojej stronie: ramka z liczbami była w oknie przeglądarki gogli poniżej dolnej krawędzi, a tablica pomiaru w scenie testowej stała z boku (D-57). Liczbę zbiera pierwszy krok następnego testu.
+
+Co poprawiłem po tym raporcie:
+
+| Uwaga | Poprawka | Decyzja |
+| --- | --- | --- |
+| Wiersz wydania i wcześniejsze liczby: „brak” | Ramka „Do raportu z testu” stoi u góry strony, obok tytułu, i ma tabelę z jednym wierszem na scenę. Po scenie strona staje przewinięta do góry. | D-57 |
+| Liczby sceny testowej: „brak” | Liczby stoją w jednym wierszu pod tablicą główną, na wprost gracza. | D-57 |
+| Mrugnięcie w połowie drogi „przeszkadza”, drugi raz | Przygasa tylko świat za oknami; kabina, dźwignie i napisy zostają widoczne. | D-59 |
+| Czas studenta: pole puste | Formularz następnego raportu ma to pole na początku, z przykładem zapisu. | – |
+| Głos z głośników: „słyszę bez słów” | Bez zmiany; tak ma być. | D-56 |
+| Pozostałe punkty: T | Bez zmiany. | – |
+
 ### K2: lista „Test odbioru sceny 1” z `03_SCENY.md`
 
 | Punkt listy | Wynik |
 | --- | --- |
-| Po wejściu siedzę w kabinie, podłoga jest pod stopami, horyzont stoi nieruchomo. | test z 26 grudnia 2026 r.: podłoga TAK, horyzont TAK; pole „Kabina wokół mnie” bez wyboru; boki kabiny migały (poprawka D-47). Pytanie wraca w pierwszej części K2. |
-| Rozumiem bez pomocy, jak chwycić dźwignie i co robi każda z nich. | TAK: chwyt bez pomocy (25 grudnia 2026 r.) i trzy trafne opisy dźwigni własnymi słowami (26 grudnia 2026 r.) |
-| Ładunek daje się przenieść i odłożyć. Gdy mi nie wychodzi, scena pomaga i idzie dalej. | przeniesienie i odłożenie: TAK, „sam” (26 grudnia 2026 r.). Podpowiedź po kilkunastu sekundach: TAK. Dokończenia przez scenę test nie pokazał; sprawdzone w emulatorze. |
-| Słyszę, jak cichną odgłosy pracy, a potem syrenę z oddali. | syrena: „dobra” (26 grudnia 2026 r.). Odgłosy pracy i ich wyciszenie są w wydaniu v0.4, do testu w pierwszej części K2. |
-| Widzę pochód idący w stronę bramy. | pochód jest w wydaniu v0.4, do testu w pierwszej części K2 |
-| Lektor i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | dane zgodne według kontroli automatycznej; napisy lektora czytelne: TAK, plansza czytelna: TAK (26 grudnia 2026 r.) |
-| Przez całą scenę nie mam nudności i obraz nie szarpie. | nudności 0 po całej scenie w wydaniu v0.3 (26 grudnia 2026 r.). Liczb płynności brak; scena z ludźmi do testu w pierwszej części K2. |
+| Po wejściu siedzę w kabinie, podłoga jest pod stopami, horyzont stoi nieruchomo. | TAK (28 grudnia 2026 r.). Ramy okien po bokach już nie migają. |
+| Rozumiem bez pomocy, jak chwycić dźwignie i co robi każda z nich. | TAK (28 grudnia 2026 r.). Wcześniej: chwyt bez pomocy (25 grudnia) i trzy trafne opisy dźwigni własnymi słowami (26 grudnia). |
+| Ładunek daje się przenieść i odłożyć. Gdy mi nie wychodzi, scena pomaga i idzie dalej. | TAK (28 grudnia 2026 r.). Sekcję student odłożył sam, bez pomocy sceny; dokończenie przez scenę po 75 s sprawdzone w emulatorze. |
+| Słyszę, jak cichną odgłosy pracy, a potem syrenę z oddali. | TAK (28 grudnia 2026 r.) |
+| Widzę pochód idący w stronę bramy. | TAK (28 grudnia 2026 r.); słychać kroki i gwar |
+| Lektor i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | TAK (28 grudnia 2026 r.). Zgodność znak po znaku potwierdza też kontrola automatyczna. |
+| Przez całą scenę nie mam nudności i obraz nie szarpie. | TAK (28 grudnia 2026 r.): nudności 0, średnio 89,9 kl./s, 1% najgorszych 68,3 |
+
+Wynik: siedem punktów z siedmiu ma odpowiedź TAK, w wydaniu v0.4.
+
+### K3, część pierwsza: przestrzeń sceny 2, światło zmierzchu, tłum (T28–T30), liczba brakująca do K0, zmiana etapu w połowie drogi
+
+Test do 10 minut, wydanie v0.5. Adres aplikacji bez żadnych dopisków.
+
+| Nr | Krok w goglach | Oczekiwany wynik | Wynik |
+| --- | --- | --- | --- |
+| 1 | Otwórz adres aplikacji. U góry strony, po prawej stronie tytułu, jest ramka „Do raportu z testu”. | W ramce stoi „wydanie v0.5” i tabela z wierszami „Scena 1”, „Scena 2” i „Scena testowa”. Widać ją bez przewijania. | czeka na raport |
+| 2 | Wybierz kartę „Scena testowa” i naciśnij „Wejdź do VR”. Przy tablicy „Zanim zaczniesz” naciśnij spust. Zostań w scenie 30 s i spójrz pod tablicę. Potem wskaż przycisk „Wróć do ekranu startowego” i naciśnij spust. | Po 10 s pod tablicą stoi wiersz „Do raportu: średnio … kl./s · 1% najgorszych … · … Hz”. Po wyjściu te same liczby są w tabeli, w wierszu „Scena testowa”. Średnio co najmniej 72 kl./s. | czeka na raport |
+| 3 | Wybierz kartę „Scena 2” i naciśnij „Wejdź do VR”. Stań albo usiądź, patrz prosto przed siebie i naciśnij spust. Przez minutę rozglądaj się: przed siebie, w prawo, w górę, za siebie. | Stoisz ok. 5 m przed zamkniętą bramą z prętów. Na bramie jest wianek kolorowych żarówek, za bramą stoją stoczniowcy w kaskach. Dookoła stoją ludzie; najbliżsi ok. 2 m od ciebie, nikt nie stoi w twoim miejscu. Po prawej jest budynek z dwiema jasnymi płytami, na których nie da się niczego przeczytać, a obok słup z dwoma głośnikami. Jest wieczór: granatowe niebo, ciepłe światło lamp. Nic nie błyska, obraz nie szarpie. | czeka na raport |
+| 4 | Spójrz w dół przed siebie, na pulpit „Podgląd sceny 2”. Wskaż przycisk „Wróć do ekranu startowego” i naciśnij spust. | Na pulpicie stoi wiersz „Do raportu:” z liczbami. Po wyjściu tabela ma liczby w wierszu „Scena 2”. Średnio co najmniej 72 kl./s. | czeka na raport |
+| 5 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Naciśnij spust, wypróbuj trzy dźwignie, a potem trzymaj OBRÓT w prawo i prowadź sekcję wzdłuż strzałek. Po zmianie w połowie drogi przytrzymaj przez sekundę przycisk B albo Y i wybierz „Wróć do ekranu startowego”. | W połowie drogi świat za oknami przygasa na niecałą sekundę. Kabina, dźwignie i napisy są przez cały czas widoczne. Oceń: przeszkadza albo nie przeszkadza. | czeka na raport |
+| 6 | Przepisz z tabeli na stronie liczby z wierszy „Scena testowa” i „Scena 2”. Oceń nudności w skali 0–3. Zapisz komunikaty błędów, jeśli były. | Nudności 0 albo 1. Bez komunikatów błędów. | czeka na raport |
+
+Scena 2 jest podglądem: nie ma w niej jeszcze lektora, rozmów, paczki ani dźwięku, a na bramie brakuje kwiatów i dwóch ram. Postacie są z prostych brył.
+
+Po tym teście: jeśli scena testowa ma średnio co najmniej 72 kl./s, K0 jest zaliczony i dostaje tag. Zadania T28–T30 są zaliczone, gdy odpowiedzi w kroku 3 są zgodne z oczekiwanym wynikiem, a scena 2 ma średnio co najmniej 72 kl./s. Punkt K3 zamknie druga część: rozmówcy i paczka (T31, T32).
 
 ### K4: lista „Test odbioru sceny 2” z `03_SCENY.md`
 
 | Punkt listy | Wynik |
 | --- | --- |
-| Stoję w tłumie przed zamkniętą bramą i widzę kwiaty oraz kolorowe żarówki. | scena w budowie |
+| Stoję w tłumie przed zamkniętą bramą i widzę kwiaty oraz kolorowe żarówki. | podgląd w wydaniu v0.5: brama, tłum i żarówki do testu w pierwszej części K3; kwiaty dojdą w zadaniu T38 |
 | Rozumiem bez pomocy, że mam pytać ludzi, i widzę, kogo mogę wskazać. | scena w budowie |
 | Trafiam do stoczniowca przy bramie. Gdy mi nie wychodzi, scena pomaga. | scena w budowie |
 | Słyszę wezwanie przez megafon z kierunku głośników. | scena w budowie |
 | Brat podchodzi, a paczkę daje się podać przez kratę. | scena w budowie |
 | Wszystkie kwestie i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | scena w budowie |
-| Nie mam nudności, a tłum nie powoduje spadku płynności. | scena w budowie |
+| Nie mam nudności, a tłum nie powoduje spadku płynności. | pierwszy pomiar z tłumem w teście pierwszej części K3 |
 
 ### K5: „Definicja ukończenia” z `01_BRIEF.md`
 
 | Punkt definicji | Wynik |
 | --- | --- |
 | Aplikacja działa pod publicznym adresem HTTPS i wchodzi w tryb VR na Quest 3. | potwierdzone w teście K0 24 grudnia 2026 r., kroki 1 i 2 |
-| Scenę 1 i scenę 2 da się przejść od początku do planszy końcowej bez pomocy z zewnątrz. | scena 1: student doszedł do planszy końcowej 26 grudnia 2026 r., w wydaniu v0.3, jeszcze bez ludzi i odgłosów stoczni; scena 2 w budowie |
+| Scenę 1 i scenę 2 da się przejść od początku do planszy końcowej bez pomocy z zewnątrz. | scena 1: pełne przejście bez pomocy 28 grudnia 2026 r., w wydaniu v0.4 (K2 zaliczony); scena 2: podgląd bez przebiegu, od wydania v0.5 |
 | Każde zdanie lektora i każda plansza zgadzają się co do słowa z `03_SCENY.md`. | dane zgodne (kontrola automatyczna); scena 1 na ekranie od wydania v0.3, scena 2 od K4 |
 | Plik `docs/FAKTY_UZYTE.md` przypisuje każdy tekst historyczny w aplikacji do identyfikatora faktu. | spełnione dla tekstów w danych aplikacji |
-| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3. | po trzech testach brak liczb z gogli; od wydania v0.4 liczby są widoczne bez trybu diagnostycznego (D-48) |
+| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3. | scena 1: średnio 89,9 kl./s i 1% najgorszych 68,3 (28 grudnia 2026 r., wydanie v0.4); scena 2: pierwszy pomiar w teście pierwszej części K3 |
 | W aplikacji, repozytorium i komunikatach commitów nie pada nazwa asystenta AI, który buduje tę wersję, ani jego producenta. | patrz kontrola neutralności; nazwę repozytorium zespół zmienił 24 grudnia 2026 r. (Z-01) |
 | Repozytorium ma strukturę z `04_WYMAGANIA_TECHNICZNE.md` i komplet plików w `docs/`. | struktura zgodna; `docs/PRZENOSZENIE.md` powstanie przy K5 |
 | Wersja do oceny jest oznaczona tagiem `v-ocena`. | przy K5 |

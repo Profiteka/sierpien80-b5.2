@@ -7,7 +7,7 @@ Każdy tekst historyczny, który aplikacja pokazuje albo odtwarza, z przypisanie
 - Kolumna „Widoczne od” podaje punkt kontrolny, od którego gracz widzi albo słyszy tekst. Teksty sceny 1 gracz widzi i słyszy od wydania v0.3, czyli od drugiej części punktu K1: lektor, napisy i plansza weszły wcześniej, niż zakładał plan. Teksty sceny 2 są w danych aplikacji i pojawią się na ekranie w punkcie K4.
 - Przypisanie pojedynczych punktów plansz do faktów jest analizą wykonawcy. Podstawę całej planszy podaje `03_SCENY.md` i jest ona powtórzona pod każdą tabelą plansz.
 
-Stan: po cyklu 4 (poprawki po teście drugiej części K1 i pierwsza część punktu K2), 26 grudnia 2026 r. W tym cyklu nie doszedł żaden tekst o historii; doszły obraz i dźwięk opisane w części „Scena 1: obraz i dźwięk”.
+Stan: po cyklu 5 (poprawki po teście pierwszej części K2 i pierwsza część punktu K3), 28 grudnia 2026 r. W tym cyklu nie doszedł żaden tekst o historii; doszedł obraz sceny 2 opisany w części „Scena 2: obraz”.
 
 ## Ekran startowy
 
@@ -63,6 +63,22 @@ Od wydania v0.4 scena pokazuje i daje słyszeć to, o czym mówi lektor. Te elem
 
 W scenie nie ma hymnu ani żadnej melodii, transparentów, flag, znaków ani postaci wyróżnionych z tłumu.
 
+## Scena 2: obraz
+
+Od wydania v0.5 scenę 2 można obejrzeć jako podgląd: przestrzeń, światło i tłum, bez kwestii i bez dźwięku. Elementy obrazu, które niosą treść historyczną, mają przypisanie jak w scenie 1. Żaden z nich nie dodaje informacji spoza karty faktów.
+
+| Element | Fakt albo „fikcja” | Widoczne od |
+| --- | --- | --- |
+| Zamknięta brama nr 2 z tłumem przed nią | F2-07: pod bramami zbierały się rodziny strajkujących i mieszkańcy miasta. Wymiary i wygląd bramy według `03_SCENY.md`, układ poglądowy (K-04, K-18, K-20 w `docs/DO_KONSULTANTA.md`) | K3, wydanie v0.5 |
+| 290 postaci przed bramą | F2-03 i F2-07. Scena nie pokazuje liczb z meldunków; liczba postaci wynika z wymagania `03_SCENY.md` (150–300). Wygląd postaci: stylizacja (K-19) | K3, wydanie v0.5 |
+| Stoczniowcy w kaskach i kombinezonach za bramą | wymóg `03_SCENY.md`; wygląd umowny (K-04, K-07) | K3, wydanie v0.5 |
+| Wianek z kolorowych żarówek na bramie | F2-06 | K3, wydanie v0.5 |
+| Biuro przepustek po prawej stronie bramy i dwie jasne płyty z nieczytelnymi liniami | F2-10: tablice umieszczono na zewnątrz, przy biurze przepustek przy bramie nr 2. Płyty nie mają treści i nie odtwarzają wyglądu eksponatu, zgodnie z zakazem z karty faktów. Wygląd budynku umowny (K-12) | K3, wydanie v0.5 |
+| Głośniki tubowe na słupie | F2-02: nazwiska wyczytywano przez megafony. Miejsce i wygląd umowne (K-10) | K3, wydanie v0.5 |
+| Pora: zmierzch, granatowe niebo, światło lamp | wybór inscenizacyjny z `03_SCENY.md` (K-03); oświetlenie umowne (K-18) | K3, wydanie v0.5 |
+
+W podglądzie nie ma jeszcze kwiatów ani dwóch ram na bramie (F2-06, F2-07); dojdą przed pełnym przejściem sceny. Nie ma flag, transparentów, napisów, twarzy ani brył, których sylwetka przypominałaby krzyż.
+
 ## Scena 2: kwestie
 
 | Etap i kwestia | Kto mówi | Dokładny tekst | Fakt albo „fikcja” | Widoczne od |
@@ -103,6 +119,8 @@ Od wydania v0.2 należą do nich teksty w kabinie sceny 1: tabliczki dźwigni �
 Od wydania v0.3 dochodzą: tablica „Zanim zaczniesz” z trzema krokami przed sceną, podpowiedzi ruchu w scenie 1 (na przykład „OBRÓT w prawo” i „Przenieś sekcję nad żółtą ramę na pochylni.”), potwierdzenie „Sekcja leży na podporach.”, ramka „Do raportu z testu” na ekranie startowym oraz wiersze pomiaru w scenie testowej i na planszy końcowej w trybie diagnostycznym. Żaden z tych tekstów nie jest zdaniem o historii.
 
 Od wydania v0.4 dochodzą: dopisek na karcie sceny 1 „wersja robocza: wygląd i dźwięk w dopracowaniu”, wiersz „wydanie … · …” w ramce „Do raportu z testu” oraz dopisek „brzegi obrazu: pełna rozdzielczość” albo „obniżona rozdzielczość” w wierszu szczegółów. One też mówią tylko o obsłudze i o pomiarze.
+
+Od wydania v0.5 dochodzą: dopisek na karcie sceny 2 „podgląd przestrzeni i tłumu”, nagłówki tabeli w ramce „Do raportu z testu”, wiersz „Do raportu:” w scenie testowej, trzy kroki tablicy „Zanim zaczniesz” przed sceną 2 oraz pulpit „Podgląd sceny 2” z opisem „Brama jest przed tobą. Rozejrzyj się, obracając się w miejscu.” i przyciskiem „Wróć do ekranu startowego”. Żaden z tych tekstów nie jest zdaniem o historii. Dopisek „wersja robocza: wygląd i dźwięk w dopracowaniu” zniknął z karty sceny 1.
 
 ## Czego w aplikacji nie ma
 

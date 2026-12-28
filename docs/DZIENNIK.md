@@ -298,3 +298,79 @@ Scena 1 ma tym samym wszystkie etapy z `03_SCENY.md`. Test tego cyklu jest jej p
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
 
 **Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s, i tag `k2`, jeśli test potwierdzi listę „Test odbioru sceny 1” i płynność sceny 1. Potem pierwsza część K3: przestrzeń sceny 2 z brył, światło zmierzchu i tłum (T28–T30).
+
+## Między cyklami, 28 grudnia 2026 r.: instrukcja testu krok po kroku
+
+28 grudnia o 16.02 student poprosił o opis testu krok po kroku i o szablon raportu do uzupełnienia. Odpowiedziałem instrukcją, w której każdy krok to jedna czynność nazwana słowami z ekranu, i formularzem, w którym każde pole to T, N, liczba albo jedno z podanych słów. Niczego nie zmieniłem w repozytorium ani we wdrożonej stronie, więc nie liczę tej wymiany jako cyklu. Raport z 17.20 jest wypełnionym formularzem. Wniosek na następne cykle: blok TEST DLA STUDENTA i formularz w bloku NASTĘPNY PROMPT mają tę samą, prostą postać.
+
+## Cykl 5, 28 grudnia 2026 r.: raport z testu pierwszej części K2, poprawki, pierwsza część punktu K3
+
+**Stan po cyklu:** wydanie v0.5. K2 jest zaliczony; commit tego punktu jest zapisany niżej, a tag `k2` zakłada student. K0 jest nadal niepotwierdzony, bo czwarty raport też nie podał liczby klatek ze sceny testowej; tagu `k0` nie ma. K3 w toku: podgląd sceny 2 z przestrzenią, światłem i tłumem czeka na test w goglach.
+
+**Raport studenta z testu pierwszej części K2 (28 grudnia, 17.20), wydanie v0.4:**
+
+- Scena 1 przeszła w całości: wszystkie siedem punktów listy „Test odbioru sceny 1” ma odpowiedź T. Sekcję student odłożył sam i zauważył potwierdzenie.
+- Liczby z planszy końcowej: średnio 89,9 kl./s, 1% najgorszych 68,3, „rysowanie do 27”.
+- Ramy okien po bokach już nie migają. Sygnalista i strzałki są zrozumiałe bez pomocy. Plansza końcowa stoi „dobrze”. Głos z głośników: „słyszę bez słów”.
+- Mrugnięcie obrazu w połowie drogi: „przeszkadza”, drugi raz.
+- Wiersz wydania, wcześniejsze liczby i liczby sceny testowej: „brak”. Pole czasu studenta puste.
+- Nudności 0, komunikatów błędów brak, przycisk Meta nieużyty.
+
+Wyniki krok po kroku, ocena zadań oraz punktów K0 i K2 są w `docs/TESTY.md`.
+
+**Poprawione po raporcie:**
+
+- Liczby do raportu stoją tam, gdzie tester patrzy: tabela w ramce „Do raportu z testu” u góry ekranu startowego i wiersz pod tablicą główną sceny testowej. Po scenie strona staje przewinięta do góry. Pomiar zapisuje się też przy „Dalej” i „Jeszcze raz”, a pomiary starszych wydań zostają w tabeli (D-57).
+- Zmiana etapu w połowie drogi: przygasa tylko świat za oknami kabiny; kabina, dźwignie i napisy zostają widoczne (D-59).
+
+**Zrobione z punktu K3, zadania T28, T29 i T30:**
+
+- Scena 2 jest dostępna jako podgląd, z dopiskiem na karcie, pulpitem z pomiarem i przyciskiem powrotu. „Dalej” po scenie 1 otwiera ten podgląd (D-58).
+- Przestrzeń z brył: brama z prętów między słupami z latarniami, mur, biuro przepustek z dwiema płytami z samych kresek, słup z głośnikami tubowymi, wianek kolorowych żarówek, sylwetki stoczni i miasta w tle. Wymiary i położenia są w `content/scena2-uklad.json` (D-60).
+- Światło zmierzchu zapisane w wierzchołkach: niebo, łuna i 11 lamp, do tego poświaty lamp i granatowe niebo. Całe otoczenie to jedno wywołanie rysowania i nic nie zmienia się w czasie (D-61).
+- Tłum instancjami: 290 postaci przed bramą, kobiety i mężczyźni z własnymi kolorami ubrań, i 20 stoczniowców za bramą; trzy wywołania rysowania na oko (D-62).
+- Miejsca dwunastu rozmówców, wolne pasy widoczności i wolne przejście do kraty są już w danych (D-63). Gracz siedzący patrzy z wysokości stojącego człowieka (D-64).
+
+**Decyzje:** D-57–D-65 i dopiski do D-13, D-14, D-21, D-39, D-41, D-48, D-50 i D-53. Nowe pytania do konsultanta: K-18, K-19 i K-20; K-04, K-07, K-10 i K-12 uzupełnione o stan sceny 2.
+
+**Poprawione po własnych kontrolach w trakcie cyklu:**
+
+- Nakładka diagnostyczna zasłaniała na ekranie startowym przycisk „Wejdź do VR”, a po przesunięciu przycisk podglądu. Jest teraz blokiem pod stroną (D-57).
+- Wiersz pomiaru na pulpicie sceny 2 łamał się w połowie liczb.
+- Najbliższe postacie stały 1,3–1,8 m od gracza. Miejsca rozmówców są teraz w danych, 2,3–4,1 m od gracza (D-63).
+- Światło było płaskie, a lampy wyglądały jak jasne klocki. Doszły poświaty i ciemniejsze niebo (D-61).
+- Maszt statku w tle i słup głośników przypominały z daleka krzyż. Obie bryły mają nowy kształt (D-65).
+
+**Sprawdzone bez gogli, po ostatniej zmianie kodu:** kontrola tekstów zgodna (4703 znaki), budowanie i formatowanie każdego z czterech commitów kodu osobno, zbudowana strona w podkatalogu (48 z 48), scena testowa (3 z 3), scena 1 z dźwigniami i „Dalej” (13 z 14; czternasty warunek zawiódł z winy automatu), scena 1 bez ruchu gracza z „Dalej” i przerwaniem sceny 2 (13 z 13), sześć adresów z `?skip=` (6 z 6), scena 2 na stojąco i na siedząco, podgląd sceny 2 bez gogli, rachunek rozstawienia tłumu, neutralność nazw. Do `docs/TESTY.md` dopisałem też kontrolę wdrożonej strony po cyklu 4 (47 z 47 plików, 40 z 40 kontroli).
+
+**Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 0/6. Cała scena 2 powstaje w kodzie: bryły, światło w wierzchołkach, postacie.
+
+**Czas studenta:** nieznany; raport z 28 grudnia zostawił to pole puste. Ostatnia wartość: 0:30 z 26 grudnia. Limit dla K0: 0:45, dla K2: 2:45, dla K3: 3:30.
+
+**Punkt kontrolny K2:** commit `be1e799`, wydanie v0.4. Środowisko wykonawcy nie może wysłać tagu, więc zgodnie z `05_PROTOKOL_PRACY.md` zapisuję skrót commita tego punktu, a tag `k2` zakłada na nim student. Tag `k1` na commicie `b35baaa` student założył 26 grudnia 2026 r.
+
+**Commity cyklu:**
+
+| Skrót | Opis |
+| --- | --- |
+| `322d5b7` | Silnik: trzy sylwetki postaci, własne kolory ubrań i kołysanie stojących, przemalowanie brył, wspólne wyszukiwanie tła sceny |
+| `db92b64` | Scena 1: przy wejściu w etap S1-3 przygasa tylko świat za oknami kabiny |
+| `5d2ff67` | Liczby do raportu: tabela u góry ekranu startowego, wiersz pod tablicą sceny testowej, pomiar zapisywany także przy „Dalej”; wydanie v0.5 |
+| `dab8a14` | Scena 2: podgląd przestrzeni z brył, światło zmierzchu zapisane w wierzchołkach, tłum rysowany instancjami |
+| ten commit | Dokumenty cyklu 5: wyniki testu pierwszej części K2, decyzje D-57–D-65, plan, dziennik, rejestry |
+
+**Otwarte sprawy:**
+
+- Średnia liczba klatek w scenie testowej, potrzebna do zaliczenia K0.
+- Pierwszy pomiar sceny 2 w goglach: 310 postaci, światło w wierzchołkach, poświaty. Gdy średnia spadnie poniżej 72 kl./s, zmniejszam liczbę postaci w danych.
+- Czy przygaszenie świata za oknami przeszkadza mniej niż wygaszenie całego obrazu. To złagodzenie zasady z `03_SCENY.md` w jednym miejscu, opisane w D-59.
+- Czy proporcje bramy, odległość ludzi i światło wieczoru wyglądają naturalnie i czy kołysanie postaci nie męczy.
+- Własne kolory ubrań i kołysanie liczy program wierzchołków, a gogle rysują oba oczy naraz. Emulator tego trybu nie używa. Chód w scenie 1, zrobiony tym samym sposobem, test z 28 grudnia potwierdził; nowe atrybuty potwierdzi dopiero test sceny 2.
+- Czas studenta od 26 grudnia.
+- Znane ograniczenie z D-54, czyli ludzie idący do pochodu po prostej: bez zmian.
+- Odpowiedź o przerwach między zdaniami jest w `UZUPELNIENIA.md` tej wersji. Przekazanie jej drugiej wersji należy do studenta.
+- Dłuższe przerwy między zdaniami a krótkie kwestie postaci w scenie 2 (D-38).
+- Przeglądarka gogli a zdarzenie `reset` (D-37) i śledzenie dłoni: nadal nietestowane.
+- Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
+
+**Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s. Potem druga część K3: dwunastu rozmówców wskazywanych promieniem i spustem (T31) oraz paczka w dłoni i krata bramy (T32).

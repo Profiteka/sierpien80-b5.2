@@ -4,7 +4,7 @@ Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.m
 
 ## Stan limitów
 
-Stan na 26 grudnia 2026 r., po cyklu 4 (pierwsza część punktu K2). Żaden zasób nie został jeszcze wygenerowany. Scena 1 w wydaniu v0.4, razem z ludźmi i tłem dźwiękowym, jest zbudowana wyłącznie z brył i dźwięku wytworzonych w kodzie.
+Stan na 28 grudnia 2026 r., po cyklu 5 (pierwsza część punktu K3). Żaden zasób nie został jeszcze wygenerowany. Scena 1 i podgląd sceny 2 w wydaniu v0.5, razem z ludźmi, światłem zmierzchu i tłem dźwiękowym sceny 1, są zbudowane wyłącznie z brył i dźwięku wytworzonych w kodzie.
 
 | Rodzaj | Generator | Wykorzystane | Limit |
 | --- | --- | --- | --- |
@@ -51,7 +51,8 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Tablica podpowiedzi i potwierdzeń na progu okna, w tym samym miejscu co napisy | `src/scenes/scena1/scene1.ts`, `src/engine/text-panel.ts` | T16, T19 |
 | Plansza końcowa sceny z przyciskami | `src/engine/end-board.ts` | T23 |
 | Tablica „Zanim zaczniesz” przed sceną | `src/app/ready-prompt.ts` | T11, T14 |
-| Tablica „Pomiar do raportu” w scenie testowej | `src/scenes/test-scene.ts` | T08 |
+| Wiersz pomiaru „Do raportu:” pod tablicą główną sceny testowej (do wydania v0.4 osobna tablica „Pomiar do raportu”) | `src/scenes/test-scene.ts` | T08 |
+| Tabela pomiarów w ramce „Do raportu z testu” na ekranie startowym | `src/start/start-screen.ts` | T08 |
 | Niebo o świcie: kopuła z gradientem, tarczą słońca i poświatą zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena1/sky.ts` | T12 |
 | Szum silnika obrotu i silnika wciągarki, syntetyzowany w przeglądarce | `src/engine/audio.ts` | T13 |
 | Syrena z oddali, syntetyzowana w przeglądarce: dwa rozstrojone tony, 7 s, panoramowana według położenia żurawia-źródła | `src/engine/audio.ts`, `src/scenes/scena1/scene1.ts` | T21 |
@@ -61,6 +62,15 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Odgłosy pracy stoczni, syntetyzowane w przeglądarce: szum maszyn, uderzenia młota o blachę, nitownica, szlifierka, wiatr | `src/scenes/scena1/soundscape.ts` | T21, T24 |
 | Odległy głos z głośników bez słów, syntetyzowany w przeglądarce: ciąg samogłosek o melodii mowy, w paśmie megafonu, z echem | `src/scenes/scena1/soundscape.ts` | T24 |
 | Kroki i gwar pochodu, syntetyzowane w przeglądarce | `src/scenes/scena1/soundscape.ts` | T22, T24 |
+| Zasłona świata za oknami kabiny: ciemna powłoka, która na chwilę przygasza otoczenie przy wejściu w etap S1-3 | `src/scenes/scena1/veil.ts` | T21 |
+| Otoczenie sceny 2 z brył w jednej siatce: plac, brama z prętów między słupami z latarniami, mur, biuro przepustek, dwie jasne płyty z kreskami, słup z głośnikami tubowymi, latarnie, sylwetki stoczni i miasta w tle | `src/scenes/scena2/place.ts` | T28 |
+| Wianek z 14 kolorowych żarówek na styku skrzydeł bramy, z brył | `src/scenes/scena2/place.ts` | T28, T38 |
+| Światło zmierzchu zapisane w kolorach wierzchołków: niebo, łuna nad stocznią i 11 lamp z danych układu | `src/scenes/scena2/light.ts`, `content/scena2-uklad.json` | T29 |
+| Poświaty lamp i żarówek: nieruchome krążki dodające światło, w jednej siatce | `src/scenes/scena2/halo.ts` | T29 |
+| Niebo o zmierzchu: sfera z gradientem i łuną zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena2/dusk-sky.ts` | T29 |
+| Postacie mieszkańców z brył, bez twarzy: mężczyzna (12 brył) i kobieta (13 brył), każda z własnymi kolorami ubrania; rysowane instancjami, lekkie kołysanie liczone w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena2/crowd.ts` | T30 |
+| Rozstawienie ludzi sceny 2: 290 miejsc przed bramą i 20 za bramą, losowane z ziarna, z miejscami rozmówców i wolnymi pasami widoczności | `src/scenes/scena2/spots.ts`, `content/scena2-uklad.json` | T30, T31 |
+| Pulpit podglądu sceny 2 z wierszem pomiaru i przyciskiem powrotu | `src/scenes/scena2/scene2.ts` | T30 |
 
 ## Pliki z otwartych bibliotek
 
@@ -73,7 +83,7 @@ Nie są zasobami wytworzonymi w projekcie i nie wliczają się do limitów.
 
 ## Plan wykorzystania limitów
 
-Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie widać, czego brakuje scenom z brył. Każdy prompt obrazu i modelu będzie zawierał zastrzeżenie: bez napisów, bez logotypów, bez rozpoznawalnych osób.
+Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie widać, czego brakuje scenom z brył. Po punkcie K2 (28 grudnia 2026 r.): scena 1 z brył przeszła test odbioru i ma w goglach średnio 89,9 kl./s, więc żaden zasób z generatora nie jest potrzebny do działania sceny. Zasoby docelowe zostają na punkt K5 (T42); o wyborze zdecyduje jeszcze test sceny 2. Każdy prompt obrazu i modelu będzie zawierał zastrzeżenie: bez napisów, bez logotypów, bez rozpoznawalnych osób.
 
 | ID | Rodzaj | Co | Wzór | Gdzie w aplikacji | Zadanie |
 | --- | --- | --- | --- | --- | --- |

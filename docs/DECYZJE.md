@@ -125,12 +125,14 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Dlaczego:** wymóg z `03_SCENY.md`. Wygaszenie zasłania też chwilę, w której scena się wczytuje.
 - **Dopisek z 25 grudnia 2026 r., cykl 3:** zmiany etapów w obrębie sceny też idą przez wygaszenie, krótsze: 0,4 s. Opis: D-41.
 - **Dopisek z 26 grudnia 2026 r., cykl 4:** wejście w etap S1-3, które wypada w trakcie obrotu żurawia, ma wygaszenie skrócone do 0,15 s. Opis: D-50.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** przy wejściu w etap S1-3 przygasa tylko świat za oknami kabiny, a kabina zostaje widoczna. Opis: D-59.
 
 ### D-14. Sceny w budowie są widoczne, ale nieaktywne
 
 - **Decyzja:** ekran startowy pokazuje sceny 1 i 2 z dopiskiem „w budowie” do czasu, gdy będą gotowe. Adres z `?scene=1` zaznacza wtedy scenę testową i mówi o tym w komunikacie.
 - **Dlaczego:** tester od początku widzi układ docelowy i nie trafia w pustą scenę.
 - **Dopisek z 25 grudnia 2026 r.:** scena budowana etapami jest dostępna, gdy jest w niej co testować, i ma wtedy na karcie dopisek z zakresem, na przykład „wersja robocza: kabina i dźwignie”. Od wydania v0.2 tak jest ze sceną 1: jest zaznaczona domyślnie, a adres z `?scene=1` ją wybiera. Scena 2 zostaje nieaktywna; adres z `?scene=2` zaznacza scenę 1 i mówi o tym w komunikacie.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** od wydania v0.5 scena 2 jest dostępna jako podgląd, z dopiskiem „podgląd przestrzeni i tłumu” na karcie; adres z `?scene=2` ją wybiera. Opis: D-58. Karta sceny 1 nie ma już dopisku „wersja robocza”: scena przeszła punkt K2.
 
 ### D-15. Podgląd bez gogli tylko w trybie diagnostycznym
 
@@ -148,6 +150,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Decyzja:** tytuł, oznaczenie wersji, wybór sceny i przycisk „Wejdź do VR” są widoczne bez przewijania w oknie 1280 × 670 i w niższym, do 1280 × 600. W mniejszym oknie strona się przewija. Nakładka diagnostyczna ma ograniczoną szerokość, żeby nie zasłaniała tytułu ani kart scen, i używa dołączonej czcionki Lato.
 - **Dlaczego:** osoba w goglach ma trafić w przycisk wejścia bez szukania go na stronie.
 - **Sprawdzone:** pomiar zbudowanej strony, wynik w `docs/TESTY.md`.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** bez przewijania widać też ramkę „Do raportu z testu” z tabelą pomiarów, po prawej stronie tytułu (D-57). Nakładka diagnostyczna jest na ekranie startowym blokiem pod stroną.
 
 ### D-22. Jedna miara wielkości pisma: kąt widzenia z próbki B
 
@@ -231,6 +234,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Nakładka w rogu strony** nie pokazuje już wierszy „wynik”, więc nie sięga kart scen. To zamyka uwagę z cyklu 2.
 - **Zakres:** ramka i tablice są tylko w trybie diagnostycznym. Aplikacja niczego nie wysyła.
 - **Dopisek z 26 grudnia 2026 r., cykl 4:** trzeci raport z gogli też nie podał liczb, bo ramka była widoczna tylko w trybie diagnostycznym. W wydaniach roboczych ramka i liczby w scenach są teraz widoczne zawsze. Opis: D-48.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** czwarty raport bez liczb ze sceny testowej. Ramka stoi teraz u góry strony i ma tabelę, a scena testowa pokazuje liczby pod tablicą główną. W pamięci zostaje 12 wpisów. Opis: D-57.
 
 ### D-48. Liczby do raportu widoczne bez trybu diagnostycznego w wydaniach roboczych
 
@@ -239,6 +243,30 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Zgodność z `04_WYMAGANIA_TECHNICZNE.md`:** wymaganie mówi, co plansza końcowa pokazuje w trybie diagnostycznym, i to zostaje. Wersja do oceny dostanie numer od 1.0; liczby wrócą wtedy wyłącznie do trybu `?debug=1`. Decyduje o tym jedna stała `TEST_BUILD` w `src/config.ts`, liczona z numeru wydania.
 - **Bez zmian:** panel diagnostyczny w scenie, nakładka w rogu strony i podgląd bez gogli działają tylko z `?debug=1`. Oznaczenie wersji jest tylko na ekranie startowym.
 - **Nowość w wierszu szczegółów:** „brzegi obrazu: pełna rozdzielczość” albo „obniżona rozdzielczość” (D-47).
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** ramka pod przyciskiem była w oknie przeglądarki gogli poniżej dolnej krawędzi. Od wydania v0.5 stoi u góry strony. Opis: D-57.
+
+### D-57. Liczby do raportu: tabela u góry ekranu startowego, wiersz pod tablicą sceny testowej
+
+- **Powód:** raport z 28 grudnia 2026 r. jest czwartym bez liczb ze sceny testowej i bez wiersza wydania. Ramka „Do raportu z testu” stała pod przyciskiem „Wejdź do VR”, czyli w oknie przeglądarki gogli (1280 × 670, D-21) poniżej dolnej krawędzi, a tester strony nie przewija. W scenie testowej tablica „Pomiar do raportu” stała z boku tablicy głównej. Liczby sceny 1 student podał, bo plansza końcowa z wierszem „Pomiar sceny” stoi na wprost gracza.
+- **Ekran startowy:** ramka „Do raportu z testu” stoi u góry strony, po prawej stronie tytułu, i jest widoczna bez przewijania. Ma wiersz „wydanie v0.5 · skrót commita” i tabelę: jeden wiersz na scenę, kolumny „średnio kl./s”, „1% najgorszych”, „odświeżanie” i „pomiar z wydania”. Wiersz pokazuje najnowszy pomiar sceny, a scena bez pomiaru ma kreski. Pomiar zrobiony przez inne wydanie niż to na stronie jest przygaszony.
+- **Szczegóły pomiarów** (wywołania rysowania, czas sceny, wysokość oczu, etap) są niżej, pod przyciskiem, jako lista „Szczegóły pomiarów, od najnowszego”. Do raportu nie są potrzebne.
+- **Pamięć:** w przeglądarce zostaje 12 ostatnich wpisów zamiast 6, a przy skracaniu listy zostaje ostatni pomiar każdej sceny. Wpisy zapisane przez wydania v0.2–v0.4 też trafiają do tabeli: liczby są odczytywane z ich tekstu, więc pomiary zrobione wcześniej w tych samych goglach nie giną.
+- **Po scenie** strona staje przewinięta do góry.
+- **Pomiar nie przepada:** wynik sceny zapisuje się także wtedy, gdy gracz wybiera na planszy końcowej „Dalej” albo „Jeszcze raz”. Wcześniej zapisywał się dopiero przy powrocie na ekran startowy.
+- **Scena testowa:** liczby stoją w jednym wierszu pod tablicą główną, na wprost gracza: „Do raportu: średnio … kl./s · 1% najgorszych … · … Hz”. Przez pierwsze 10 s wiersz mówi, za ile sekund pojawią się liczby. Osobnej tablicy z boku już nie ma. Napisy próby mowy stoją pod tym wierszem.
+- **Nakładka diagnostyczna** (`?debug=1`) jest na ekranie startowym zwykłym blokiem pod stroną, a nie warstwą w rogu, więc nie zasłania przycisku ani tabeli. W podglądzie bez gogli stoi w prawym dolnym rogu, a przycisk „Zamknij podgląd” w lewym dolnym.
+- **Zakres:** jak w D-48. Tabelę i wiersze pomiaru widać w wydaniach roboczych i w trybie diagnostycznym; wersja do oceny pokaże je tylko z `?debug=1`.
+- **Sprawdzone bez gogli:** w oknie 1280 × 670 ramka leży między 23. a 204. pikselem od góry, a przycisk „Wejdź do VR” kończy się najdalej na 569. pikselu. Wyniki: `docs/TESTY.md`.
+- **Do sprawdzenia w goglach:** czy tester widzi tabelę bez szukania i przepisuje z niej liczby.
+
+### D-58. Scena jako podgląd: dopisek na karcie, pulpit z pomiarem i przyciskiem powrotu
+
+- **Powód:** pierwsza część punktu K3 to przestrzeń, światło i tłum sceny 2 (T28–T30), jeszcze bez przebiegu. Tester ma je obejrzeć w goglach i zmierzyć płynność, zanim dojdą rozmowy i paczka.
+- **Decyzja:** scena może być dostępna jako podgląd. Karta sceny 2 ma wtedy dopisek „podgląd przestrzeni i tłumu”, a tablica „Zanim zaczniesz” mówi jednym zdaniem, czego w podglądzie jeszcze nie ma. W podglądzie nie ma lektora, etapów ani planszy końcowej.
+- **Pulpit:** 1,15 m przed graczem, poniżej linii wzroku na bramę, stoi pochylony pulpit z tytułem „Podgląd sceny 2”, wierszem pomiaru „Do raportu:” i przyciskiem „Wróć do ekranu startowego”, wybieranym promieniem i spustem. Liczby pojawiają się po 10 s i odświeżają co sekundę. Przerwanie przyciskiem B albo Y działa jak w każdej scenie (D-12).
+- **„Dalej” po scenie 1** otwiera podgląd sceny 2 zamiast wracać na ekran startowy. Docelowe przejście między scenami to zadanie T45.
+- **Zakres:** pulpit zniknie, gdy scena 2 dostanie przebieg i planszę końcową (K4). Wiersz pomiaru podlega zasadzie z D-48.
+- **Dane:** teksty w `content/interfejs.json`, część `scena2`; znacznik podglądu w `src/scenes/catalog.ts`.
 
 ## Dane, kod i repozytorium
 
@@ -270,6 +298,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Parametr `?skip=S1-3`:** scena zaczyna od podanego etapu, a żuraw i ładunek dostają stan, z jakim gracz doszedłby do tego etapu sam. S1-2: sekcja na haku nad placem. S1-3: sekcja na haku w połowie drogi. S1-4 i S1-5: sekcja na podporach. Parametr działa przy wejściu z ekranu startowego; „Jeszcze raz” zaczyna od S1-1. Nieznany etap oznacza etap początkowy. Wielkość liter nie ma znaczenia.
 - **Przenośność:** dane etapów i automat nie zależą od zestawu (D-18), więc przenoszą się do innego silnika bez zmian w logice.
 - **Dopisek z 26 grudnia 2026 r., cykl 4:** test w goglach: wygaszenie w połowie drogi „przeszkadza”. Etap może teraz mieć własny czas wygaszenia (`wygaszenie_s` w danych etapu); wejście w S1-3 ma 0,15 s (D-50). Od etapu S1-4 żuraw staje przy wygaszonym obrazie zwrócony w stronę bramy (D-55), więc `?skip=S1-4` i `?skip=S1-5` zaczynają z tym ustawieniem, a `?skip=S1-5` także z pochodem po 45 s marszu.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** etap może mieć w danych także pole `wygaszenie_swiata` i własny czas rozjaśnienia (`rozjasnienie_s`). Używa ich etap S1-3. Opis: D-59.
 
 ## Scena 1
 
@@ -419,6 +448,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Dlaczego nie usuwam wygaszenia:** `03_SCENY.md` mówi: „Zmiany etapów i scen odbywają się przez wygaszenie obrazu.” Skracam je więc do najkrótszego, które jeszcze jest wygaszeniem. Pojedyncze mgnienie mieści się w wymaganiu o błyskach (najwyżej trzy na sekundę).
 - **Dane:** czas jest zapisany przy etapie w `content/scena1.json` (`wygaszenie_s`). Etap bez tego pola ma 0,4 s.
 - **Do sprawdzenia w goglach:** czy mgnienie jeszcze przeszkadza.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** test w goglach: mgnienie 0,15 s nadal „przeszkadza”. Decyzję zastępuje D-59: przygasa tylko świat za oknami kabiny.
 
 ### D-51. Potwierdzenie odłożenia sekcji
 
@@ -450,6 +480,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Liczby z emulatora:** scena 1 ma do 58 wywołań rysowania i do 259 tys. trójkątów w klatce w etapie S1-5, dla obu oczu razem, z panelem diagnostycznym. Wymóg: mniej niż 100 wywołań.
 - **Przenośność:** miejsca, liczby i czasy są w `content/scena1-ludzie.json`. Logika faz w `src/scenes/scena1/people.ts` nie zależy od sposobu rysowania.
 - **Do sprawdzenia w goglach:** płynność w etapie S1-4, gdy widać najwięcej postaci.
+- **Dopisek z 28 grudnia 2026 r., cykl 5:** siatka postaci ma trzy sylwetki (stoczniowiec, mężczyzna, kobieta), własne kolory ubrania dla każdej postaci i lekkie kołysanie stojących. Używa ich scena 2 (D-62). Test w goglach z 28 grudnia: scena 1 z ludźmi i pochodem ma średnio 89,9 kl./s i 1% najgorszych 68,3.
 
 ### D-54. Etap S1-3: ludzie przerywają pracę i zbierają się w grupach
 
@@ -486,6 +517,84 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Hymn:** w scenie nie ma żadnej melodii ani śpiewu.
 - **Plan zasobów:** pozycje S-1, S-3 i S-5 z `docs/ZASOBY.md` (odgłosy pracy, głos z głośników, kroki) zostają jako możliwość, gdyby test pokazał, że synteza brzmi źle.
 - **Do sprawdzenia w goglach:** czy słychać, że odgłosy pracy cichną, i czy tło nie zagłusza lektora.
+
+### D-59. Zmiana S1-2 → S1-3: przygasa tylko świat za oknami kabiny
+
+- **Powód:** raport z 28 grudnia 2026 r.: „Mrugnięcie obrazu w połowie drogi: przeszkadza”. To druga taka odpowiedź: przy 0,4 s w wydaniu v0.3 i przy 0,15 s w wydaniu v0.4 (D-50). Krótsze wygaszenie nie pomogło, więc przeszkadza samo zniknięcie obrazu w chwili, gdy gracz trzyma dźwignię i prowadzi ładunek.
+- **Decyzja:** przy wejściu w etap S1-3 przygasa tylko to, co widać przez okna. Kabina, dźwignie, dłonie, podpowiedzi i napisy zostają widoczne przez cały czas. Świat ciemnieje przez 0,3 s do jednej dziesiątej jasności, zostaje taki przez 0,1 s i rozjaśnia się przez 0,5 s. Zarys ładunku i strzałek widać także w najciemniejszej chwili.
+- **Jak:** ciemna powłoka 12 cm za ścianami, podłogą i dachem kabiny, rysowana od środka, bez zapisu głębi (`src/scenes/scena1/veil.ts`). To, co stoi w kabinie, jest przed nią. Żuraw i dźwignie działają bez przerwy. W ciemnej chwili sygnalista opuszcza ręce, znika podpowiedź kierunku, a ludzie zaczynają odchodzić od pracy. Do grup idą stopniowo, więc poza postawą sygnalisty nic nie przeskakuje.
+- **Zgodność z `03_SCENY.md`:** dokument mówi „Zmiany etapów i scen odbywają się przez wygaszenie obrazu.” Ta zmiana etapu nadal jest zaznaczona wygaszeniem, ale wygaszany jest obraz świata, a nie całe pole widzenia. To świadome złagodzenie zasady w jednym miejscu: `05_PROTOKOL_PRACY.md` nie pozwala upraszczać komfortu, a tester dwa razy zgłosił, że pełne wygaszenie w trakcie ruchu przeszkadza. Kabina jest stałym punktem odniesienia gracza (D-28), więc nie znika. Pozostałe zmiany etapów i zmiany scen zostają przy pełnym wygaszeniu.
+- **Błyski:** jedno przygaszenie trwa 0,9 s i nie powtarza się; mieści się w wymaganiu o błyskach.
+- **Dane:** pola `wygaszenie_swiata`, `wygaszenie_s` i `rozjasnienie_s` przy etapie S1-3 w `content/scena1.json`. Usunięcie pola `wygaszenie_swiata` przywraca pełne wygaszenie bez zmiany kodu.
+- **Sprawdzone bez gogli:** seria zrzutów ekranu z emulatora, średnia jasność obrazu w skali 0–255: 125 przed zmianą, 68 i 65 w najciemniejszych klatkach, 119 i 125 po niej. Kabina i tabliczki dźwigni są na wszystkich zrzutach jednakowo jasne.
+- **Do sprawdzenia w goglach:** czy przygaszenie świata przeszkadza. Jeśli tak, następnym krokiem jest zmiana etapu bez żadnego przygaszenia, zapisana jako odstępstwo, do decyzji prowadzącego test.
+
+## Scena 2
+
+Stan po cyklu 5: podgląd przestrzeni, światła i tłumu (T28–T30). Przebieg sceny, rozmowy, paczka i dźwięk dojdą w następnych zadaniach.
+
+### D-60. Układ sceny 2 i jego dane
+
+- **Wymóg:** `03_SCENY.md`: gracz stoi ok. 5 m przed bramą, twarzą do niej, i może się obracać w miejscu. Brama dwuskrzydłowa, ze stalowych prętów, ok. 8 m szerokości i 3 m wysokości, zamknięta. Po prawej budynek biura przepustek, przy nim dwie jasne płyty z nieczytelnymi liniami. Na słupie głośniki tubowe. Układ jest poglądowy.
+- **Układ:** początek leży na ziemi pod graczem, brama jest 5 m przed nim. Scena staje tam, gdzie gracz patrzy w chwili potwierdzenia gotowości (D-24, D-35).
+- **Brama:** dwa skrzydła z pionowych prętów co 20 cm, razem 8 × 3 m, z zamkiem na styku skrzydeł, między słupami o boku 0,7 m i wysokości 3,5 m. Na słupach latarnie. W obie strony odchodzi mur wysokości 2,5 m.
+- **Biuro przepustek:** po prawej, 5,2–13,6 m od osi bramy, parterowe, z czterospadowym dachem, oknem, w którym pali się światło, i drzwiami ze schodkiem.
+- **Dwie jasne płyty** wiszą na frontowej ścianie biura, od strony bramy: każda 1,25 × 1,85 m, dolna krawędź 1,4 m nad ziemią. Mają po 15 rzędów kresek różnej długości. Nie ma na nich liter ani cyfr i nie odtwarzają wyglądu eksponatu (F2-10 i zakaz z karty faktów). Nad płytami świeci lampa.
+- **Głośniki:** dwa głośniki tubowe na słupie wysokości ok. 6 m, między prawym słupem bramy a biurem przepustek. Stamtąd przyjdzie kwestia M2-01.
+- **Tło:** za bramą droga stoczni z dwiema latarniami, kadłub na pochylni z rusztowaniem, suwnica, żurawie portalowe i hala z kilkoma oświetlonymi oknami. Za plecami gracza i po bokach placu ciemne sylwetki zabudowy. Wszystko to są płaskie bryły bez szczegółów.
+- **Dane:** wymiary, położenia, lampy i miejsca postaci są w `content/scena2-uklad.json`. Kod: `src/scenes/scena2/layout.ts` (odczyt danych) i `place.ts` (bryły).
+- **Czego nie wiem:** położenie biura, płyt, głośników i muru jest umowne, tak jak wygląd tła. Pytania K-10, K-12, K-18 i K-20 w `docs/DO_KONSULTANTA.md`.
+- **Do sprawdzenia w goglach:** czy proporcje wyglądają naturalnie i czy na płytach nie da się niczego przeczytać (T28).
+
+### D-61. Światło zmierzchu zapisane w wierzchołkach; poświaty lamp; niebo
+
+- **Wymóg:** `03_SCENY.md`: granatowe niebo, ciepłe światło lamp i żarówek. `04_WYMAGANIA_TECHNICZNE.md`: mniej niż 100 wywołań rysowania, żadnych błysków częstszych niż trzy na sekundę.
+- **Decyzja:** światło w tej scenie się nie zmienia, więc otoczenie dostaje je raz, przy budowaniu sceny. Kolor każdego wierzchołka jest mnożony przez światło nieba, słabą łunę od strony stoczni i światło 11 lamp z danych układu (miejsce, moc, zasięg, barwa). Karta graficzna rysuje gotowe kolory i nie liczy żadnego światła.
+- **Jedno wywołanie rysowania:** całe otoczenie jest jedną siatką. Duże płaszczyzny są pocięte na kratkę, przy graczu co metr, żeby kręgi światła lamp miały miękkie brzegi.
+- **To, co samo świeci** (szkła latarni, żarówki wianka, okna), ma pełną jasność. Wokół każdej lampy i żarówki jest nieruchoma poświata: krążek dodający światło, zwrócony w stronę miejsca gracza. Gracz się nie przemieszcza, więc krążki nie muszą się obracać. Wszystkie poświaty to jedna siatka i jedno wywołanie rysowania.
+- **Niebo:** sfera z kolorem w wierzchołkach, od granatu w zenicie do jaśniejszego pasa nad horyzontem, z ciepłą łuną nad stocznią, za bramą. Bez tekstury, gwiazd i chmur. Mgła od 45 do 330 m sprawia, że sylwetki w tle giną w mroku.
+- **Postacie** dostają to samo światło jako barwę całej postaci, zależną od miejsca, w którym stoją. Dwa białe światła sceny dodają im tylko kształt: strona zwrócona do bramy jest jaśniejsza.
+- **Nic nie błyska:** żadna wartość światła nie zmienia się w czasie. Żarówki wianka świecą stale.
+- **Liczby z emulatora:** podgląd sceny 2 ma od 18 do 26 wywołań rysowania i ok. 141 tys. trójkątów w klatce, dla obu oczu razem, z pulpitem i panelem diagnostycznym.
+- **Przenośność:** lampy są danymi, a wynik to zwykłe kolory wierzchołków. W innym silniku ten sam układ lamp może posłużyć do wypalenia mapy światła.
+- **Do sprawdzenia w goglach:** czy scena jest wieczorna, a zarazem wszystko, co ważne, widać wyraźnie (T29).
+
+### D-62. Tłum sceny 2: trzy siatki instancji, własne kolory ubrań, lekkie kołysanie
+
+- **Wymóg:** `03_SCENY.md`: przed bramą 150–300 postaci, za bramą 15–25 stoczniowców w kaskach i kombinezonach; postacie stylizowane, bez rysów twarzy. `04_WYMAGANIA_TECHNICZNE.md`: tłum rysowany instancjami.
+- **Decyzja:** przed bramą stoi 290 postaci, 137 kobiet i 153 mężczyzn, a za bramą 20 stoczniowców. To trzy siatki instancji z `src/engine/figure-crowd.ts`, czyli trzy wywołania rysowania na oko na wszystkich ludzi.
+- **Sylwetki:** mężczyzna w spodniach (12 brył, 144 trójkąty), kobieta w spódnicy (13 brył, 156 trójkątów) i stoczniowiec w kasku, ten sam co w scenie 1 (11 brył, 132 trójkąty). Głowa jest gładką bryłą bez twarzy; mieszkańcy mają na niej bryłę włosów. Wzrost różni się o kilka procent.
+- **Kolory:** każda postać przed bramą ma własny kolor góry i dołu ubrania, losowany z kilkunastu stonowanych barw i zapisany przy instancji. Stoczniowcy mają żółte kaski i granatowe kombinezony jak w scenie 1. Nikt nie ma oznaczeń, napisów, flag ani niczego w rękach. Kolory są umowne: pytania K-07 i K-19.
+- **Ruch:** stojące postacie lekko się kołyszą, każda we własnym rytmie, do 1,6 cm na wysokości głowy. Liczy to program wierzchołków, tak jak chód w scenie 1 (D-53). Nikt nie chodzi: gracz stoi w tłumie, a ruch wielu postaci na skraju pola widzenia mógłby męczyć.
+- **Rozstawienie** jest powtarzalne: to samo ziarno z danych daje zawsze ten sam tłum. Najgęściej jest na osi bramy, od kraty do 5 m za graczem; ku bokom placu i dalej w tył tłum rzednie. Co ósma postać stoi bokiem, jakby rozmawiała z sąsiadem. Za bramą sześciu stoczniowców stoi przy samej kracie, a czternastu w luźnych grupach do 5,5 m za nią. Nikt nie stoi w ścianie budynku ani w słupie latarni. Zasady miejsc opisuje D-63.
+- **Liczba 290** leży przy górnej granicy wymagania. Gdy pomiar w goglach pokaże mniej niż 72 kl./s, zmniejszam ją w danych, najdalej do 150 (zasada cięć w `docs/PLAN.md`).
+- **Do sprawdzenia w goglach:** płynność z tłumem i to, czy nikt nie stoi w miejscu gracza (T30).
+
+### D-63. Miejsca dwunastu rozmówców i wolne pasy widoczności
+
+- **Wymóg:** `03_SCENY.md`: wśród postaci 12 rozmówców w promieniu 2–6 m od gracza. Rozmówcę wskazuje się promieniem z kontrolera, więc musi być widoczny.
+- **Decyzja:** dwanaście miejsc rozmówców jest zapisanych w danych, w `tlum.rozmowcy`: sześć kobiet i sześciu mężczyzn, od 2,3 do 4,1 m od gracza, dookoła niego. Stoczniowiec przy kracie, który zada pytanie N2-03, ma w danych znacznik `rozmowca`.
+- **Pasy widoczności:** generator tłumu nie stawia nikogo bliżej niż 0,45 m od prostej między graczem a rozmówcą. Każdego rozmówcę widać więc w całości i promień do niego nie trafia w kogoś innego.
+- **Wolne miejsce gracza:** w promieniu 1,9 m od gracza nie stoi nikt; najbliższa postać jest 2,2 m od niego. To granica z wymagania o rozmówcach (od 2 m) i zarazem odstęp, przy którym tłum nie stoi graczowi przed twarzą.
+- **Przejście do bramy:** wolny jest też pas szerokości 1,5 m od gracza do kraty i miejsce przy kracie, pół metra w prawo od osi bramy. W etapach S2-3 i S2-4 gracz ma czekać przy kracie i podać paczkę między prętami, a przemieszczać się nie może. Scena przeniesie go tam przez wygaszenie obrazu. Pas jest wolny, żeby brama była widoczna od pierwszej chwili i żeby po przeniesieniu gracz nie stał w nikim.
+- **W tym wydaniu** rozmówcy nie różnią się jeszcze od reszty tłumu. Wyróżnienie i wskazywanie to zadanie T31.
+- **Sprawdzone rachunkiem:** najbliższe postacie stoją 2,25, 2,30, 2,30, 2,40 i 2,40 m od gracza. W promieniu 3 m jest 11 postaci, 4 m: 29, 6 m: 72, 8 m: 118, 12 m: 201. Żadna postać nie stoi bliżej niż 0,55 m od prostej do któregoś rozmówcy. Najmniejszy odstęp między dwiema postaciami to 0,65 m.
+
+### D-64. Gracz stojący albo siedzący: ziemia sceny dopasowana do wysokości oczu
+
+- **Powód:** karta sceny mówi „na siedząco albo na stojąco”. Siedzący gracz ma oczy ok. 1,2 m nad podłogą i patrzyłby stojącym ludziom w plecy.
+- **Decyzja:** gdy oczy gracza są niżej niż 1,55 m nad podłogą, ziemia sceny leży o tyle niżej niż podłoga pokoju, żeby oczy były 1,55 m nad ziemią sceny. Gracz stojący ma ziemię sceny na wysokości podłogi.
+- **Komfort:** przesunięcie jest stałe od wejścia do sceny i nie zmienia się w jej trakcie. Scena 1 robi to samo, gdy sadza gracza w kabinie wysoko nad ziemią.
+- **Pulpit podglądu** i panel diagnostyczny ustawiają się według prawdziwej wysokości oczu, więc są w zasięgu wzroku także na siedząco.
+- **Sprawdzone bez gogli:** emulator z oczami 1,15 m nad podłogą: wiersz diagnostyczny podaje „oczy 1,6 m nad ziemią sceny (ziemia 0,4 m poniżej podłogi)”.
+
+### D-65. Podgląd sceny 2: czego jeszcze nie ma i czego nie będzie
+
+- **Wystrój bramy:** w tym wydaniu na bramie jest tylko wianek z 14 kolorowych żarówek, bo jest źródłem światła. Kwiaty i dwie ramy z uproszczonym, nieczytelnym wypełnieniem dojdą w zadaniu T38, przed pełnym przejściem sceny.
+- **Dźwięk:** podgląd jest niemy. Gwar, kroki i odległe głosy z megafonu to zadanie T39.
+- **Bez flag:** jak w D-53 i w odstępstwach od obrazów referencyjnych (K-06).
+- **Bez sylwetek podobnych do krzyża:** karta faktów zakazuje czytelnych wizerunków religijnych. Dwie bryły z pierwszej wersji mogły taki znak przypominać z daleka: maszt statku z poprzeczką i słup głośników wystający ponad poprzeczkę. Maszt ma teraz ukośny bom zamiast poprzeczki, a słup kończy się na poprzeczce, którą podpierają od dołu dwa zastrzały. Przeglądam pod tym kątem każdą nową bryłę z pionem i poprzeczką.
+- **Bez twarzy i bez osób historycznych:** wszystkie postacie są anonimowe i jednakowo uproszczone; żadna nie jest wyróżniona.
 
 ## Wnioski z obrazów referencyjnych
 
