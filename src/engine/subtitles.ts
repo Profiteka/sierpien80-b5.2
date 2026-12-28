@@ -4,7 +4,7 @@
  * dwóch zdaniach, w rytm nagrania; treść zostaje co do słowa.
  */
 import type { SpokenLine } from '../types/content';
-import type { AudioEngine, SpeechPlayback, SpeechTiming } from './audio';
+import type { AudioEngine, SpeechPlayback, SpeechTiming, VoiceRoute } from './audio';
 import { UI_COLORS } from './palette';
 import { readableSize } from './readability';
 import { splitIntoCues, timeCues } from './speech-timing';
@@ -70,11 +70,12 @@ export class Subtitles {
 
   /**
    * Wypowiada kwestię: odtwarza nagranie i pokazuje napisy.
-   * Zwrócona obietnica spełnia się po zakończeniu kwestii.
+   * Zwrócona obietnica spełnia się po zakończeniu kwestii. `route`: droga głosu postaci
+   * (kierunek, megafon); bez niej kwestia brzmi wprost, jak głos lektora.
    */
-  async say(id: string, line: SpokenLine): Promise<void> {
+  async say(id: string, line: SpokenLine, route: VoiceRoute | null = null): Promise<void> {
     this.stop();
-    const playback = this.audio.playSpeech(id, line.tekst);
+    const playback = this.audio.playSpeech(id, line.tekst, route);
     this.current = playback;
 
     // Napisy startują razem z dźwiękiem, a nie z chwilą wywołania.

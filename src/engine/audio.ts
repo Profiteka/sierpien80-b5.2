@@ -5,6 +5,7 @@
  * `unlock()` jest wywoływane w obsłudze kliknięcia „Wejdź do VR”.
  */
 import { FALLBACK_CHARS_PER_SECOND, SENTENCE_GAP_SECONDS, SPEECH_PATH } from '../config';
+import { seamlessLoop } from './loop-buffer';
 import { findPauses, planSpeech, type Pause, type SpeechSegment } from './speech-timing';
 
 export interface Playback {
@@ -35,14 +36,30 @@ export interface Hum {
   stop(): void;
 }
 
-/** Dźwięk dochodzący z kierunku: scena podaje, z której strony głowy leży jego źródło. */
-export interface DirectedPlayback extends Playback {
+/** Coś, co słychać z kierunku: scena podaje, z której strony głowy leży źródło. */
+export interface Aimable {
   /**
    * `side`: od −1 (z lewej) przez 0 (na wprost albo za plecami) do 1 (z prawej).
    * `behind`: od 0 (źródło przed graczem) do 1 (dokładnie za plecami).
    */
   aim(side: number, behind: number): void;
 }
+
+/** Dźwięk dochodzący z kierunku. */
+export interface DirectedPlayback extends Playback, Aimable {}
+
+/**
+ * Droga, którą kwestia postaci dochodzi do gracza: głos z kierunku albo głos z megafonu
+ * (03_SCENY.md: efekt megafonu nakłada aplikacja). Kwestie lektora idą bez drogi, wprost.
+ */
+export interface VoiceRoute extends Aimable {
+  /** Tu silnik podłącza nagranie kwestii. */
+  readonly input: AudioNode;
+  dispose(): void;
+}
+
+/** Sposób przetwarzania głosu na drodze do gracza. */
+export type VoiceKind = 'voice' | 'megaphone';
 
 /** Wejście dla dźwięków, które scena syntetyzuje sama: kontekst dźwięku i szyna efektów. */
 export interface SynthOutput {
@@ -51,6 +68,8 @@ export interface SynthOutput {
 }
 
 type Bus = 'speech' | 'effects';
+/** Rodzaj pobieranego pliku: nagranie kwestii, pojedynczy dźwięk tła albo pętla tła. */
+type SoundKind = 'speech' | 'sound' | 'loop';
 
 /** Opóźnienie startu kwestii względem chwili wywołania (s): zapas na ułożenie odcinków w kolejce. */
 const SPEECH_LEAD_SECONDS = 0.03;
@@ -63,6 +82,29 @@ const HUM_STEP = 0.02;
 const HUM_PARTIALS = [1, 1.5, 2.02] as const;
 /** Głośność syreny przed szyną efektów: wyraźna, ale cichsza od mowy. */
 const SIREN_LEVEL = 0.5;
+
+/**
+ * Głos z kierunku: jak daleko w bok odchodzi w panoramie i jak ciemnieje za plecami gracza
+ * (górna granica pasma w Hz przed graczem i za nim). Panorama o stałej mocy ścisza głos
+ * ustawiony na wprost o 3 dB w każdym uchu; `level` wyrównuje to tak, żeby postać mówiła
+ * ok. 1 dB ciszej niż lektor i żeby głos odsunięty do końca w bok nie był przesterowany.
+ */
+const VOICE = { pan: 0.7, openHz: 16000, behindHz: 5200, level: 1.25 } as const;
+/**
+ * Megafon: wąskie pasmo tuby (Hz), podbicie jej rezonansu (dB), przesterowanie wzmacniacza,
+ * pojedyncze echo placu (opóźnienie w s, głośność, barwa w Hz) i głośność całości. Głośność
+ * jest dobrana pomiarem (docs/TESTY.md, cykl 6): wezwanie ustawione na wprost jest równie
+ * głośne jak kwestie lektora.
+ */
+const MEGAPHONE = {
+  lowCut: 480,
+  highCut: 2900,
+  resonance: { hz: 1650, gain: 5, q: 1.1 },
+  drive: 2.2,
+  echo: { seconds: 0.27, level: 0.3, repeat: 0.22, tone: 1500 },
+  level: 0.78,
+  pan: 0.8,
+} as const;
 
 export class AudioEngine {
   private context: AudioContext | null = null;
@@ -123,7 +165,7 @@ export class AudioEngine {
   preloadSpeech(ids: readonly string[]): Promise<void> {
     return Promise.all(
       ids.map(async (id) => {
-        const buffer = await this.load(speechUrl(id));
+        const buffer = await this.load(speechUrl(id), 'speech');
         if (buffer) {
           // Pauzy liczymy od razu, przy wygaszonym obrazie, a nie w chwili startu kwestii.
           this.pausesOf(buffer);
@@ -133,11 +175,97 @@ export class AudioEngine {
   }
 
   /**
+   * Pobiera i dekoduje plik dźwięku tła. `loop`: nagranie wraca jako pętla bez szwu
+   * (loop-buffer.ts). `null`, gdy pliku nie da się pobrać albo dźwięk nie został jeszcze
+   * uruchomiony gestem użytkownika; scena gra wtedy bez tego dźwięku.
+   */
+  loadSound(url: string, loop = false): Promise<AudioBuffer | null> {
+    return this.load(url, loop ? 'loop' : 'sound');
+  }
+
+  /**
+   * Tworzy drogę głosu postaci. Kierunek podaje scena przez `aim`, raz na klatkę.
+   * `null`, dopóki dźwięk nie został uruchomiony.
+   */
+  createVoiceRoute(kind: VoiceKind): VoiceRoute | null {
+    const context = this.context;
+    const buses = this.buses;
+    if (!context || !buses) {
+      return null;
+    }
+    const input = context.createGain();
+    const shade = context.createBiquadFilter();
+    shade.type = 'lowpass';
+    shade.frequency.value = VOICE.openHz;
+    const panner = context.createStereoPanner();
+    shade.connect(panner).connect(buses.speech);
+    let reach: number = VOICE.pan;
+    let echo: DelayNode | null = null;
+
+    if (kind === 'megaphone') {
+      reach = MEGAPHONE.pan;
+      const lowCut = context.createBiquadFilter();
+      lowCut.type = 'highpass';
+      lowCut.frequency.value = MEGAPHONE.lowCut;
+      const horn = context.createBiquadFilter();
+      horn.type = 'peaking';
+      horn.frequency.value = MEGAPHONE.resonance.hz;
+      horn.gain.value = MEGAPHONE.resonance.gain;
+      horn.Q.value = MEGAPHONE.resonance.q;
+      const highCut = context.createBiquadFilter();
+      highCut.type = 'lowpass';
+      highCut.frequency.value = MEGAPHONE.highCut;
+      const drive = context.createWaveShaper();
+      drive.curve = softClip(MEGAPHONE.drive);
+      const level = context.createGain();
+      level.gain.value = MEGAPHONE.level;
+      // Echo placu: jedno wyraźne odbicie i cichnące powtórzenia, ciemniejsze od głosu.
+      echo = context.createDelay(1);
+      echo.delayTime.value = MEGAPHONE.echo.seconds;
+      const echoTone = context.createBiquadFilter();
+      echoTone.type = 'lowpass';
+      echoTone.frequency.value = MEGAPHONE.echo.tone;
+      const echoLevel = context.createGain();
+      echoLevel.gain.value = MEGAPHONE.echo.level;
+      const repeat = context.createGain();
+      repeat.gain.value = MEGAPHONE.echo.repeat;
+      input.connect(lowCut).connect(horn).connect(highCut).connect(drive).connect(level);
+      level.connect(shade);
+      level.connect(echo);
+      echo.connect(echoTone).connect(echoLevel).connect(shade);
+      echoTone.connect(repeat).connect(echo);
+    } else {
+      input.gain.value = VOICE.level;
+      input.connect(shade);
+    }
+
+    return {
+      input,
+      aim: (side, behind) => {
+        const at = context.currentTime;
+        panner.pan.setTargetAtTime(Math.min(1, Math.max(-1, side)) * reach, at, 0.05);
+        const back = Math.min(1, Math.max(0, behind));
+        shade.frequency.setTargetAtTime(
+          VOICE.openHz + (VOICE.behindHz - VOICE.openHz) * back,
+          at,
+          0.05,
+        );
+      },
+      dispose: () => {
+        input.disconnect();
+        echo?.disconnect();
+        panner.disconnect();
+      },
+    };
+  }
+
+  /**
    * Odtwarza kwestię o podanym identyfikatorze. Przerwy między zdaniami są dłuższe
    * o `SENTENCE_GAP_SECONDS`. Gdy nagrania brakuje, odmierza w ciszy czas wynikający
-   * z długości tekstu (03_SCENY.md).
+   * z długości tekstu (03_SCENY.md). `route`: droga głosu postaci; bez niej kwestia brzmi
+   * wprost, jak głos lektora.
    */
-  playSpeech(id: string, text: string): SpeechPlayback {
+  playSpeech(id: string, text: string, route: VoiceRoute | null = null): SpeechPlayback {
     const fallbackSeconds = text.length / FALLBACK_CHARS_PER_SECOND;
     let stopped = false;
     let stopCurrent: (() => void) | null = null;
@@ -146,7 +274,7 @@ export class AudioEngine {
       announce = resolve;
     });
 
-    const finished = this.load(speechUrl(id)).then((buffer) => {
+    const finished = this.load(speechUrl(id), 'speech').then((buffer) => {
       if (stopped) {
         announce(null);
         return;
@@ -159,7 +287,7 @@ export class AudioEngine {
       }
       const plan = planSpeech(text, buffer.duration, this.pausesOf(buffer), SENTENCE_GAP_SECONDS);
       const startTime = this.context.currentTime + SPEECH_LEAD_SECONDS;
-      const inner = this.playSegments(buffer, plan.segments, startTime);
+      const inner = this.playSegments(buffer, plan.segments, startTime, route);
       stopCurrent = inner.stop;
       announce({ startTime, duration: plan.duration, pauses: plan.pauses });
       return inner.finished;
@@ -353,26 +481,34 @@ export class AudioEngine {
     return pauses;
   }
 
-  private load(url: string): Promise<AudioBuffer | null> {
+  private load(url: string, kind: SoundKind): Promise<AudioBuffer | null> {
     const context = this.context;
     if (!context) {
       return Promise.resolve(null);
     }
-    let pending = this.buffers.get(url);
+    // To samo nagranie jako pętla i jako pojedynczy dźwięk to dwa różne bufory.
+    const key = `${kind === 'loop' ? 'loop' : 'file'}|${url}`;
+    let pending = this.buffers.get(key);
     if (!pending) {
-      pending = this.fetchBuffer(context, url);
-      this.buffers.set(url, pending);
+      pending = this.fetchBuffer(context, url, kind).then((buffer) =>
+        buffer && kind === 'loop' ? seamlessLoop(context, buffer) : buffer,
+      );
+      this.buffers.set(key, pending);
       // Nieudane pobranie nie zostaje w pamięci: następna próba pobierze plik ponownie.
       void pending.then((buffer) => {
         if (!buffer) {
-          this.buffers.delete(url);
+          this.buffers.delete(key);
         }
       });
     }
     return pending;
   }
 
-  private async fetchBuffer(context: AudioContext, url: string): Promise<AudioBuffer | null> {
+  private async fetchBuffer(
+    context: AudioContext,
+    url: string,
+    kind: SoundKind,
+  ): Promise<AudioBuffer | null> {
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -380,7 +516,12 @@ export class AudioEngine {
       }
       return await context.decodeAudioData(await response.arrayBuffer());
     } catch (error) {
-      console.warn(`Brak nagrania ${url}; kwestia zostanie odmierzona z długości tekstu.`, error);
+      console.warn(
+        kind === 'speech'
+          ? `Brak nagrania ${url}; kwestia zostanie odmierzona z długości tekstu.`
+          : `Brak pliku dźwięku ${url}; scena zagra bez niego.`,
+        error,
+      );
       return null;
     }
   }
@@ -393,6 +534,7 @@ export class AudioEngine {
     buffer: AudioBuffer,
     segments: readonly SpeechSegment[],
     startTime: number,
+    route: VoiceRoute | null,
   ): Playback {
     const context = this.context;
     const buses = this.buses;
@@ -413,7 +555,7 @@ export class AudioEngine {
         edge.gain.setValueAtTime(1, to - SEGMENT_EDGE_SECONDS);
         edge.gain.linearRampToValueAtTime(0, to);
       }
-      source.connect(edge).connect(buses.speech);
+      source.connect(edge).connect(route?.input ?? buses.speech);
       source.start(from, segment.offset, segment.duration);
       return source;
     });
@@ -480,4 +622,14 @@ export class AudioEngine {
 
 function speechUrl(id: string): string {
   return `${SPEECH_PATH}${id}.mp3`;
+}
+
+/** Krzywa łagodnego przesterowania: im większe `drive`, tym mocniej spłaszcza głośne miejsca. */
+function softClip(drive: number): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(257);
+  for (let index = 0; index < curve.length; index += 1) {
+    const x = (index / (curve.length - 1)) * 2 - 1;
+    curve[index] = Math.tanh(x * drive);
+  }
+  return curve;
 }

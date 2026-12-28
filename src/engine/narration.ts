@@ -3,7 +3,7 @@
  * Kwestie nie nakładają się na siebie, a każda ma napisy (03_SCENY.md).
  */
 import type { SpokenLine } from '../types/content';
-import type { AudioEngine } from './audio';
+import type { AudioEngine, VoiceRoute } from './audio';
 import type { Subtitles } from './subtitles';
 
 /** Krok kolejki: kwestia, cisza o podanej długości albo działanie sceny (na przykład syrena). */
@@ -30,6 +30,11 @@ export class Narration {
     private readonly lines: Readonly<Record<string, SpokenLine>>,
     /** Wywoływane po każdej kwestii wypowiedzianej do końca. */
     private readonly onLineEnd: (id: string) => void,
+    /**
+     * Wywoływane tuż przed każdą kwestią: scena ustawia wtedy napisy przy mówiącym i podaje
+     * drogę jego głosu. Bez tej funkcji albo z wynikiem `null` kwestia brzmi wprost.
+     */
+    private readonly onLineStart?: (id: string) => VoiceRoute | null,
   ) {}
 
   /** Czy lektor mówi albo ma jeszcze coś w kolejce. */
@@ -103,7 +108,7 @@ export class Narration {
           continue;
         }
         this.currentLine = step.line;
-        await this.subtitles.say(step.line, line);
+        await this.subtitles.say(step.line, line, this.onLineStart?.(step.line) ?? null);
         if (token !== this.token) {
           return;
         }
