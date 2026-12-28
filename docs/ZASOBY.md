@@ -4,21 +4,25 @@ Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.m
 
 ## Stan limitów
 
-Stan na 28 grudnia 2026 r., po cyklu 5 (pierwsza część punktu K3). Żaden zasób nie został jeszcze wygenerowany. Scena 1 i podgląd sceny 2 w wydaniu v0.5, razem z ludźmi, światłem zmierzchu i tłem dźwiękowym sceny 1, są zbudowane wyłącznie z brył i dźwięku wytworzonych w kodzie.
+Stan na 29 grudnia 2026 r., po cyklu 6 (druga część punktu K3), wydanie v0.6. Wygenerowane są trzy dźwięki tła: gwar tłumu, kroki tłumu i odległy głos z megafonu bez słów. Cała grafika obu scen, razem z ludźmi i światłem, oraz pozostałe dźwięki (odgłosy pracy, wiatr, syrena, silniki, potwierdzenia) powstają w kodzie.
 
 | Rodzaj | Generator | Wykorzystane | Limit |
 | --- | --- | --- | --- |
 | Tekstury i obrazy pomocnicze | GPT Image 2.6 przez Higgsfield | 0 | 6 |
 | Modele 3D w formacie GLB | Meshy przez Higgsfield | 0 | 6 |
-| Dźwięki tła i efekty | ElevenLabs | 0 | 6 |
+| Dźwięki tła i efekty | ElevenLabs | 3 | 6 |
 
 Poprawka promptu zużywa limit. Generację nieudaną z winy generatora wolno powtórzyć raz bez zużycia limitu; taki przypadek dostaje dopisek w kolumnie „Uwagi”.
 
 ## Zasoby wygenerowane w projekcie
 
-| ID | Plik | Generator | Prompt | Data | Zadanie | Uwagi |
-| --- | --- | --- | --- | --- | --- | --- |
-| – | – | – | – | – | – | Brak wpisów. |
+| ID | Plik | Generator | Prompt i parametry | Data | Identyfikator zadania w generatorze | Zadanie z planu | Uwagi |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S-4 | `public/assets/audio/tlo/gwar-tlumu.mp3` | ElevenLabs, efekty dźwiękowe, model `eleven_text_to_sound_v3` | „Indistinct murmur of a large calm crowd outdoors, hundreds of low hushed voices blending into an even walla, unintelligible speech, open city square in the evening, steady and continuous”; długość 30 s, pętla: tak, wpływ promptu 0,5 | 28 grudnia 2026 r., godz. 22.25 | generacja `rH3ITiKGpgimQ0r4WQPL`, sesja `QNe9K03M1983S1QmNUxF`, węzeł `VM8jZcmBBr2Cz6rECpIf` | T24, T39 | Jedna generacja, bez powtórek. MP3 128 kb/s, 44,1 kHz, stereo, 30,0 s, 481 070 bajtów. Kontrola automatycznym rozpoznawaniem mowy: żadnego słowa. Gra w scenie 1 (etapy S1-3 i S1-4) i w scenie 2 (D-67, D-73). |
+| S-5 | `public/assets/audio/tlo/kroki-tlumu.mp3` | ElevenLabs, efekty dźwiękowe, model `eleven_text_to_sound_v3` | „Footsteps of a large crowd walking together on concrete, hundreds of work boots and shoes, unsynchronized dense shuffle and soft thuds, steady walking pace, outdoors”; długość 24 s, pętla: tak, wpływ promptu 0,5 | 28 grudnia 2026 r., godz. 22.26 | generacja `kPAwiLtul0tNP7Q1YHg5`, sesja `S2XGDMFfbdiqSQj02Edi`, węzeł `D5PiTwMiUuLhrLPModNm` | T24, T39 | Jedna generacja, bez powtórek. MP3 128 kb/s, 44,1 kHz, stereo, 24,0 s, 384 939 bajtów. Kontrola automatycznym rozpoznawaniem mowy: żadnego słowa. Nagranie ma pojedyncze ostre uderzenia; plik zostaje bez zmian, a aplikacja ogranicza szczyty i odtwarza go w warstwach (D-67). Gra w scenie 1 (etap S1-4) i w scenie 2. |
+| S-3 | `public/assets/audio/tlo/megafon-bez-slow.mp3` | ElevenLabs, efekty dźwiękowe, model `eleven_text_to_sound_v3`; potem przetworzenie własne | „Distant outdoor public address horn loudspeaker, muffled male voice making an announcement, unintelligible, echoing across a large open yard, far away”; długość 12 s, pętla: nie, wpływ promptu 0,5 | 28 grudnia 2026 r., godz. 22.26 | generacja `N8heM2j3O6nV5TE672Te`, sesja `ib2f532khjazdbz24ErP`, węzeł `QaMeoAixEM70cjXYHYkA` | T39 | Jedna generacja, bez powtórek. Kontrola automatycznym rozpoznawaniem mowy znalazła w wyniku generatora pojedyncze angielskie słowa, więc ten plik nie trafił do repozytorium. W repozytorium jest postać przetworzona poza aplikacją: nagranie pocięte na 58 kawałków po 90–150 ms, przetasowanych w stałej kolejności (ziarno 27081980) i złożonych w pięć fraz z przerwami, z echem i pogłosem. MP3 128 kb/s, 44,1 kHz, stereo, 11,3 s, 181 811 bajtów. Gra tylko w scenie 2, cicho i z daleka (D-73). Założenie Z-06 w `docs/DECYZJE.md`. |
+
+Wszystkie trzy zadania należą do jednego projektu w generatorze, o identyfikatorze `UphAznGLy2xMXuZBRW2O`. Generator udostępnia te dźwięki tylko jako MP3 128 kb/s, 44,1 kHz; plików WAV 48 kHz nie ma. Pobrane pliki miały dopisane znaczniki pochodzenia z nazwą generatora. Nazwy generatorów wolno podawać tylko w tym pliku i w `docs/ref/POCHODZENIE.md`, więc pliki w repozytorium są zapisane bez znaczników. W plikach S-4 i S-5 strumień dźwięku jest ten sam co w pliku pobranym: suma kontrolna strumienia przed i po jest jednakowa. Plik S-3 jest przetworzony, jak opisuje tabela. Pochodzenie każdego pliku opisuje ta tabela.
 
 ## Obrazy referencyjne
 
@@ -26,7 +30,7 @@ Dziewięć obrazów R1–R9 w `docs/ref/` ma osobny budżet z `docs/pakiet/07_RE
 
 ## Wspólne nagrania mowy
 
-19 plików MP3 i `manifest.json` w `public/assets/audio/mowa/` pochodzą z pakietu startowego i są takie same dla obu wersji. Nie zostały wygenerowane, nagrane ponownie ani zmienione w tym projekcie. Efekt megafonu dla kwestii M2-01 powstanie w aplikacji, na czystym pliku.
+19 plików MP3 i `manifest.json` w `public/assets/audio/mowa/` pochodzą z pakietu startowego i są takie same dla obu wersji. Nie zostały wygenerowane, nagrane ponownie ani zmienione w tym projekcie. Efekt megafonu dla kwestii M2-01 powstaje w aplikacji podczas odtwarzania, na czystym pliku (D-73 w `docs/DECYZJE.md`).
 
 ## Zasoby wytworzone w kodzie
 
@@ -60,9 +64,6 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Postać stoczniowca z 11 brył, bez twarzy: granatowy kombinezon, żółty kask, sześć odcieni; rysowana instancjami, chód liczony w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena1/people.ts` | T21, T22, T25 |
 | Daleka sylwetka z 2 brył, rysowana instancjami: tłum na placu przed bramą | `src/engine/figure-crowd.ts`, `src/scenes/scena1/people.ts` | T22, T25 |
 | Odgłosy pracy stoczni, syntetyzowane w przeglądarce: szum maszyn, uderzenia młota o blachę, nitownica, szlifierka, wiatr | `src/scenes/scena1/soundscape.ts` | T21, T24 |
-| Odległy głos z głośników bez słów, syntetyzowany w przeglądarce: ciąg samogłosek o melodii mowy, w paśmie megafonu, z echem | `src/scenes/scena1/soundscape.ts` | T24 |
-| Kroki i gwar pochodu, syntetyzowane w przeglądarce | `src/scenes/scena1/soundscape.ts` | T22, T24 |
-| Zasłona świata za oknami kabiny: ciemna powłoka, która na chwilę przygasza otoczenie przy wejściu w etap S1-3 | `src/scenes/scena1/veil.ts` | T21 |
 | Otoczenie sceny 2 z brył w jednej siatce: plac, brama z prętów między słupami z latarniami, mur, biuro przepustek, dwie jasne płyty z kreskami, słup z głośnikami tubowymi, latarnie, sylwetki stoczni i miasta w tle | `src/scenes/scena2/place.ts` | T28 |
 | Wianek z 14 kolorowych żarówek na styku skrzydeł bramy, z brył | `src/scenes/scena2/place.ts` | T28, T38 |
 | Światło zmierzchu zapisane w kolorach wierzchołków: niebo, łuna nad stocznią i 11 lamp z danych układu | `src/scenes/scena2/light.ts`, `content/scena2-uklad.json` | T29 |
@@ -70,7 +71,15 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Niebo o zmierzchu: sfera z gradientem i łuną zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena2/dusk-sky.ts` | T29 |
 | Postacie mieszkańców z brył, bez twarzy: mężczyzna (12 brył) i kobieta (13 brył), każda z własnymi kolorami ubrania; rysowane instancjami, lekkie kołysanie liczone w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena2/crowd.ts` | T30 |
 | Rozstawienie ludzi sceny 2: 290 miejsc przed bramą i 20 za bramą, losowane z ziarna, z miejscami rozmówców i wolnymi pasami widoczności | `src/scenes/scena2/spots.ts`, `content/scena2-uklad.json` | T30, T31 |
-| Pulpit podglądu sceny 2 z wierszem pomiaru i przyciskiem powrotu | `src/scenes/scena2/scene2.ts` | T30 |
+| Dymki nad głowami rozmówców: jasny dymek z trzema kropkami, bez liter, w jednej siatce | `src/scenes/scena2/pointing.ts` | T31 |
+| Paczka z brył: papier pakowy i dwie równoległe opaski sznurka, bez napisów | `src/scenes/scena2/parcel.ts` | T32 |
+| Ramka podpowiedzi na kracie, która pokazuje, gdzie wsunąć dłoń z paczką | `src/scenes/scena2/scene2.ts` | T32, T36 |
+| Kartki bez treści: gładkie, jasne prostokąty przechodzące w tłumie z rąk do rąk, w jednej siatce | `src/scenes/scena2/sheets.ts` | T35 |
+| Machanie uniesioną ręką (brat), liczone w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena2/crowd.ts` | T36 |
+| Efekt megafonu dla kwestii M2-01: wąskie pasmo, przesterowanie i echo nakładane podczas odtwarzania | `src/engine/audio.ts` | T35 |
+| Pętle z nagrań tła: sklejenie końca z początkiem, warstwy o różnych prędkościach, miękkie ograniczenie szczytów | `src/engine/loop-buffer.ts`, `src/engine/crowd-sound.ts` | T24, T39 |
+
+Usunięte w wydaniu v0.6: syntetyczny głos z głośników w scenie 1 i syntetyczne kroki i gwar pochodu (zastąpione nagraniami S-4 i S-5, D-67), zasłona świata za oknami kabiny (D-66), pulpit podglądu sceny 2 (D-69).
 
 ## Pliki z otwartych bibliotek
 
@@ -83,7 +92,7 @@ Nie są zasobami wytworzonymi w projekcie i nie wliczają się do limitów.
 
 ## Plan wykorzystania limitów
 
-Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie widać, czego brakuje scenom z brył. Po punkcie K2 (28 grudnia 2026 r.): scena 1 z brył przeszła test odbioru i ma w goglach średnio 89,9 kl./s, więc żaden zasób z generatora nie jest potrzebny do działania sceny. Zasoby docelowe zostają na punkt K5 (T42); o wyborze zdecyduje jeszcze test sceny 2. Każdy prompt obrazu i modelu będzie zawierał zastrzeżenie: bez napisów, bez logotypów, bez rozpoznawalnych osób.
+Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie widać, czego brakuje scenom z brył. Po punkcie K2 (28 grudnia 2026 r.): scena 1 z brył przeszła test odbioru i ma w goglach średnio 89,9 kl./s, więc żaden zasób z generatora nie jest potrzebny do działania sceny. Zasoby docelowe zostają na punkt K5 (T42); o wyborze zdecyduje jeszcze test sceny 2. Po teście z 28 grudnia 2026 r., który skrytykował syntetyczny gwar i kroki, pozycje S-3, S-4 i S-5 są wykorzystane (tabela „Zasoby wygenerowane w projekcie”). Każdy prompt obrazu i modelu będzie zawierał zastrzeżenie: bez napisów, bez logotypów, bez rozpoznawalnych osób.
 
 | ID | Rodzaj | Co | Wzór | Gdzie w aplikacji | Zadanie |
 | --- | --- | --- | --- | --- | --- |
@@ -101,9 +110,9 @@ Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie wid
 | O-6 | Obraz | Zapas | – | – | T42 |
 | S-1 | Dźwięk | Odgłosy pracy stoczni, pętla. Od wydania v0.4 odgłosy pracy syntetyzuje przeglądarka; ta pozycja zostaje jako możliwość, gdyby test pokazał, że brzmią źle. | – | Scena 1, etapy S1-1 do S1-3 | T24 |
 | S-2 | Dźwięk | Syrena dźwigowa z oddali. Od wydania v0.3 syrenę syntetyzuje przeglądarka; ta pozycja zostaje jako możliwość, gdyby test pokazał, że brzmi źle. | – | Scena 1, etap S1-3 | T24 |
-| S-3 | Dźwięk | Odległy, niezrozumiały głos z głośników, bez słów. W scenie 1 syntetyzuje go od wydania v0.4 przeglądarka; pozycja zostaje dla sceny 2 i jako możliwość dla sceny 1. | – | Scena 1, etap S1-3; tło sceny 2 | T24, T39 |
-| S-4 | Dźwięk | Gwar tłumu, pętla | – | Scena 2 | T39 |
-| S-5 | Dźwięk | Kroki wielu osób. W scenie 1 syntetyzuje je od wydania v0.4 przeglądarka; pozycja zostaje dla sceny 2 i jako możliwość dla sceny 1. | – | Scena 1, etap S1-4; scena 2 | T24, T39 |
-| S-6 | Dźwięk | Zapas | – | – | – |
+| S-3 | Dźwięk | Odległy, niezrozumiały głos z megafonu, bez słów. **Wykorzystane 28 grudnia 2026 r.** W scenie 1 tego głosu od wydania v0.6 nie ma. | – | Tło sceny 2 | T39 |
+| S-4 | Dźwięk | Gwar tłumu, pętla. **Wykorzystane 28 grudnia 2026 r.** | – | Scena 1, etapy S1-3 i S1-4; scena 2 | T24, T39 |
+| S-5 | Dźwięk | Kroki wielu osób, pętla. **Wykorzystane 28 grudnia 2026 r.** | – | Scena 1, etap S1-4; scena 2 | T24, T39 |
+| S-6 | Dźwięk | Zapas. Z limitu sześciu dźwięków zostają trzy: S-1, S-2 i S-6. | – | – | – |
 
-Pliki źródłowe WAV 48 kHz trafią do repozytorium obok wersji skompresowanych, jeśli generator je udostępni.
+Pliki źródłowe WAV 48 kHz trafiają do repozytorium obok wersji skompresowanych, jeśli generator je udostępnia. Dla trzech dźwięków z 28 grudnia 2026 r. generator dał tylko pliki MP3, więc plików WAV nie ma.
