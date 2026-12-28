@@ -30,10 +30,16 @@ export interface StageData {
   /** Warunek przejścia słowami dokumentacji. */
   kiedy_dalej: string;
   /**
-   * Czas ściemnienia i rozjaśnienia obrazu przy wejściu w ten etap (s). Brak oznacza czas
-   * domyślny. Krótki czas ma etap, który zaczyna się w trakcie ruchu gracza.
+   * Czas ściemnienia obrazu przy wejściu w ten etap (s). Brak oznacza czas domyślny.
    */
   wygaszenie_s?: number;
+  /** Czas rozjaśnienia obrazu (s). Brak oznacza tyle samo, ile trwa ściemnienie. */
+  rozjasnienie_s?: number;
+  /**
+   * `true`: przy wejściu w ten etap przygasa tylko świat za oknami kabiny, a kabina, dźwignie
+   * i napisy zostają widoczne. Tak wchodzi etap, który zaczyna się w trakcie ruchu gracza.
+   */
+  wygaszenie_swiata?: boolean;
   przejscia: StageTransition[];
 }
 

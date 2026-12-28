@@ -36,7 +36,9 @@
       "czas_orientacyjny": "ok. 60 s",
       "kwestie": ["L1-03", "L1-04", "L1-05"],
       "kiedy_dalej": "Po odłożeniu ładunku albo po 75 s z pomocą sceny",
-      "wygaszenie_s": 0.15,
+      "wygaszenie_swiata": true,
+      "wygaszenie_s": 0.3,
+      "rozjasnienie_s": 0.5,
       "przejscia": [
         { "zdarzenie": "ladunek_odlozony", "do": "S1-4" },
         { "po_s": 75, "pomoc_sceny": true, "do": "S1-4" }

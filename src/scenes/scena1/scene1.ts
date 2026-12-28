@@ -24,6 +24,7 @@ import layoutJson from '../../../content/scena1-uklad.json';
 import sceneJson from '../../../content/scena1.json';
 import { formatFps } from '../../debug/frame-stats';
 import type { DirectedPlayback, Hum } from '../../engine/audio';
+import { findBackdrop } from '../../engine/backdrop';
 import { EndBoard } from '../../engine/end-board';
 import { Narration, type NarrationStep } from '../../engine/narration';
 import { UI_COLORS } from '../../engine/palette';
@@ -52,6 +53,7 @@ import { Signaller } from './signaller';
 import { Sky } from './sky';
 import { Soundscape } from './soundscape';
 import { GuideTrail } from './trail';
+import { WorldVeil } from './veil';
 
 const data: SceneData = sceneJson;
 const texts = ui.scena1;
@@ -169,6 +171,7 @@ export class Scene1 implements GameScene {
   private readonly trail: GuideTrail;
   private readonly people: People;
   private readonly sky: Sky;
+  private readonly veil = new WorldVeil();
   private readonly hint: TextPanel;
   private readonly subtitles: Subtitles;
   private readonly narration: Narration;
@@ -228,7 +231,7 @@ export class Scene1 implements GameScene {
       this.people.object,
       this.sky.object,
     );
-    this.cabin.add(this.yard, this.sky.ambient);
+    this.cabin.add(this.yard, this.sky.ambient, this.veil.object);
 
     this.hint = new TextPanel({
       width: SLOT.width,
@@ -338,6 +341,7 @@ export class Scene1 implements GameScene {
 
     this.narration.update(deltaSeconds);
     this.machine.update(deltaSeconds);
+    this.veil.update(deltaSeconds);
     this.watchStage(deltaSeconds);
     this.updateHint();
     this.aimSiren();
@@ -379,6 +383,8 @@ export class Scene1 implements GameScene {
     this.hint.dispose();
     this.subtitles.dispose();
     this.sky.dispose();
+    this.veil.object.removeFromParent();
+    this.veil.dispose();
     this.root.destroy();
     this.cabin.removeFromParent();
     this.cargo.dispose();
@@ -398,6 +404,7 @@ export class Scene1 implements GameScene {
   /**
    * Wejście w etap. Pierwszy etap zaczyna się na rozjaśnionym już obrazie; każdy następny
    * przez wygaszenie (03_SCENY.md: zmiany etapów odbywają się przez wygaszenie obrazu).
+   * Etap, który zaczyna się w trakcie ruchu gracza, wygasza tylko świat za oknami kabiny.
    */
   private enterStage(stage: StageData, previous: StageData | null, ready: () => void): void {
     if (!previous) {
@@ -405,15 +412,18 @@ export class Scene1 implements GameScene {
       ready();
       return;
     }
-    void this.context
-      .transition(() => this.arrange(stage.id, false), stage.wygaszenie_s ?? STAGE_FADE_SECONDS)
-      .then(() => {
-        if (this.disposed) {
-          return;
-        }
-        this.openStage(stage);
-        ready();
-      });
+    const change = (): void => this.arrange(stage.id, false);
+    const down = stage.wygaszenie_s ?? STAGE_FADE_SECONDS;
+    const changed = stage.wygaszenie_swiata
+      ? this.veil.run(down, stage.rozjasnienie_s ?? down, change)
+      : this.context.transition(change, down);
+    void changed.then(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.openStage(stage);
+      ready();
+    });
   }
 
   /**
@@ -848,12 +858,4 @@ export class Scene1 implements GameScene {
 /** Liczba z jednym miejscem po przecinku, w polskim zapisie. */
 function decimal(value: number): string {
   return value.toFixed(1).replace('.', ',');
-}
-
-/**
- * Domyślne tło sceny 3D: kopuła z gradientem dodawana przez zestaw na samym początku
- * kolejki rysowania. Brak takiego obiektu niczego nie zmienia.
- */
-function findBackdrop(scene: Scene): Object3D | null {
-  return scene.children.find((child) => child instanceof Mesh && child.renderOrder < -1e6) ?? null;
 }
