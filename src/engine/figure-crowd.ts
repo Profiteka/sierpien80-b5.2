@@ -51,6 +51,8 @@ export interface FigureCrowdOptions {
    * głowy w metrach. 0 albo brak: postacie stoją nieruchomo.
    */
   sway?: number;
+  /** Postacie tej siatki potrafią pomachać uniesioną ręką (`setWave`). */
+  wave?: boolean;
 }
 
 /** Wysokość bioder i barków postaci (m): osie wahania nóg i rąk. */
@@ -61,9 +63,27 @@ const SWING_ANGLE = 0.55;
 const STEP_LIFT = 0.03;
 /** Pełnych cykli chodu na sekundę: dwa kroki na cykl. */
 const GAIT_HZ = 0.95;
+/**
+ * Machanie: kąt uniesionej prawej ręki (rad od ręki opuszczonej, przez przód ku górze),
+ * jej odchylenie w bok z wahaniem (rad) i tempo wahania (rad/s).
+ */
+const WAVE = { raised: 2.7, aside: 0.22, swing: 0.3, rate: 7.4 } as const;
+/** Odległość barku od osi ciała (m): wokół barku ręka odchyla się przy machaniu. */
+const SHOULDER_ASIDE: Readonly<Record<FigureShape, number>> = {
+  worker: 0.27,
+  man: 0.27,
+  woman: 0.235,
+};
 
 /** Wysokość głowy postaci (m): do niej odnosi się wychylenie kołysania. */
 const HEAD_HEIGHT = 1.7;
+/**
+ * Wysokość, na której kończy się głowa i zaczyna wierzch włosów (m). Wierzch włosów wystaje
+ * poza głowę z każdej strony co najmniej o 5 mm, a tył włosów jest o 5 mm węższy od wierzchu
+ * i sięga 5 mm dalej do tyłu. Dzięki temu żadne dwie ściany zwrócone w tę samą stronę nie
+ * leżą w jednej płaszczyźnie: takie ściany karta graficzna rysuje na zmianę i fryzura migocze.
+ */
+const HAIR_TOP = 1.7;
 
 /** Jedna bryła postaci. */
 interface Piece {
@@ -104,10 +124,14 @@ function figurePieces(look: FigureLook, shape: FigureShape): Piece[] {
     pieces.push(
       { size: [0.37, 0.46, 0.25], center: [0, 0.76, 0], color: look.legs, part: 2 },
       { size: [0.36, 0.5, 0.21], center: [0, 1.22, 0], color: look.suit, part: 1 },
-      // Głowa bez rysów twarzy i włosy: wierzch i tył głowy.
-      { size: [0.185, 0.215, 0.195], center: [0, 1.6, 0], color: look.skin },
-      { size: [0.205, 0.08, 0.215], center: [0, 1.73, -0.005], color: look.helmet },
-      { size: [0.205, 0.27, 0.06], center: [0, 1.6, -0.095], color: look.helmet },
+      // Głowa bez rysów twarzy i włosy: wierzch i tył głowy (zasada ułożenia brył: HAIR_TOP).
+      {
+        size: [0.185, HAIR_TOP - 1.4925, 0.195],
+        center: [0, (HAIR_TOP + 1.4925) / 2, 0],
+        color: look.skin,
+      },
+      { size: [0.205, 0.075, 0.23], center: [0, HAIR_TOP + 0.0375, -0.01], color: look.helmet },
+      { size: [0.195, 0.255, 0.065], center: [0, 1.5925, -0.0975], color: look.helmet },
     );
     return pieces;
   }
@@ -140,17 +164,17 @@ function figurePieces(look: FigureLook, shape: FigureShape): Piece[] {
   }
   pieces.push(
     { size: [0.4, 0.58, 0.23], center: [0, 1.19, 0], color: look.suit, part: 1 },
-    // Głowa bez rysów twarzy.
-    { size: [0.19, 0.22, 0.2], center: [0, 1.6, 0], color: look.skin },
+    // Głowa bez rysów twarzy; kończy się tam, gdzie zaczynają się włosy.
+    { size: [0.19, HAIR_TOP - 1.49, 0.2], center: [0, (HAIR_TOP + 1.49) / 2, 0], color: look.skin },
   );
   if (shape === 'worker') {
     // Kask z rondem.
     pieces.push({ size: [0.25, 0.1, 0.28], center: [0, 1.745, 0.012], color: look.helmet });
   } else {
-    // Włosy: wierzch i tył głowy.
+    // Włosy: wierzch i tył głowy (zasada ułożenia brył: HAIR_TOP).
     pieces.push(
-      { size: [0.2, 0.07, 0.21], center: [0, 1.735, -0.005], color: look.helmet },
-      { size: [0.2, 0.15, 0.05], center: [0, 1.655, -0.09], color: look.helmet },
+      { size: [0.21, 0.075, 0.223], center: [0, HAIR_TOP + 0.0375, -0.0035], color: look.helmet },
+      { size: [0.2, 0.14, 0.06], center: [0, 1.65, -0.09], color: look.helmet },
     );
   }
   return pieces;
@@ -203,6 +227,23 @@ function buildFarFigureGeometry(look: FigureLook): BufferGeometry {
   return shapes.build();
 }
 
+/**
+ * Fragmenty programu wierzchołków dla machania. Macha prawa ręka postaci: jej wierzchołki
+ * mają dodatni znak wahania i oś obrotu na wysokości barków. Najpierw ręka unosi się przez
+ * przód ku górze, potem odchyla się w bok wokół barku i waha.
+ */
+const WAVE_RAISE = `float waveAmount = aGait.z * step(0.5, aSwing.x) * step(1.2, aSwing.y);
+gaitAngle = mix(gaitAngle, ${WAVE.raised.toFixed(2)}, waveAmount);
+`;
+
+function waveAside(shoulder: number): string {
+  return `
+float waveTilt = waveAmount * (${WAVE.aside.toFixed(2)} + ${WAVE.swing.toFixed(2)} * sin(uIdle * ${WAVE.rate.toFixed(1)}));
+vec2 waveArm = vec2(transformed.x + ${shoulder.toFixed(3)}, transformed.y - aSwing.y);
+transformed.x = -${shoulder.toFixed(3)} + waveArm.x * cos(waveTilt) - waveArm.y * sin(waveTilt);
+transformed.y = aSwing.y + waveArm.x * sin(waveTilt) + waveArm.y * cos(waveTilt);`;
+}
+
 /** Odcienie, przez które mnożony jest kolor postaci: tłum nie wygląda jak kopie jednej figury. */
 const TINTS = [0xffffff, 0xd9e2f2, 0xf7ead6, 0xc9cdd6, 0xe6f0e2, 0xf0d9cf].map(
   (value) => new Color(value),
@@ -234,12 +275,15 @@ export class FigureCrowd {
     this.capacity = capacity;
     const clothes = options.clothes === true;
     const sway = options.sway ?? 0;
-    const geometry = buildFigureGeometry(look, options.shape ?? 'worker');
-    const gait = new Float32Array(capacity * 2);
+    const wave = options.wave === true;
+    const shape = options.shape ?? 'worker';
+    const geometry = buildFigureGeometry(look, shape);
+    // Na postać: faza kroku, to, czy idzie, i to, czy macha.
+    const gait = new Float32Array(capacity * 3);
     for (let index = 0; index < capacity; index += 1) {
-      gait[index * 2] = random() * Math.PI * 2;
+      gait[index * 3] = random() * Math.PI * 2;
     }
-    this.gait = new InstancedBufferAttribute(gait, 2);
+    this.gait = new InstancedBufferAttribute(gait, 3);
     this.gait.setUsage(DynamicDrawUsage);
     geometry.setAttribute('aGait', this.gait);
     if (clothes) {
@@ -260,7 +304,7 @@ export class FigureCrowd {
           '#include <common>',
           `#include <common>
 attribute vec2 aSwing;
-attribute vec2 aGait;
+attribute vec3 aGait;
 attribute float aPart;
 attribute vec3 aTop;
 attribute vec3 aBottom;
@@ -272,12 +316,14 @@ uniform float uIdle;`,
           `#include <begin_vertex>
 float gaitWave = sin(uStep + aGait.x);
 float gaitAngle = aSwing.x * aGait.y * gaitWave * ${SWING_ANGLE.toFixed(2)};
-float gaitCos = cos(gaitAngle);
+${wave ? WAVE_RAISE : ''}float gaitCos = cos(gaitAngle);
 float gaitSin = sin(gaitAngle);
 vec2 gaitArm = vec2(transformed.y - aSwing.y, transformed.z);
 transformed.y = aSwing.y + gaitArm.x * gaitCos + gaitArm.y * gaitSin;
 transformed.z = gaitArm.y * gaitCos - gaitArm.x * gaitSin;
-transformed.y += abs(gaitWave) * aGait.y * ${STEP_LIFT.toFixed(3)};`,
+transformed.y += abs(gaitWave) * aGait.y * ${STEP_LIFT.toFixed(3)};${
+            wave ? waveAside(SHOULDER_ASIDE[shape]) : ''
+          }`,
         );
       if (sway > 0) {
         // Kołysanie: całe ciało pochyla się wokół stóp, każda postać we własnym rytmie.
@@ -300,7 +346,7 @@ vColor.xyz *= aPart > 1.5 ? aBottom : (aPart > 0.5 ? aTop : vec3(1.0));`,
       shader.vertexShader = vertex;
     };
     material.customProgramCacheKey = () =>
-      `figure-gait|${clothes ? 'clothes' : 'plain'}|${sway.toFixed(5)}`;
+      `figure-gait|${clothes ? 'clothes' : 'plain'}|${sway.toFixed(5)}|${wave ? shape : 'still'}`;
 
     this.mesh = new InstancedMesh(geometry, material, capacity);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -373,8 +419,20 @@ vColor.xyz *= aPart > 1.5 ? aBottom : (aPart > 0.5 ? aTop : vec3(1.0));`,
   /** Czy postać idzie (1), czy stoi (0); wartości pośrednie dają krótszy krok. */
   setWalking(index: number, amount: number): void {
     const array = this.gait.array as Float32Array;
-    if (array[index * 2 + 1] !== amount) {
-      array[index * 2 + 1] = amount;
+    if (array[index * 3 + 1] !== amount) {
+      array[index * 3 + 1] = amount;
+      this.dirtyGait = true;
+    }
+  }
+
+  /**
+   * Machanie uniesioną ręką: od 0 (ręka opuszczona) do 1 (ręka w górze, waha się na boki).
+   * Działa w siatce utworzonej z opcją `wave`.
+   */
+  setWave(index: number, amount: number): void {
+    const array = this.gait.array as Float32Array;
+    if (array[index * 3 + 2] !== amount) {
+      array[index * 3 + 2] = amount;
       this.dirtyGait = true;
     }
   }
