@@ -143,11 +143,117 @@ body {
   background: linear-gradient(90deg, var(--tlo) 0%, var(--tlo) 22%, rgba(13, 21, 34, 0) 50%);
 }
 
-.start__header {
+/* Tytuł z lewej, ramka z liczbami do raportu z prawej; na wąskim ekranie jedno pod drugim. */
+.start__hero-row {
   position: relative;
   max-width: 1080px;
   margin: 0 auto;
   padding: clamp(16px, 3.4vh, 36px) clamp(18px, 4vw, 48px) clamp(20px, 4.4vh, 44px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 28px;
+}
+
+.start__header {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+/* Z ramką obok tytuł jest mniejszy, żeby oba zmieściły się w jednym pasie. */
+.start--with-summary .start__title {
+  font-size: clamp(1.8rem, 3vw, 2.2rem);
+}
+
+.start--with-summary .start__header {
+  flex-basis: 300px;
+}
+
+.start--with-summary .start__hero-row {
+  padding-bottom: clamp(12px, 2.4vh, 24px);
+}
+
+/*
+ * Ramka „Do raportu z testu”: wydanie i najnowszy pomiar każdej sceny. Leży u góry strony,
+ * żeby w niskim oknie przeglądarki gogli była widoczna bez przewijania.
+ */
+.start__summary {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 10px 18px 10px;
+  border: 2px solid var(--akcent);
+  border-radius: 14px;
+  background: rgba(21, 33, 50, 0.95);
+}
+
+.start__summary[hidden] {
+  display: none;
+}
+
+/* Nagłówek ramki z lewej, wydanie i skrót commita z prawej, w jednym wierszu. */
+.start__summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+  margin-bottom: 4px;
+}
+
+.start__summary .start__heading {
+  margin: 0;
+  color: var(--akcent);
+}
+
+.start__summary-build {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.report-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table th,
+.report-table td {
+  padding: 2px 0 2px 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.report-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.report-table thead th {
+  color: var(--przygaszony);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.report-table tbody th {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.report-table tbody td {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.report-table tbody td:last-child {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* Pomiar zrobiony przez inne wydanie niż to, które jest na stronie. */
+.report-table__older th,
+.report-table__older td {
+  color: var(--przygaszony);
 }
 
 .start__content {
@@ -216,6 +322,7 @@ body {
 
 .scene-card__body {
   display: grid;
+  align-content: start;
   gap: 4px;
   height: 100%;
   padding: 16px 18px 18px;
@@ -356,7 +463,7 @@ body {
 .preview-close {
   position: fixed;
   z-index: 3;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
 }
 
@@ -389,22 +496,16 @@ body {
   background: var(--akcent);
 }
 
-/* Pomiary scen do przepisania do raportu z testu (tylko tryb diagnostyczny). */
+/* Lista wszystkich zapisanych pomiarów ze szczegółami (wydania robocze i tryb diagnostyczny). */
 .start__report {
   padding: 14px 18px 16px;
-  border: 2px solid var(--akcent);
+  border: 2px solid var(--obrys);
   border-radius: 14px;
   background: var(--karta);
 }
 
 .start__report[hidden] {
   display: none;
-}
-
-.start__report-build {
-  margin: 0 0 10px;
-  font-size: 1.1rem;
-  font-weight: 700;
 }
 
 .start__report-list {
@@ -421,7 +522,7 @@ body {
 }
 
 .start__report-line {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -448,12 +549,16 @@ body {
   outline-offset: 3px;
 }
 
-/* Nakładka diagnostyczna (?debug=1) na zwykłej stronie. Wąska, żeby nie zasłaniała tytułu ani kart scen. */
+/*
+ * Nakładka diagnostyczna (?debug=1) na zwykłej stronie. W podglądzie bez gogli stoi w prawym
+ * dolnym rogu obrazu, a przycisk zamknięcia podglądu w lewym. Na ekranie startowym jest
+ * zwykłym blokiem pod stroną (reguła niżej) i niczego nie zasłania.
+ */
 .debug-overlay {
   position: fixed;
   z-index: 4;
-  top: 10px;
   right: 10px;
+  bottom: 10px;
   max-width: min(440px, 42vw);
   margin: 0;
   padding: 10px 14px;
@@ -467,6 +572,17 @@ body {
   line-height: 1.5;
   white-space: pre-wrap;
   pointer-events: none;
+}
+
+#start:not([hidden]) ~ .debug-overlay {
+  position: relative;
+  z-index: 2;
+  right: auto;
+  bottom: auto;
+  max-width: none;
+  padding: 12px 24px;
+  border-width: 1px 0 0;
+  border-radius: 0;
 }
 
 /* Niskie okno (np. okno przeglądarki w goglach): ciaśniej, żeby przycisk wejścia był od razu widoczny. */
@@ -497,8 +613,6 @@ body {
   }
 
   .debug-overlay {
-    top: auto;
-    bottom: 10px;
     max-width: calc(100vw - 20px);
   }
 }

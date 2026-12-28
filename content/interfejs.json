@@ -14,6 +14,7 @@
       "opis": "ok. 2 min · na siedząco albo na stojąco"
     },
     "w_budowie": "w budowie",
+    "podglad_sceny": "podgląd przestrzeni i tłumu",
     "przycisk_wejscia": "Wejdź do VR",
     "stan": {
       "ladowanie": "Ładowanie…",
@@ -35,11 +36,20 @@
     "stopka": "wydanie {wydanie} · {commit}",
     "podglad": "Podgląd bez gogli (diagnostyka)",
     "koniec_podgladu": "Zamknij podgląd",
-    "w_budowie_czesc": "wersja robocza: wygląd i dźwięk w dopracowaniu",
     "do_raportu": {
       "tytul": "Do raportu z testu",
       "wydanie": "wydanie {wydanie} · {commit}",
-      "brak": "Liczby pojawią się tutaj po wyjściu ze sceny.",
+      "kolumny": {
+        "srednio": "średnio kl./s",
+        "najgorsze": "1% najgorszych",
+        "odswiezanie": "odświeżanie",
+        "wydanie": "pomiar z wydania"
+      },
+      "bez_pomiaru": "–",
+      "starsze_wydanie": "starsze",
+      "tabela_obnizone": "{hz} Hz (z {z})",
+      "szczegoly_tytul": "Szczegóły pomiarów, od najnowszego",
+      "brak": "Lista wypełni się po wyjściu ze sceny.",
       "wiersz": "{scena}: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
       "szczegoly": "wydanie {wydanie} {commit} · rysowanie do {rysowanie} · {czas} s · oczy {oczy} m nad podłogą · brzegi obrazu: {brzegi}{etap}",
       "brzegi_pelne": "pełna rozdzielczość",
@@ -87,14 +97,9 @@
       ]
     },
     "pomiar": {
-      "tytul": "Pomiar do raportu",
-      "czekaj": "Liczby pojawią się po {s} sekundach.",
-      "wiersze": [
-        "średnio {srednio} kl./s",
-        "1% najgorszych {najgorsze}",
-        "{hz}",
-        "rysowanie do {rysowanie}"
-      ],
+      "tytul": "Do raportu:",
+      "czekaj": "liczby pojawią się za {s} s",
+      "wiersz": "średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
       "hz": "{hz} Hz",
       "bez_gogli": "bez gogli"
     }
@@ -165,6 +170,27 @@
     "pomiar": "Pomiar sceny: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz} · rysowanie do {rysowanie}",
     "pomiar_hz": "{hz} Hz",
     "pomiar_bez_gogli": "bez gogli"
+  },
+  "scena2": {
+    "etap": "podgląd",
+    "gotowosc": {
+      "tytul": "Zanim zaczniesz",
+      "kroki": [
+        "Stań albo usiądź wygodnie i patrz prosto przed siebie.",
+        "To podgląd sceny: brama, światło i tłum. Rozmowy i paczka będą w następnym wydaniu.",
+        "Naciśnij spust pod palcem wskazującym."
+      ]
+    },
+    "podglad": {
+      "tytul": "Podgląd sceny 2",
+      "opis": "Brama jest przed tobą. Rozejrzyj się, obracając się w miejscu.",
+      "pomiar_tytul": "Do raportu:",
+      "pomiar_czekaj": "liczby pojawią się za {s} s",
+      "pomiar": "średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
+      "hz": "{hz} Hz",
+      "bez_gogli": "bez gogli",
+      "przycisk_wyjscia": "Wróć do ekranu startowego"
+    }
   },
   "gotowosc_uwaga": "Bez naciśnięcia scena zacznie się sama po {s} sekundach."
 }

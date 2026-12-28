@@ -112,6 +112,11 @@ interface PendingPlacement {
 
 export interface AppEvents {
   onSessionStarted(): void;
+  /**
+   * Scena skończyła się w trakcie sesji, bo gracz wybrał „Dalej” albo „Jeszcze raz”:
+   * jej pomiar nie może przepaść razem z nią.
+   */
+  onSceneMeasured(report: SceneReport): void;
   /** Sesja VR albo podgląd dobiegły końca. */
   onSessionEnded(report: SceneReport | null): void;
   /** Gogle odmówiły uruchomienia sesji VR. */
@@ -340,7 +345,10 @@ export class App {
     options: { keepPlacement?: boolean; skip?: string | null } = {},
   ): Promise<void> {
     const kept = options.keepPlacement ? this.lastPlacement : null;
-    this.endScene();
+    const finished = this.endScene();
+    if (finished) {
+      this.events.onSceneMeasured(finished);
+    }
     const token = this.runToken;
     this.fade.set(1);
 

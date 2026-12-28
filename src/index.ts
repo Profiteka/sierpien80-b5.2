@@ -13,7 +13,8 @@ import { installDomOverlay } from './debug/dom-overlay';
 import { formatFps } from './debug/frame-stats';
 import { fill } from './engine/template';
 import { readLaunchParams } from './params';
-import { createStartScreen, type ReportEntry } from './start/start-screen';
+import { SCENE_CATALOG } from './scenes/catalog';
+import { createStartScreen, type ReportEntry, type ReportRow } from './start/start-screen';
 
 const startedAt = performance.now();
 const params = readLaunchParams();
@@ -63,7 +64,7 @@ async function detectVr(): Promise<boolean> {
 const RESULTS_KEY = 'sierpien80.pomiary';
 /** Klucz używany przez wydania do v0.2 (jeden wiersz na scenę); jego wiersze przechodzą na nową listę. */
 const OLD_RESULTS_KEY = 'sierpien80.wyniki';
-const MAX_RESULTS = 6;
+const MAX_RESULTS = 12;
 
 /** Pomiar sceny jako wiersz do przepisania do raportu z testu. */
 function describeReport(report: SceneReport): ReportEntry {
@@ -91,12 +92,77 @@ function describeReport(report: SceneReport): ReportEntry {
     brzegi: report.edgeRelief ? texts.brzegi_obnizone : texts.brzegi_pelne,
     etap: report.scene === 'test' ? '' : fill(texts.etap, { etap: report.stage }),
   });
-  return { text, note: report.note ? `${details} · ${report.note}` : details };
+  return {
+    text,
+    note: report.note ? `${details} · ${report.note}` : details,
+    row: {
+      scene: report.scene,
+      average: formatFps(averageFps),
+      low: formatFps(onePercentLowFps),
+      rate: report.loweredFrom
+        ? fill(texts.tabela_obnizone, { hz: report.refreshRate, z: report.loweredFrom })
+        : rate,
+      release: RELEASE,
+    },
+  };
 }
 
-function isReportEntry(value: unknown): value is ReportEntry {
+function isReportRow(value: unknown): value is ReportRow {
+  const row = value as Partial<ReportRow> | null;
+  return (
+    typeof row?.scene === 'string' &&
+    row.scene in ui.start.etykiety_scen &&
+    typeof row.average === 'string' &&
+    typeof row.low === 'string' &&
+    typeof row.rate === 'string' &&
+    typeof row.release === 'string'
+  );
+}
+
+/**
+ * Wydania do v0.4 zapisywały pomiar tylko jako gotowy wiersz tekstu. Liczby do tabeli
+ * da się z niego odczytać, więc pomiary zrobione wcześniej w tych samych goglach nie giną.
+ */
+const STORED_LINE = /^(.+?): średnio ([\d,]+) kl\.\/s · 1% najgorszych ([\d,]+) · (.+)$/;
+const STORED_RELEASE = /^wydanie (\S+) /;
+
+function rowFromText(text: string, note: string): ReportRow | undefined {
+  const line = STORED_LINE.exec(text);
+  const scene = SCENE_CATALOG.find((entry) => ui.start.etykiety_scen[entry.id] === line?.[1])?.id;
+  if (!line || !scene) {
+    return undefined;
+  }
+  return {
+    scene,
+    average: line[2],
+    low: line[3],
+    rate: line[4].replace(/\(obniżone z (\d+) Hz\)/, '(z $1)'),
+    release: STORED_RELEASE.exec(note)?.[1] ?? '',
+  };
+}
+
+/** Wpis z pamięci przeglądarki: poprawny zostaje, a starszy dostaje liczby odczytane z tekstu. */
+function readEntry(value: unknown): ReportEntry | null {
   const entry = value as Partial<ReportEntry> | null;
-  return typeof entry?.text === 'string' && typeof entry.note === 'string';
+  if (typeof entry?.text !== 'string' || typeof entry.note !== 'string') {
+    return null;
+  }
+  const row = isReportRow(entry.row) ? entry.row : rowFromText(entry.text, entry.note);
+  return row ? { text: entry.text, note: entry.note, row } : { text: entry.text, note: entry.note };
+}
+
+/** Skraca listę do najnowszych wpisów, ale zostawia ostatni pomiar każdej sceny. */
+function trimResults(entries: readonly ReportEntry[]): ReportEntry[] {
+  const kept = entries.slice(0, MAX_RESULTS);
+  for (const scene of SCENE_CATALOG) {
+    if (!kept.some((entry) => entry.row?.scene === scene.id)) {
+      const older = entries.find((entry) => entry.row?.scene === scene.id);
+      if (older) {
+        kept.push(older);
+      }
+    }
+  }
+  return kept;
 }
 
 function readStoredResults(): ReportEntry[] {
@@ -104,30 +170,35 @@ function readStoredResults(): ReportEntry[] {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(RESULTS_KEY) ?? '[]');
     if (Array.isArray(stored)) {
-      entries.push(...stored.filter(isReportEntry));
+      for (const item of stored) {
+        const entry = readEntry(item);
+        if (entry) {
+          entries.push(entry);
+        }
+      }
     }
     const old: unknown = JSON.parse(window.localStorage.getItem(OLD_RESULTS_KEY) ?? 'null');
     if (old && typeof old === 'object') {
       for (const line of Object.values(old)) {
-        if (typeof line === 'string') {
-          entries.push({ text: line, note: '' });
+        const entry = readEntry({ text: line, note: '' });
+        if (entry) {
+          entries.push(entry);
         }
       }
-      window.localStorage.setItem(RESULTS_KEY, JSON.stringify(entries.slice(0, MAX_RESULTS)));
+      window.localStorage.setItem(RESULTS_KEY, JSON.stringify(trimResults(entries)));
       window.localStorage.removeItem(OLD_RESULTS_KEY);
     }
   } catch {
     // Brak dostępu do pamięci przeglądarki albo uszkodzony zapis: zostaje to, co udało się odczytać.
   }
-  return entries.slice(0, MAX_RESULTS);
+  return trimResults(entries);
 }
 
-const results = readStoredResults();
+let results = readStoredResults();
 startScreen.setReport(results);
 
 function storeResult(report: SceneReport): void {
-  results.unshift(describeReport(report));
-  results.length = Math.min(results.length, MAX_RESULTS);
+  results = trimResults([describeReport(report), ...results]);
   startScreen.setReport(results);
   try {
     window.localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
@@ -143,6 +214,9 @@ async function boot(): Promise<void> {
   app = await App.create(container, params, diagnostics, {
     onSessionStarted() {
       startScreen.hide(previewing);
+    },
+    onSceneMeasured(report) {
+      storeResult(report);
     },
     onSessionEnded(report) {
       previewing = false;

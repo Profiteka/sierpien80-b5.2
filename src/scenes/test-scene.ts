@@ -27,7 +27,6 @@ import { disposeObject } from '../engine/dispose';
 import { Lever } from '../engine/lever';
 import { UI_COLORS } from '../engine/palette';
 import { RayButton } from '../engine/ray-button';
-import { readableSize } from '../engine/readability';
 import { Subtitles } from '../engine/subtitles';
 import { fill } from '../engine/template';
 import { TextPanel, type TextBlock } from '../engine/text-panel';
@@ -64,8 +63,14 @@ const KNOB_RANGE = {
 /** Zakres ruchu wskaźnika wychylenia dźwigni w metrach. */
 const GAUGE_TRAVEL = 0.08;
 
-/** Tablica z pomiarem płynności (tylko tryb diagnostyczny): po prawej stronie tablicy głównej. */
-const MEASURE_PANEL = { x: 1.5, y: 1.3, z: -1.75, width: 0.95 } as const;
+/** Dolna krawędź tablicy nad podłogą (m). Pod nią leżą wiersz pomiaru, napisy i przyciski. */
+const BOARD_BOTTOM = 1.33;
+/**
+ * Wiersz z pomiarem płynności: na wprost gracza, tuż pod tablicą, nad miejscem napisów.
+ * W testach w goglach tablica pomiaru stojąca z boku zostawała niezauważona.
+ * `y`: dolna krawędź wiersza nad podłogą (m); `size`: wysokość pisma (m).
+ */
+const MEASURE_ROW = { y: 1.215, width: 1.8, size: 0.05 } as const;
 /** Pomiar pokazuje liczby po tylu sekundach sceny i odświeża je co sekundę. */
 const MEASURE_AFTER_SECONDS = 10;
 
@@ -233,7 +238,7 @@ export class TestScene implements GameScene {
         ),
       ],
     );
-    board.object.position.set(0, 1.22, -BOARD_DISTANCE);
+    board.object.position.set(0, BOARD_BOTTOM, -BOARD_DISTANCE);
   }
 
   private buildButtons(): void {
@@ -292,25 +297,26 @@ export class TestScene implements GameScene {
     );
   }
 
-  /** Tablica z pomiarem płynności, zwrócona do gracza. */
+  /** Wiersz z pomiarem płynności pod tablicą, na wprost gracza. */
   private buildMeasurePanel(): TextPanel {
     const panel = this.addPanel(
       {
-        width: MEASURE_PANEL.width,
-        padding: 0.05,
+        width: MEASURE_ROW.width,
+        padding: 0.025,
         background: UI_COLORS.panel,
-        borderColor: UI_COLORS.panelBorder,
+        borderColor: UI_COLORS.accent,
         borderWidth: 0.006,
-        radius: 0.03,
+        radius: 0.02,
+        anchor: 'bottom',
       },
       [],
     );
-    panel.object.position.set(MEASURE_PANEL.x, MEASURE_PANEL.y, MEASURE_PANEL.z);
-    panel.object.rotation.y = Math.atan2(-MEASURE_PANEL.x, -MEASURE_PANEL.z);
+    // Odrobinę przed tablicą, żeby obie płaszczyzny nie migotały na styku.
+    panel.object.position.set(0, MEASURE_ROW.y, -BOARD_DISTANCE + 0.01);
     return panel;
   }
 
-  /** Raz na sekundę przepisuje liczby pomiaru na tablicę. */
+  /** Raz na sekundę przepisuje liczby pomiaru do wiersza pod tablicą. */
   private updateMeasure(): void {
     const panel = this.measurePanel;
     const second = Math.floor(this.seconds);
@@ -318,45 +324,29 @@ export class TestScene implements GameScene {
       return;
     }
     this.measureShownAt = second;
-    const size = readableSize(Math.hypot(MEASURE_PANEL.x, MEASURE_PANEL.z));
-    const title: TextBlock = {
-      text: texts.pomiar.tytul,
-      size: size * 0.9,
-      weight: 900,
-      color: UI_COLORS.accent,
-    };
+    let numbers: string;
     if (second < MEASURE_AFTER_SECONDS) {
-      panel.setBlocks([
-        title,
-        {
-          text: fill(texts.pomiar.czekaj, { s: MEASURE_AFTER_SECONDS }),
-          size: size * 0.9,
-          color: UI_COLORS.textMuted,
-          gapBefore: size * 0.5,
-        },
-      ]);
-      return;
+      numbers = fill(texts.pomiar.czekaj, { s: MEASURE_AFTER_SECONDS - second });
+    } else {
+      const measure = this.context.measure();
+      numbers = fill(texts.pomiar.wiersz, {
+        srednio: formatFps(measure.averageFps),
+        najgorsze: formatFps(measure.onePercentLowFps),
+        hz:
+          measure.refreshRate > 0
+            ? fill(texts.pomiar.hz, { hz: measure.refreshRate })
+            : texts.pomiar.bez_gogli,
+      });
     }
-    const measure = this.context.measure();
-    const values = {
-      srednio: formatFps(measure.averageFps),
-      najgorsze: formatFps(measure.onePercentLowFps),
-      hz:
-        measure.refreshRate > 0
-          ? fill(texts.pomiar.hz, { hz: measure.refreshRate })
-          : texts.pomiar.bez_gogli,
-      rysowanie: measure.maxDrawCalls,
-    };
     panel.setBlocks([
-      title,
-      ...texts.pomiar.wiersze.map(
-        (line, index): TextBlock => ({
-          text: fill(line, values),
-          size,
-          weight: 700,
-          gapBefore: index === 0 ? size * 0.5 : size * 0.25,
-        }),
-      ),
+      {
+        text: [
+          { text: `${texts.pomiar.tytul} `, weight: 900, color: UI_COLORS.accent },
+          { text: numbers, weight: 700 },
+        ],
+        size: MEASURE_ROW.size,
+        align: 'center',
+      },
     ]);
   }
 

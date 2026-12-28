@@ -32,19 +32,35 @@ export interface StartScreenOptions {
   onPreviewEnd(): void;
 }
 
+/** Liczby jednego pomiaru do tabeli „Do raportu z testu” u góry strony. */
+export interface ReportRow {
+  scene: SceneId;
+  average: string;
+  low: string;
+  /** Odświeżanie w skrócie, na przykład „90 Hz” albo „72 Hz (z 90)” po obniżeniu. */
+  rate: string;
+  /** Wydanie, które zrobiło pomiar; pusty napis, gdy nie jest znane. */
+  release: string;
+}
+
 /** Pomiar jednej sceny do przepisania do raportu z testu. */
 export interface ReportEntry {
   /** Wiersz z liczbami. */
   text: string;
   /** Stan sceny w chwili wyjścia; pusty napis, gdy scena go nie podaje. */
   note: string;
+  /** Te same liczby do tabeli; brak, gdy zapisu ze starszego wydania nie dało się odczytać. */
+  row?: ReportRow;
 }
 
 export interface StartScreen {
   setState(state: StartState): void;
-  /** Pomiary ostatnich scen, od najnowszego. Widać je tylko w trybie diagnostycznym. */
+  /**
+   * Pomiary ostatnich scen, od najnowszego. Widać je w wydaniach roboczych i w trybie
+   * diagnostycznym: najnowszy pomiar każdej sceny w tabeli u góry, całą listę niżej.
+   */
   setReport(entries: readonly ReportEntry[]): void;
-  /** Pokazuje ekran startowy po zakończeniu sceny. */
+  /** Pokazuje ekran startowy po zakończeniu sceny, od samej góry. */
   show(): void;
   /** Chowa ekran startowy na czas sceny. W podglądzie bez gogli zostaje przycisk zamknięcia. */
   hide(preview: boolean): void;
@@ -110,7 +126,42 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
     element('h1', 'start__title', APP_TITLE),
     element('p', 'start__lead', texts.wprowadzenie),
   );
-  hero.append(art, header);
+
+  // Ramka „Do raportu z testu”: wydanie i najnowszy pomiar każdej sceny. Stoi w pasie
+  // nagłówka obok tytułu, bo okno przeglądarki w goglach jest niskie, a to, co leży pod
+  // przyciskiem wejścia, widać dopiero po przewinięciu strony. W wydaniach roboczych jest
+  // zawsze, potem tylko w trybie diagnostycznym.
+  const showReport = params.debug || TEST_BUILD;
+  const summary = element('aside', 'start__summary');
+  const table = element('table', 'report-table');
+  const tableHead = document.createElement('tr');
+  tableHead.append(
+    element('th', ''),
+    element('th', '', texts.do_raportu.kolumny.srednio),
+    element('th', '', texts.do_raportu.kolumny.najgorsze),
+    element('th', '', texts.do_raportu.kolumny.odswiezanie),
+    element('th', '', texts.do_raportu.kolumny.wydanie),
+  );
+  const tableBody = document.createElement('tbody');
+  const thead = document.createElement('thead');
+  thead.append(tableHead);
+  table.append(thead, tableBody);
+  const summaryHead = element('div', 'start__summary-head');
+  summaryHead.append(
+    element('h2', 'start__heading', texts.do_raportu.tytul),
+    element(
+      'p',
+      'start__summary-build',
+      fill(texts.do_raportu.wydanie, { wydanie: RELEASE, commit: BUILD_ID }),
+    ),
+  );
+  summary.append(summaryHead, table);
+  summary.hidden = !showReport;
+  root.classList.toggle('start--with-summary', showReport);
+
+  const heroRow = element('div', 'start__hero-row');
+  heroRow.append(header, summary);
+  hero.append(art, heroRow);
 
   const content = element('div', 'start__content');
 
@@ -142,8 +193,8 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
     if (!entry.available) {
       card.classList.add('scene-card--unavailable');
       body.append(element('span', 'scene-card__chip', texts.w_budowie));
-    } else if (entry.partial) {
-      body.append(element('span', 'scene-card__chip', texts.w_budowie_czesc));
+    } else if (entry.preview) {
+      body.append(element('span', 'scene-card__chip', texts.podglad_sceny));
     }
     card.append(input, body);
     list.append(card);
@@ -175,20 +226,12 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
   }
   controls.append(element('h2', 'start__heading', texts.naglowek_sterowania), controlList);
 
-  // Ramka z wydaniem i pomiarami scen: w wydaniach roboczych zawsze, potem tylko w trybie
-  // diagnostycznym. Student przepisuje z niej wszystko, czego potrzebuje raport z testu.
+  // Lista wszystkich zapisanych pomiarów ze szczegółami, pod przyciskiem wejścia: do wyjaśniania
+  // wyników. Liczby do raportu są w tabeli u góry strony.
   const report = element('section', 'start__report');
   const reportList = element('ul', 'start__report-list');
-  report.append(
-    element('h2', 'start__heading', texts.do_raportu.tytul),
-    element(
-      'p',
-      'start__report-build',
-      fill(texts.do_raportu.wydanie, { wydanie: RELEASE, commit: BUILD_ID }),
-    ),
-    reportList,
-  );
-  report.hidden = !(params.debug || TEST_BUILD);
+  report.append(element('h2', 'start__heading', texts.do_raportu.szczegoly_tytul), reportList);
+  report.hidden = !showReport;
 
   // Stopka: wydanie, skrót commita i przełącznik trybu diagnostycznego (parametr ?debug=1).
   const footer = element('footer', 'start__footer');
@@ -244,6 +287,26 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
       root.dataset.state = state;
     },
     setReport(entries) {
+      // Tabela u góry: najnowszy pomiar każdej sceny i wydanie, które go zrobiło.
+      // Pomiar z innego wydania niż to na stronie jest przygaszony.
+      const none = texts.do_raportu.bez_pomiaru;
+      tableBody.replaceChildren();
+      for (const scene of SCENE_CATALOG) {
+        const newest = entries.find((entry) => entry.row?.scene === scene.id)?.row;
+        const row = document.createElement('tr');
+        if (newest && newest.release !== RELEASE) {
+          row.className = 'report-table__older';
+        }
+        row.append(
+          element('th', '', texts.etykiety_scen[scene.id]),
+          element('td', '', newest?.average ?? none),
+          element('td', '', newest?.low ?? none),
+          element('td', '', newest?.rate ?? none),
+          element('td', '', newest ? newest.release || texts.do_raportu.starsze_wydanie : none),
+        );
+        tableBody.append(row);
+      }
+
       reportList.replaceChildren();
       if (entries.length === 0) {
         reportList.append(element('li', 'start__report-empty', texts.do_raportu.brak));
@@ -261,6 +324,8 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
     show() {
       root.hidden = false;
       closePreview.hidden = true;
+      // Po scenie strona staje od góry: tam jest ramka z liczbami do raportu.
+      window.scrollTo(0, 0);
     },
     hide(preview) {
       root.hidden = true;
