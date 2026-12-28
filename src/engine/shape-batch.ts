@@ -226,6 +226,25 @@ export class ShapeBatch {
     return this.append(geometry, color);
   }
 
+  /**
+   * Przelicza kolor każdego zebranego dotąd wierzchołka. `paint` dostaje położenie, normalną
+   * i kolor wierzchołka, a kolor zmienia w miejscu. Tak zapisuje się w wierzchołkach światło,
+   * które się nie zmienia; bryły dodane później zostają nietknięte.
+   */
+  repaint(paint: (position: Vector3, normal: Vector3, color: Color) => void): this {
+    const position = new Vector3();
+    const normal = new Vector3();
+    const color = new Color();
+    for (let offset = 0; offset < this.positions.length; offset += 3) {
+      position.fromArray(this.positions, offset);
+      normal.fromArray(this.normals, offset);
+      color.fromArray(this.colors, offset);
+      paint(position, normal, color);
+      color.toArray(this.colors, offset);
+    }
+    return this;
+  }
+
   /** Tworzy geometrię ze wszystkich zebranych brył. */
   build(): BufferGeometry {
     const geometry = new BufferGeometry();
