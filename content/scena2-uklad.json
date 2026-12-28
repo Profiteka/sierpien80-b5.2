@@ -1,0 +1,88 @@
+{
+  "format": "sierpien80.uklad.v1",
+  "opis": "Układ sceny 2 w metrach. Początek układu leży na ziemi pod graczem w chwili startu sceny. Oś −Z wskazuje bramę, oś +X prawą stronę gracza, oś Y górę. Kierunki postaci w stopniach: 0 oznacza twarzą do bramy, wartości dodatnie obrót w prawą stronę gracza. Rozmówcy (tlum.rozmowcy i stoczniowiec z polem rozmowca) stoją 2–6 m od gracza; w pasie o połowie szerokości pas_widocznosci między graczem a rozmówcą nie staje nikt inny. Moc i zasięg lamp opisują światło zapisane w wierzchołkach otoczenia (src/scenes/scena2/light.ts). Układ jest poglądowy (03_SCENY.md).",
+  "gracz": {
+    "oczy_min": 1.55,
+    "wolne_miejsce": 1.9,
+    "przy_kracie": { "x": 0.5, "z": -4.45, "wolne_miejsce": 0.9 },
+    "przejscie_do_bramy": { "polowa_szerokosci": 0.75 }
+  },
+  "brama": {
+    "z": -5,
+    "szerokosc": 8,
+    "wysokosc": 3,
+    "odstep_pretow": 0.2,
+    "grubosc_preta": 0.03,
+    "slup": { "bok": 0.7, "wysokosc": 3.5 }
+  },
+  "mur": { "wysokosc": 2.5, "grubosc": 0.25, "lewy_koniec": -46, "prawy_koniec": 46 },
+  "biuro_przepustek": {
+    "x_od": 5.2,
+    "x_do": 13.6,
+    "z_przod": -4.6,
+    "glebokosc": 7,
+    "wysokosc": 3.3,
+    "okno": { "x_od": 8.7, "x_do": 11.1, "y_od": 1.05, "y_do": 2.35 },
+    "drzwi": { "x_od": 11.9, "x_do": 12.8, "wysokosc": 2.15 }
+  },
+  "plyty": {
+    "dol": 1.4,
+    "wysokosc": 1.85,
+    "szerokosc": 1.25,
+    "x": [6.15, 7.55],
+    "wierszy": 15
+  },
+  "glosniki": { "x": 4.95, "z": -4.95, "wysokosc_slupa": 6.09, "wysokosc_tub": 6.05 },
+  "wianek_zarowek": { "x": 0, "y": 2.45, "promien": 0.42, "zarowek": 14 },
+  "lampy": [
+    { "nazwa": "latarnia na lewym słupie bramy", "x": -4.35, "y": 2.55, "z": -4.5, "moc": 1.5, "zasieg": 4.6, "barwa": "ciepla" },
+    { "nazwa": "latarnia na prawym słupie bramy", "x": 4.35, "y": 2.55, "z": -4.5, "moc": 1.5, "zasieg": 4.6, "barwa": "ciepla" },
+    { "nazwa": "wianek żarówek na bramie", "x": 0, "y": 2.45, "z": -4.8, "moc": 0.75, "zasieg": 3.2, "barwa": "zarowki" },
+    { "nazwa": "lampa nad płytami", "x": 6.85, "y": 3.45, "z": -4.25, "moc": 1.1, "zasieg": 2.8, "barwa": "ciepla" },
+    { "nazwa": "okno biura przepustek", "x": 9.9, "y": 1.7, "z": -4.2, "moc": 0.9, "zasieg": 3.6, "barwa": "okno" },
+    { "nazwa": "latarnia uliczna z lewej", "x": -8.5, "y": 7.2, "z": 5.5, "moc": 1.6, "zasieg": 8.5, "barwa": "ulica", "slup": true },
+    { "nazwa": "latarnia uliczna z prawej", "x": 9.5, "y": 7.2, "z": 11.5, "moc": 1.6, "zasieg": 8.5, "barwa": "ulica", "slup": true },
+    { "nazwa": "latarnia uliczna z tyłu po lewej", "x": -10.5, "y": 7.2, "z": 23, "moc": 1.5, "zasieg": 8.5, "barwa": "ulica", "slup": true },
+    { "nazwa": "latarnia uliczna z tyłu po prawej", "x": 11, "y": 7.2, "z": 31, "moc": 1.5, "zasieg": 8.5, "barwa": "ulica", "slup": true },
+    { "nazwa": "latarnia na drodze stoczni, bliższa", "x": -4.6, "y": 7.2, "z": -13, "moc": 1.5, "zasieg": 8, "barwa": "ciepla", "slup": true },
+    { "nazwa": "latarnia na drodze stoczni, dalsza", "x": 4.8, "y": 7.2, "z": -27, "moc": 1.4, "zasieg": 8, "barwa": "ciepla", "slup": true }
+  ],
+  "tlum": {
+    "ziarno": 2708,
+    "liczba": 290,
+    "odstep": 0.62,
+    "obszar": { "x_od": -14, "x_do": 14, "z_od": -4.35, "z_do": 20 },
+    "gesto_do_z": 5,
+    "polowa_szerokosci": 7,
+    "udzial_kobiet": 0.45,
+    "pas_widocznosci": 0.45,
+    "rozmowcy": [
+      { "x": 1.35, "z": -1.86, "kierunek": -14, "rodzaj": "kobieta" },
+      { "x": -1.27, "z": -2.04, "kierunek": 12, "rodzaj": "mezczyzna" },
+      { "x": 1.54, "z": -3.8, "kierunek": -8, "rodzaj": "mezczyzna" },
+      { "x": -1.17, "z": -3.83, "kierunek": 6, "rodzaj": "kobieta" },
+      { "x": 2.95, "z": -2.06, "kierunek": -26, "rodzaj": "kobieta" },
+      { "x": -3.07, "z": -2.07, "kierunek": 24, "rodzaj": "mezczyzna" },
+      { "x": 2.25, "z": -0.48, "kierunek": -34, "rodzaj": "mezczyzna" },
+      { "x": -2.36, "z": -0.42, "kierunek": 30, "rodzaj": "kobieta" },
+      { "x": 2.13, "z": 1.49, "kierunek": -18, "rodzaj": "kobieta" },
+      { "x": -1.97, "z": 1.54, "kierunek": 16, "rodzaj": "mezczyzna" },
+      { "x": 0.88, "z": 3.28, "kierunek": -6, "rodzaj": "mezczyzna" },
+      { "x": -1.23, "z": 3.38, "kierunek": 8, "rodzaj": "kobieta" }
+    ]
+  },
+  "stoczniowcy": {
+    "ziarno": 1980,
+    "liczba": 20,
+    "przy_kracie": [
+      { "x": -3.1, "z": -5.75, "kierunek": 6 },
+      { "x": -2.2, "z": -5.7, "kierunek": -4 },
+      { "x": -1.25, "z": -5.8, "kierunek": 10 },
+      { "x": 1.25, "z": -5.75, "kierunek": -8, "rozmowca": true },
+      { "x": 2.5, "z": -5.7, "kierunek": 4 },
+      { "x": 3.3, "z": -5.85, "kierunek": -12 }
+    ],
+    "obszar": { "x_od": -3.6, "x_do": 3.6, "z_od": -10.5, "z_do": -6.6 },
+    "odstep": 0.85
+  }
+}

@@ -17,7 +17,7 @@ export interface SceneEntry {
 
 export const SCENE_CATALOG: readonly SceneEntry[] = [
   { id: 'scena1', available: true },
-  { id: 'scena2', available: false },
+  { id: 'scena2', available: true, preview: true },
   { id: 'test', available: true },
 ];
 
