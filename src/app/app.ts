@@ -8,6 +8,7 @@ import { FADE_SECONDS, FOVEATION, PREFERRED_FRAME_RATES, TEST_BUILD } from '../c
 import { DebugPanel } from '../debug/debug-panel';
 import type { Diagnostics } from '../debug/diagnostics';
 import { FrameStats, formatFps, type FrameSummary } from '../debug/frame-stats';
+import type { RefreshInfo } from '../debug/refresh';
 import { AudioEngine } from '../engine/audio';
 import { Fade } from '../engine/fade';
 import { installFrameLoop } from '../engine/frame-loop';
@@ -26,8 +27,8 @@ export interface SceneReport {
   scene: SceneId;
   seconds: number;
   frames: FrameSummary;
-  /** Częstotliwość odświeżania sesji w Hz; 0, gdy scena szła bez gogli. */
-  refreshRate: number;
+  /** Częstotliwość odświeżania pod koniec sceny i to, skąd ją znamy. */
+  refresh: RefreshInfo;
   /** Częstotliwość, z której aplikacja zeszła w trakcie sceny, w Hz; 0, gdy nie zmieniała. */
   loweredFrom: number;
   /** Czy scena kończyła z obniżoną rozdzielczością na brzegach obrazu (odciążenie karty graficznej). */
@@ -93,6 +94,9 @@ const RATE_CHECK = {
   badWindows: 2,
 } as const;
 
+/** Po tylu klatkach aplikacja na nowo ocenia częstotliwość odświeżania z czasów klatek. */
+const REFRESH_PROBE_FRAMES = 300;
+
 /** Oczekujące ustawienie sceny względem głowy gracza. */
 interface PendingPlacement {
   /** Klatki pozostałe do pierwszego wiarygodnego odczytu głowy. */
@@ -131,6 +135,9 @@ export class App {
   private readonly prompt: ReadyPrompt;
   private readonly debugPanel: DebugPanel | null;
   private readonly sceneStats = new FrameStats();
+  /** Czasy ostatnich klatek: z nich aplikacja ocenia częstotliwość odświeżania, gdy gogle jej nie podają. */
+  private readonly refreshProbe = new FrameStats();
+  private estimatedRate = 0;
   private readonly context: SceneContext;
 
   private scene: GameScene | null = null;
@@ -139,7 +146,7 @@ export class App {
   private maxDrawCalls = 0;
   private maxTriangles = 0;
   private eyeHeight = 0;
-  private refreshRate = 0;
+  private refresh: RefreshInfo = { rate: 0, source: 'none', inHeadset: false };
   private sceneNote = '';
   private placement: PendingPlacement | null = null;
   /** Ostatnie ustawienie sceny: wraca przy „Jeszcze raz” i po wyśrodkowaniu widoku. */
@@ -217,7 +224,7 @@ export class App {
         return {
           averageFps: summary.averageFps,
           onePercentLowFps: summary.onePercentLowFps,
-          refreshRate: this.sessionRate(),
+          refresh: this.readRefresh(),
           maxDrawCalls: this.maxDrawCalls,
         };
       },
@@ -300,6 +307,8 @@ export class App {
     this.fade.set(0);
     this.frameRateNote = '';
     this.rateTarget = null;
+    this.refreshProbe.reset();
+    this.estimatedRate = 0;
     this.events.onSessionEnded(report);
   }
 
@@ -360,7 +369,12 @@ export class App {
       return;
     }
     // Scena staje wokół gracza tam, gdzie on naprawdę siedzi albo stoi.
-    const placement = kept ?? (await this.requestPlacement(scene));
+    // Scena, w której gracz stoi, staje po „Jeszcze raz” tam, gdzie on teraz patrzy.
+    const again =
+      kept && scene.restartFacing
+        ? { head: readHeadPose(this.world.camera), hands: kept.hands }
+        : kept;
+    const placement = again ?? (await this.requestPlacement(scene));
     if (token !== this.runToken) {
       return;
     }
@@ -397,7 +411,7 @@ export class App {
           scene: scene.id,
           seconds: this.sceneSeconds,
           frames: this.sceneStats.summary(),
-          refreshRate: this.refreshRate,
+          refresh: this.refresh,
           loweredFrom: this.loweredFrom,
           edgeRelief: this.foveation > FOVEATION.normal,
           maxDrawCalls: this.maxDrawCalls,
@@ -588,6 +602,7 @@ export class App {
       if (this.sceneRunning) {
         if (steady) {
           this.sceneStats.add(frameMs);
+          this.refreshProbe.add(frameMs);
           this.watchFrameRate(frameMs);
           this.watchForJump(deltaSeconds);
         } else {
@@ -611,10 +626,27 @@ export class App {
     }
   }
 
-  /** Częstotliwość odświeżania sesji w Hz; 0 bez gogli. */
+  /** Częstotliwość odświeżania podana przez gogle, w Hz; 0, gdy jej nie podają albo sesji nie ma. */
   private sessionRate(): number {
     const rate = this.world.renderer.xr.getSession()?.frameRate;
     return rate ? Math.round(rate) : 0;
+  }
+
+  /**
+   * Częstotliwość odświeżania do wierszy pomiaru. Gdy gogle jej nie podają, aplikacja
+   * ocenia ją z czasów ostatnich klatek.
+   */
+  private readRefresh(): RefreshInfo {
+    if (!this.world.renderer.xr.getSession()) {
+      return { rate: 0, source: 'none', inHeadset: false };
+    }
+    const reported = this.sessionRate();
+    if (reported > 0) {
+      return { rate: reported, source: 'reported', inHeadset: true };
+    }
+    return this.estimatedRate > 0
+      ? { rate: this.estimatedRate, source: 'estimated', inHeadset: true }
+      : { rate: 0, source: 'none', inHeadset: true };
   }
 
   /**
@@ -724,7 +756,12 @@ export class App {
     const session = world.renderer.xr.getSession();
     if (this.scene && this.sceneRunning) {
       this.eyeHeight = readHeadPose(world.camera).position.y;
-      this.refreshRate = this.sessionRate();
+      if (this.refreshProbe.summary().frames >= REFRESH_PROBE_FRAMES) {
+        // Okno bez czytelnego rytmu (seria spóźnionych klatek) zostawia poprzednią ocenę.
+        this.estimatedRate = this.refreshProbe.refreshEstimate() || this.estimatedRate;
+        this.refreshProbe.reset();
+      }
+      this.refresh = this.readRefresh();
       this.sceneNote = this.scene.describe();
     }
     if (!diagnostics.enabled) {

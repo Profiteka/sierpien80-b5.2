@@ -193,8 +193,6 @@ export function createStartScreen(root: HTMLElement, options: StartScreenOptions
     if (!entry.available) {
       card.classList.add('scene-card--unavailable');
       body.append(element('span', 'scene-card__chip', texts.w_budowie));
-    } else if (entry.preview) {
-      body.append(element('span', 'scene-card__chip', texts.podglad_sceny));
     }
     card.append(input, body);
     list.append(card);

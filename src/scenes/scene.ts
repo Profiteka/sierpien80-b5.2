@@ -4,6 +4,7 @@
 import type { Vector3, World } from '@iwsdk/core';
 import type { ReadyTexts } from '../app/ready-prompt';
 import type { Diagnostics } from '../debug/diagnostics';
+import type { RefreshInfo } from '../debug/refresh';
 import type { AudioEngine } from '../engine/audio';
 import type { Hands } from '../engine/hands';
 import type { HeadPose } from '../engine/head-pose';
@@ -50,8 +51,8 @@ export interface SceneContext {
 export interface SceneMeasure {
   averageFps: number;
   onePercentLowFps: number;
-  /** Częstotliwość odświeżania sesji w Hz; 0 bez gogli. */
-  refreshRate: number;
+  /** Częstotliwość odświeżania i to, skąd ją znamy. */
+  refresh: RefreshInfo;
   /** Największa liczba wywołań rysowania w jednej klatce (oba oczy razem). */
   maxDrawCalls: number;
 }
@@ -84,6 +85,11 @@ export interface GameScene {
    * Scena podaje go, gdy domyślne miejsce panelu zasłaniałoby coś ważnego.
    */
   readonly debugPanelAngle?: number;
+  /**
+   * Gracz w tej scenie stoi i może się obrócić: po „Jeszcze raz” scena staje przed nim tam,
+   * gdzie teraz patrzy. Bez tego scena wraca na miejsce, w którym stała (gracz w fotelu).
+   */
+  readonly restartFacing?: boolean;
   /** Pobiera to, czego scena potrzebuje przed startem (obraz jest wtedy wygaszony). */
   load(): Promise<void>;
   /**

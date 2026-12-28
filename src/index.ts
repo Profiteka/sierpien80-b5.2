@@ -11,6 +11,7 @@ import { BUILD_ID, RELEASE } from './config';
 import { Diagnostics } from './debug/diagnostics';
 import { installDomOverlay } from './debug/dom-overlay';
 import { formatFps } from './debug/frame-stats';
+import { describeRefresh } from './debug/refresh';
 import { fill } from './engine/template';
 import { readLaunchParams } from './params';
 import { SCENE_CATALOG } from './scenes/catalog';
@@ -70,18 +71,12 @@ const MAX_RESULTS = 12;
 function describeReport(report: SceneReport): ReportEntry {
   const texts = ui.start.do_raportu;
   const { averageFps, onePercentLowFps } = report.frames;
-  let rate = texts.bez_gogli;
-  if (report.refreshRate > 0) {
-    rate = report.loweredFrom
-      ? fill(texts.obnizone, { hz: report.refreshRate, z: report.loweredFrom })
-      : fill(texts.hz, { hz: report.refreshRate });
-  }
   // Pierwszy wiersz ma tylko liczby do przepisania; reszta idzie drobnym pismem pod nim.
   const text = fill(texts.wiersz, {
     scena: ui.start.etykiety_scen[report.scene],
     srednio: formatFps(averageFps),
     najgorsze: formatFps(onePercentLowFps),
-    hz: rate,
+    hz: describeRefresh(report.refresh, report.loweredFrom),
   });
   const details = fill(texts.szczegoly, {
     wydanie: RELEASE,
@@ -99,9 +94,7 @@ function describeReport(report: SceneReport): ReportEntry {
       scene: report.scene,
       average: formatFps(averageFps),
       low: formatFps(onePercentLowFps),
-      rate: report.loweredFrom
-        ? fill(texts.tabela_obnizone, { hz: report.refreshRate, z: report.loweredFrom })
-        : rate,
+      rate: describeRefresh(report.refresh, report.loweredFrom, true),
       release: RELEASE,
     },
   };

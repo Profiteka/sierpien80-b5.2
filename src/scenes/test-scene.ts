@@ -23,6 +23,7 @@ import {
 import ui from '../../content/interfejs.json';
 import scene1 from '../../content/scena1.json';
 import { formatFps } from '../debug/frame-stats';
+import { describeRefresh } from '../debug/refresh';
 import { disposeObject } from '../engine/dispose';
 import { Lever } from '../engine/lever';
 import { UI_COLORS } from '../engine/palette';
@@ -332,10 +333,7 @@ export class TestScene implements GameScene {
       numbers = fill(texts.pomiar.wiersz, {
         srednio: formatFps(measure.averageFps),
         najgorsze: formatFps(measure.onePercentLowFps),
-        hz:
-          measure.refreshRate > 0
-            ? fill(texts.pomiar.hz, { hz: measure.refreshRate })
-            : texts.pomiar.bez_gogli,
+        hz: describeRefresh(measure.refresh),
       });
     }
     panel.setBlocks([

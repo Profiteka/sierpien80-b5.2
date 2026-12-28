@@ -22,7 +22,9 @@ import {
 import ui from '../../../content/interfejs.json';
 import layoutJson from '../../../content/scena1-uklad.json';
 import sceneJson from '../../../content/scena1.json';
+import { SOUND_PATH } from '../../config';
 import { formatFps } from '../../debug/frame-stats';
+import { describeRefresh } from '../../debug/refresh';
 import type { DirectedPlayback, Hum } from '../../engine/audio';
 import { findBackdrop } from '../../engine/backdrop';
 import { EndBoard } from '../../engine/end-board';
@@ -53,7 +55,6 @@ import { Signaller } from './signaller';
 import { Sky } from './sky';
 import { Soundscape } from './soundscape';
 import { GuideTrail } from './trail';
-import { WorldVeil } from './veil';
 
 const data: SceneData = sceneJson;
 const texts = ui.scena1;
@@ -117,8 +118,11 @@ const MARCH_BEFORE_BOARD = 45;
  * najpierw usłyszał, że stocznia milknie.
  */
 const WORK_STOPS = { fade: 9, beforeLine: 3 } as const;
-/** Głośność kroków pochodu: część stała i liczba idących, przy której jest pełna. */
-const MARCH_SOUND = { base: 0.4, full: 420 } as const;
+/**
+ * Nagrania tłumu i ich głośność (content/scena1-uklad.json): pochód słychać tym głośniej,
+ * im więcej ludzi idzie, a gwar zbierających się ludzi w etapie S1-3 jest cichszy od pochodu.
+ */
+const CROWD_SOUND = layoutJson.dzwieki;
 
 /**
  * Sygnalista stoi na placu przy początku śladu strzałek, po lewej stronie sekcji wiszącej
@@ -171,7 +175,6 @@ export class Scene1 implements GameScene {
   private readonly trail: GuideTrail;
   private readonly people: People;
   private readonly sky: Sky;
-  private readonly veil = new WorldVeil();
   private readonly hint: TextPanel;
   private readonly subtitles: Subtitles;
   private readonly narration: Narration;
@@ -231,7 +234,7 @@ export class Scene1 implements GameScene {
       this.people.object,
       this.sky.object,
     );
-    this.cabin.add(this.yard, this.sky.ambient, this.veil.object);
+    this.cabin.add(this.yard, this.sky.ambient);
 
     this.hint = new TextPanel({
       width: SLOT.width,
@@ -283,10 +286,17 @@ export class Scene1 implements GameScene {
     return this.machine.name;
   }
 
-  load(): Promise<void> {
-    // Tło dźwiękowe powstaje przy wygaszonym obrazie: przygotowanie pętli trwa ułamek sekundy.
-    this.soundscape = new Soundscape(this.context.audio, (bearing) => this.hear(bearing));
-    return this.context.audio.preloadSpeech(Object.keys(data.teksty));
+  async load(): Promise<void> {
+    // Nagrania i tło dźwiękowe powstają przy wygaszonym obrazie, zanim scena ruszy.
+    const { audio } = this.context;
+    const [murmur, steps] = await Promise.all([
+      audio.loadSound(SOUND_PATH + CROWD_SOUND.gwar, true),
+      audio.loadSound(SOUND_PATH + CROWD_SOUND.kroki, true),
+      audio.preloadSpeech(Object.keys(data.teksty)),
+    ]);
+    if (!this.disposed) {
+      this.soundscape = new Soundscape(audio, (bearing) => this.hear(bearing), { murmur, steps });
+    }
   }
 
   place(placement: Placement): void {
@@ -324,8 +334,9 @@ export class Scene1 implements GameScene {
     this.trail.update(deltaSeconds);
     this.people.update(deltaSeconds);
     if (stage === 'S1-4' || stage === 'S1-5') {
-      const share = Math.min(1, this.people.marching / MARCH_SOUND.full);
-      this.soundscape?.setMarch(MARCH_SOUND.base + (1 - MARCH_SOUND.base) * share);
+      const share = Math.min(1, this.people.marching / CROWD_SOUND.pelny_pochod);
+      const level = CROWD_SOUND.pochod_od + (1 - CROWD_SOUND.pochod_od) * share;
+      this.soundscape?.setCrowd(level, level);
     }
     this.soundscape?.duck(this.narration.speaking !== null);
     this.soundscape?.update(deltaSeconds);
@@ -341,7 +352,6 @@ export class Scene1 implements GameScene {
 
     this.narration.update(deltaSeconds);
     this.machine.update(deltaSeconds);
-    this.veil.update(deltaSeconds);
     this.watchStage(deltaSeconds);
     this.updateHint();
     this.aimSiren();
@@ -363,6 +373,7 @@ export class Scene1 implements GameScene {
       `ładunek: ${loadNote} · etap trwa ${Math.round(this.machine.stageSeconds)} s · ` +
       `ludzie: ${this.people.visible}, w pochodzie ${this.people.marching}, ` +
       `plac ${Math.round(this.people.squareShare * 100)}% · ` +
+      `${this.soundscape?.note ?? 'dźwięk: brak'} · ` +
       this.controls.fitNote
     );
   }
@@ -383,8 +394,6 @@ export class Scene1 implements GameScene {
     this.hint.dispose();
     this.subtitles.dispose();
     this.sky.dispose();
-    this.veil.object.removeFromParent();
-    this.veil.dispose();
     this.root.destroy();
     this.cabin.removeFromParent();
     this.cargo.dispose();
@@ -402,21 +411,23 @@ export class Scene1 implements GameScene {
   // ── Etapy ────────────────────────────────────────────────────────────────────────────
 
   /**
-   * Wejście w etap. Pierwszy etap zaczyna się na rozjaśnionym już obrazie; każdy następny
-   * przez wygaszenie (03_SCENY.md: zmiany etapów odbywają się przez wygaszenie obrazu).
-   * Etap, który zaczyna się w trakcie ruchu gracza, wygasza tylko świat za oknami kabiny.
+   * Wejście w etap. Pierwszy etap zaczyna się na rozjaśnionym już obrazie; następne przez
+   * wygaszenie (03_SCENY.md: zmiany etapów odbywają się przez wygaszenie obrazu). Wyjątkiem
+   * jest etap oznaczony w danych jako `bez_wygaszenia`: zaczyna się, gdy gracz trzyma dźwignie
+   * i prowadzi ładunek, a w otoczeniu nic nie zmienia miejsca, więc obraz zostaje bez zmian
+   * (docs/DECYZJE.md, D-66).
    */
   private enterStage(stage: StageData, previous: StageData | null, ready: () => void): void {
-    if (!previous) {
+    if (!previous || stage.bez_wygaszenia) {
+      if (previous) {
+        this.arrange(stage.id, false);
+      }
       this.openStage(stage);
       ready();
       return;
     }
     const change = (): void => this.arrange(stage.id, false);
-    const down = stage.wygaszenie_s ?? STAGE_FADE_SECONDS;
-    const changed = stage.wygaszenie_swiata
-      ? this.veil.run(down, stage.rozjasnienie_s ?? down, change)
-      : this.context.transition(change, down);
+    const changed = this.context.transition(change, stage.wygaszenie_s ?? STAGE_FADE_SECONDS);
     void changed.then(() => {
       if (this.disposed) {
         return;
@@ -516,11 +527,6 @@ export class Scene1 implements GameScene {
       }
       steps.push({ line });
     }
-    if (stage.id === 'S1-3') {
-      // Po kwestiach lektora z głośników przy bramie dochodzi odległy głos bez słów
-      // (03_SCENY.md dopuszcza go w tym etapie). Milknie razem z etapem.
-      steps.push({ run: () => this.soundscape?.setLoudspeaker(true) });
-    }
     this.narration.add(...steps);
   }
 
@@ -544,11 +550,11 @@ export class Scene1 implements GameScene {
     } else {
       sound.setWork(0, fresh ? 0 : 2);
     }
-    if (stageId !== 'S1-3') {
-      sound.setLoudspeaker(false);
-    }
-    if (stageId !== 'S1-4' && stageId !== 'S1-5') {
-      sound.setMarch(0);
+    if (stageId === 'S1-3') {
+      // Gdy cichnie praca, narasta cichy gwar ludzi, którzy zbierają się w grupach.
+      sound.setCrowd(CROWD_SOUND.zbieranie, 0, CROWD_SOUND.narastanie_s);
+    } else if (stageId !== 'S1-4' && stageId !== 'S1-5') {
+      sound.setCrowd(0, 0);
     }
   }
 
@@ -751,10 +757,7 @@ export class Scene1 implements GameScene {
       measurement = fill(texts.pomiar, {
         srednio: formatFps(measure.averageFps),
         najgorsze: formatFps(measure.onePercentLowFps),
-        hz:
-          measure.refreshRate > 0
-            ? fill(texts.pomiar_hz, { hz: measure.refreshRate })
-            : texts.pomiar_bez_gogli,
+        hz: describeRefresh(measure.refresh),
         rysowanie: measure.maxDrawCalls,
       });
     }

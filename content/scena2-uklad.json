@@ -1,18 +1,35 @@
 {
   "format": "sierpien80.uklad.v1",
-  "opis": "Układ sceny 2 w metrach. Początek układu leży na ziemi pod graczem w chwili startu sceny. Oś −Z wskazuje bramę, oś +X prawą stronę gracza, oś Y górę. Kierunki postaci w stopniach: 0 oznacza twarzą do bramy, wartości dodatnie obrót w prawą stronę gracza. Rozmówcy (tlum.rozmowcy i stoczniowiec z polem rozmowca) stoją 2–6 m od gracza; w pasie o połowie szerokości pas_widocznosci między graczem a rozmówcą nie staje nikt inny. Moc i zasięg lamp opisują światło zapisane w wierzchołkach otoczenia (src/scenes/scena2/light.ts). Układ jest poglądowy (03_SCENY.md).",
+  "opis": "Układ sceny 2 w metrach. Początek układu leży na ziemi pod graczem w chwili startu sceny. Oś −Z wskazuje bramę, oś +X prawą stronę gracza, oś Y górę. Kierunki postaci w stopniach: 0 oznacza twarzą do bramy, wartości dodatnie obrót w prawą stronę gracza. Rozmówcy (tlum.rozmowcy i stoczniowiec z polem rozmowca) stoją 2–6 m od gracza; w pasie o połowie szerokości pas_widocznosci między graczem a rozmówcą nie staje nikt inny. Moc i zasięg lamp opisują światło zapisane w wierzchołkach otoczenia (src/scenes/scena2/light.ts). Sekcje gracz.napisy, gracz.plansza, wskazywanie, brat, paczka, kartki i dzwieki opisują przebieg sceny: gdzie stają napisy i plansza, jak duży jest obszar wskazywania rozmówcy, skąd przychodzi brat, gdzie paczka przechodzi przez kratę, którędy idą kartki i jak głośne jest tło. Układ jest poglądowy (03_SCENY.md).",
   "gracz": {
     "oczy_min": 1.55,
     "wolne_miejsce": 1.9,
-    "przy_kracie": { "x": 0.5, "z": -4.45, "wolne_miejsce": 0.9 },
-    "przejscie_do_bramy": { "polowa_szerokosci": 0.75 }
+    "pod_brama": { "x": 0.2, "z": -3.7, "wolne_miejsce": 1.35 },
+    "przy_kracie": { "x": 0.39, "z": -4.45, "wolne_miejsce": 1.25 },
+    "przejscie_do_bramy": { "polowa_szerokosci": 0.75 },
+    "napisy": {
+      "uwaga": "Napisy i podpowiedzi stoją w scenie przed graczem, poniżej linii wzroku. Litery mają wysokość czytelną z odległości litery_z_odleglosci; napisy stojące dalej są odpowiednio większe. Na placu (etapy S2-1, S2-2 i plansza) i pod bramą (S2-3) napisy stają tam, gdzie gracz patrzy w chwili, gdy zaczyna się kwestia; pod bramą bliżej, żeby nie dotykały prętów ani ludzi. Przy kracie (S2-4) do prętów jest za blisko, żeby napisy zmieściły się przed nimi: stają za prętami w jednym z miejsc za_pretami_x (współrzędna X środka napisów w układzie sceny; pierwsze miejsce leży tuż obok brata) albo po stronie gracza, pod kątem co najmniej kat od kierunku bramy. Wybierane jest miejsce najbliższe kierunkowi patrzenia. Gdy gracz odwróci się od napisów o więcej niż za_spojrzeniem_od_kata na dłużej niż za_spojrzeniem_po_s, napisy stają na nowo.",
+      "litery_z_odleglosci": 1.5,
+      "szerokosc": 0.9,
+      "za_spojrzeniem_po_s": 1,
+      "za_spojrzeniem_od_kata": 45,
+      "na_placu": { "odleglosc": 1.5, "ponizej_oczu": 0.42 },
+      "pod_brama": { "odleglosc": 0.9, "ponizej_oczu": 0.36 },
+      "przy_kracie": {
+        "ponizej_oczu": 0.36,
+        "za_pretami": 1,
+        "za_pretami_x": [0.59, 1.75, -0.95],
+        "po_stronie_gracza": { "odleglosc": 0.9, "kat": 100 }
+      }
+    },
+    "plansza": { "odleglosc": 1.6, "litery_z_odleglosci": 1.7, "szerokosc": 1.5, "ponizej_oczu": 0.05, "najnizej": 0.3 }
   },
   "brama": {
     "z": -5,
     "szerokosc": 8,
     "wysokosc": 3,
     "odstep_pretow": 0.2,
-    "grubosc_preta": 0.03,
+    "grubosc_preta": 0.024,
     "slup": { "bok": 0.7, "wysokosc": 3.5 }
   },
   "mur": { "wysokosc": 2.5, "grubosc": 0.25, "lewy_koniec": -46, "prawy_koniec": 46 },
@@ -78,11 +95,95 @@
       { "x": -3.1, "z": -5.75, "kierunek": 6 },
       { "x": -2.2, "z": -5.7, "kierunek": -4 },
       { "x": -1.25, "z": -5.8, "kierunek": 10 },
-      { "x": 1.25, "z": -5.75, "kierunek": -8, "rozmowca": true },
+      { "x": 1.4, "z": -5.75, "kierunek": -10, "rozmowca": true },
       { "x": 2.5, "z": -5.7, "kierunek": 4 },
       { "x": 3.3, "z": -5.85, "kierunek": -12 }
     ],
     "obszar": { "x_od": -3.6, "x_do": 3.6, "z_od": -10.5, "z_do": -6.6 },
     "odstep": 0.85
+  },
+  "wskazywanie": {
+    "uwaga": "Rozmówcę wskazuje się promieniem z kontrolera i spustem. Obszar wskazywania to niewidoczna bryła wokół postaci: szerokosc metrów plus szerokosc_na_metr na każdy metr odległości od gracza, żeby daleka postać była równie łatwa do trafienia jak bliska. Znacznik to dymek nad głową postaci, zwrócony do gracza.",
+    "szerokosc": 0.55,
+    "szerokosc_na_metr": 0.06,
+    "wysokosc": 2.2,
+    "glebokosc": 0.5,
+    "znacznik": { "nad_glowa": 0.3, "szerokosc": 0.3, "wiekszy_na_metr": 0.26 },
+    "przerwa_na_odpowiedz_s": 1.3
+  },
+  "brat": {
+    "uwaga": "Brat przychodzi z głębi stoczni drogą od do i staje przy kracie, po lewej stronie osi gracza. W pasie o połowie szerokości wolny_pas wokół tej drogi nie stoi żaden stoczniowiec.",
+    "od": { "x": 0.04, "z": -11.5 },
+    "do": { "x": 0.04, "z": -5.75 },
+    "predkosc": 1.25,
+    "wolny_pas": 0.6,
+    "macha_od_odleglosci": 2.5
+  },
+  "paczka": {
+    "uwaga": "Paczka leży w dłoni gracza, przed kontrolerem. Przechodzi do brata, gdy jej przód dotknie płaszczyzny prętów w pasie przy bracie: od w_lewo do w_prawo od brata i na wysokości od y_od do y_do. Wskaznik to ramka podpowiedzi na kracie: pokazuje, gdzie wsunąć dłoń. Bez kontrolera paczka wisi przed graczem w miejscu bez_kontrolera (od głowy gracza).",
+    "wymiary": [0.13, 0.1, 0.19],
+    "przed_dlonia": 0.11,
+    "nad_dlonia": 0.015,
+    "przy_bracie": { "w_lewo": 0.6, "w_prawo": 0.85, "y_od": 0.65, "y_do": 2.05 },
+    "u_brata": { "wysokosc": 1.12, "przed_nim": 0.22 },
+    "wskaznik": { "x_od": 0.1, "x_do": 0.47, "y_od": 1.1, "y_do": 1.52, "grubosc": 0.014 },
+    "bez_kontrolera": { "w_bok": -0.2, "ponizej_oczu": 0.42, "przed_graczem": 0.36 },
+    "przelot_s": 0.7
+  },
+  "kartki": {
+    "uwaga": "Kartki bez treści przechodzą w tłumie z rąk do rąk. Każda droga to lista punktów: kartkę trzyma kolejno postać, która stoi najbliżej każdego z nich (nie dalej niż przyciaganie). Droga kończy się wcześniej, gdy do następnej postaci jest dalej niż najdalej_do_sasiada. Dwie pierwsze drogi biegną przy samej bramie, po obu stronach miejsca, w którym gracz czeka pod bramą; dwie następne w głębi tłumu. Żadna kartka nie przechodzi przez kratę.",
+    "drogi": [
+      [
+        { "x": 4.01, "z": -4.03 },
+        { "x": 3.36, "z": -3.81 },
+        { "x": 2.63, "z": -4.34 },
+        { "x": 1.54, "z": -3.8 },
+        { "x": 1.86, "z": -3.04 },
+        { "x": 2.14, "z": -2.4 },
+        { "x": 1.35, "z": -1.86 }
+      ],
+      [
+        { "x": -4.15, "z": -3.71 },
+        { "x": -3.3, "z": -4.03 },
+        { "x": -2.76, "z": -3.4 },
+        { "x": -2.03, "z": -3.26 },
+        { "x": -1.17, "z": -3.83 }
+      ],
+      [
+        { "x": 2.25, "z": -0.48 },
+        { "x": 2.21, "z": 0.42 },
+        { "x": 2.13, "z": 1.49 },
+        { "x": 1.52, "z": 1.96 },
+        { "x": 1.81, "z": 2.68 },
+        { "x": 0.88, "z": 3.28 }
+      ],
+      [
+        { "x": -2.36, "z": -0.42 },
+        { "x": -2.63, "z": 0.4 },
+        { "x": -3.01, "z": 1.34 },
+        { "x": -1.97, "z": 1.54 },
+        { "x": -2.31, "z": 2.42 },
+        { "x": -1.23, "z": 3.38 }
+      ]
+    ],
+    "przyciaganie": 0.6,
+    "najdalej_do_sasiada": 1.5,
+    "wymiary": [0.15, 0.21],
+    "wysokosc": 1.3,
+    "przelot_s": 0.9,
+    "postoj_s": 0.7,
+    "odstep_startu_s": 2.2
+  },
+  "dzwieki": {
+    "uwaga": "Tło sceny: gwar i kroki tłumu z nagrań odtwarzanych w pętli oraz odległy głos z megafonu bez słów. Głośności są wzmocnieniem nagrania przed szyną tła; pod_mowa to ściszenie tła, gdy ktoś mówi. Odległy megafon odzywa się co kilkadziesiąt sekund, nigdy w etapie z wezwaniem M2-01.",
+    "gwar": "gwar-tlumu.mp3",
+    "kroki": "kroki-tlumu.mp3",
+    "megafon_w_tle": "megafon-bez-slow.mp3",
+    "glosnosc": { "szyna": 1.4, "gwar": 4.2, "kroki": 1.8, "megafon_w_tle": 0.2, "pod_mowa": 0.55 },
+    "megafon_w_tle_skad": { "x": -18, "z": -60 },
+    "megafon_w_tle_pierwszy_po_s": [9, 14],
+    "megafon_w_tle_co_s": [38, 52],
+    "megafon_w_tle_pasmo_hz": [380, 1900],
+    "glosniki_wysokosc_sluchania": 6.05
   }
 }

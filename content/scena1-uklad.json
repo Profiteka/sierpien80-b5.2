@@ -76,6 +76,15 @@
       }
     ]
   },
+  "dzwieki": {
+    "uwaga": "Nagrania tła z folderu public/assets/audio/tlo, odtwarzane w pętli (docs/ZASOBY.md). „pelny_pochod”: liczba idących, przy której pochód słychać z pełną głośnością; „pochod_od”: głośność pochodu na samym początku, jako część pełnej; „zbieranie”: głośność gwaru ludzi zbierających się w grupach w etapie S1-3, jako część pełnej głośności gwaru; „narastanie_s”: stała czasu, z jaką ten gwar narasta.",
+    "gwar": "gwar-tlumu.mp3",
+    "kroki": "kroki-tlumu.mp3",
+    "pelny_pochod": 420,
+    "pochod_od": 0.4,
+    "zbieranie": 0.55,
+    "narastanie_s": 3
+  },
   "prowadzenie": {
     "uwaga": "Podpowiedź wizualna sceny (decyzja projektowa, docs/DECYZJE.md): sygnalista stoi na placu, a od niego do ramy celu biegnie po nawierzchni ślad strzałek. Ślad leży dalej od żurawia niż droga ładunku: z fotela widać go wtedy w oknie dolnym ponad wiszącą sekcją, między pulpitami. Sygnalista stoi po lewej stronie sekcji wiszącej nad miejscem startu.",
     "sygnalista": {

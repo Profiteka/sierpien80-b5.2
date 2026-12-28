@@ -1,20 +1,23 @@
 /**
- * Tło dźwiękowe sceny 1, w całości syntetyzowane w przeglądarce (05_PROTOKOL_PRACY.md:
- * dźwięk syntetyzowany w przeglądarce nie zużywa limitu zasobów):
+ * Tło dźwiękowe sceny 1.
+ *
+ * Syntetyzowane w przeglądarce (05_PROTOKOL_PRACY.md: taki dźwięk nie zużywa limitu zasobów):
  *
  * - odgłosy pracy stoczni: szum maszyn, uderzenia młotów o blachę, serie nitownicy, szlifierka;
  *   w etapie S1-3 cichną,
- * - odległy głos z głośników bez słów (03_SCENY.md dopuszcza go w etapie S1-3): bełkot
- *   o melodii mowy, przepuszczony przez wąskie pasmo megafonu i echo. Nie zawiera żadnego
- *   słowa ani nagrania,
- * - kroki i gwar idącego tłumu w etapie S1-4,
  * - cichy szum wiatru na wysokości kabiny, żeby cisza po ustaniu pracy nie była martwa,
  * - odgłos osadzenia sekcji na podporach.
+ *
+ * Z nagrań wytworzonych generatorem dźwięku (docs/ZASOBY.md):
+ *
+ * - gwar ludzi, którzy w etapie S1-3 zbierają się w grupach, a w S1-4 idą w pochodzie,
+ * - kroki pochodu w etapie S1-4.
  *
  * Źródła mają kierunek w układzie stoczni. Scena podaje, z której strony głowy gracza
  * leży dany kierunek, więc odgłosy zostają na swoich miejscach, gdy żuraw się obraca.
  */
 import type { AudioEngine, SynthOutput } from '../../engine/audio';
+import { CrowdSound, type CrowdLoops } from '../../engine/crowd-sound';
 import { seededRandom } from '../../engine/random';
 import { DEGREES } from './layout';
 
@@ -50,20 +53,21 @@ const LEVEL = {
   blow: 0.42,
   rivet: 0.26,
   grinder: 0.13,
-  voice: 0.27,
-  steps: 0.7,
-  murmur: 0.3,
   landing: 0.55,
 } as const;
+/**
+ * Głośność nagrań tłumu przy pełnym pochodzie, przed wspólnym wyjściem tła. Dobrane pomiarem
+ * głośności plików: kroki wypadają ok. 14 dB poniżej mowy lektora, gwar ok. 17 dB.
+ */
+const CROWD_LEVEL = { murmur: 1.8, steps: 3.5 } as const;
+/** Pochód idzie w stronę bramy i stamtąd go słychać: tak daleko w bok odchodzi w panoramie. */
+const CROWD_PAN = 0.6;
 /** Głośność całego tła względem pozostałych efektów (syrena, potwierdzenia). */
 const BUS_LEVEL = 1.4;
 /** Gdy mówi lektor, tło jest ściszone do tej części głośności, a zmiana trwa tyle sekund. */
 const DUCK = { level: 0.55, seconds: 0.25 } as const;
-/** Głośniki stoją przy bramie: kierunek 0° w układzie stoczni. Pochód idzie w tę samą stronę. */
+/** Brama leży w kierunku 0° układu stoczni. Pochód idzie w jej stronę. */
 const GATE_BEARING = 0;
-/** Długości pętli kroków i gwaru (s): różne, żeby złożenie nie powtarzało się słyszalnie. */
-const STEPS_SECONDS = 4.3;
-const MURMUR_SECONDS = 5.9;
 
 export class Soundscape {
   private readonly synth: SynthOutput | null;
@@ -72,24 +76,23 @@ export class Soundscape {
   /** Wspólne wyjście tła: tu ścisza się je, gdy mówi lektor. */
   private readonly bus: GainNode | null = null;
   private readonly workBus: GainNode | null = null;
-  private readonly marchGain: GainNode | null = null;
-  private readonly marchPan: StereoPannerNode | null = null;
-  private readonly voiceChain: { input: GainNode; pan: StereoPannerNode } | null = null;
+  private readonly crowd: CrowdSound | null = null;
   private readonly sources: AudioScheduledSourceNode[] = [];
 
   private work = 0;
   private workTarget = 0;
   private workRate = 0;
   private nextEvent = 0.6;
-  private marchLevel = 0;
-  private speaking = false;
-  private nextPhrase = 0;
+  /** Udział kroków w dźwięku tłumu (0–1): od niego zależy, jak mocno tłum słychać od bramy. */
+  private marching = 0;
   private ducked = false;
   private stopped = false;
 
+  /** `loops`: nagrania tłumu jako pętle; brakujące nagranie oznacza scenę bez tego dźwięku. */
   constructor(
     audio: AudioEngine,
     private readonly listen: Listen,
+    loops: CrowdLoops,
   ) {
     this.synth = audio.synth();
     const synth = this.synth;
@@ -152,46 +155,7 @@ export class Soundscape {
     gust.start();
     this.sources.push(gust);
 
-    // Pochód: dwie pętle (kroki i gwar) z jednym regulatorem głośności i kierunkiem.
-    this.marchGain = context.createGain();
-    this.marchGain.gain.value = 0;
-    this.marchPan = context.createStereoPanner();
-    this.marchGain.connect(this.marchPan).connect(output);
-    const steps = this.loop(stepsBuffer(context, STEPS_SECONDS));
-    const stepsGain = context.createGain();
-    stepsGain.gain.value = LEVEL.steps;
-    steps.connect(stepsGain).connect(this.marchGain);
-    const murmur = this.loop(murmurBuffer(context, MURMUR_SECONDS));
-    const murmurGain = context.createGain();
-    murmurGain.gain.value = LEVEL.murmur;
-    murmur.connect(murmurGain).connect(this.marchGain);
-
-    // Głos z głośników: wąskie pasmo megafonu, lekkie przesterowanie i echo placu.
-    const input = context.createGain();
-    const high = context.createBiquadFilter();
-    high.type = 'highpass';
-    high.frequency.value = 430;
-    const low = context.createBiquadFilter();
-    low.type = 'lowpass';
-    low.frequency.value = 1900;
-    const drive = context.createWaveShaper();
-    drive.curve = softClip();
-    const echo = context.createDelay(1);
-    echo.delayTime.value = 0.34;
-    const feedback = context.createGain();
-    feedback.gain.value = 0.38;
-    const echoTone = context.createBiquadFilter();
-    echoTone.type = 'lowpass';
-    echoTone.frequency.value = 1200;
-    const level = context.createGain();
-    level.gain.value = LEVEL.voice;
-    const pan = context.createStereoPanner();
-    input.connect(high).connect(low).connect(drive).connect(level);
-    drive.connect(echo);
-    echo.connect(echoTone).connect(feedback).connect(echo);
-    echoTone.connect(level);
-    level.connect(pan).connect(output);
-    this.voiceChain = { input, pan };
+    this.crowd = new CrowdSound(context, output, loops, CROWD_LEVEL);
   }
 
   /** Natężenie odgłosów pracy (0–1), do którego tło dochodzi w podanym czasie. */
@@ -202,12 +166,6 @@ export class Soundscape {
       this.work = level;
       this.applyWork(0.05);
     }
-  }
-
-  /** Włącza albo wyłącza odległy głos z głośników. */
-  setLoudspeaker(on: boolean): void {
-    this.speaking = on;
-    this.nextPhrase = on ? 0.4 : 0;
   }
 
   /** Ścisza tło, gdy mówi lektor, i przywraca je, gdy lektor milknie. */
@@ -225,16 +183,19 @@ export class Soundscape {
     }
   }
 
-  /** Głośność kroków i gwaru pochodu (0–1). */
-  setMarch(level: number): void {
-    const next = Math.min(1, Math.max(0, level));
-    if (Math.abs(next - this.marchLevel) < 0.02 && !(next === 0 && this.marchLevel !== 0)) {
-      return;
-    }
-    this.marchLevel = next;
-    if (this.synth && this.marchGain) {
-      this.marchGain.gain.setTargetAtTime(next, this.synth.context.currentTime, 0.6);
-    }
+  /**
+   * Głośność gwaru i kroków tłumu (0–1 pełnej głośności pochodu); dochodzi do niej łagodnie,
+   * ze stałą czasu `seconds`. Sam gwar, bez kroków, to ludzie zbierający się w grupach.
+   */
+  setCrowd(murmur: number, steps: number, seconds = 0.6): void {
+    this.marching = Math.min(1, Math.max(0, steps));
+    this.crowd?.set(murmur, steps, seconds);
+  }
+
+  /** Stan tła do wiersza diagnostycznego. */
+  get note(): string {
+    const work = this.work.toFixed(2).replace('.', ',');
+    return `dźwięk: praca ${work}, ${this.crowd?.note ?? 'bez dźwięku'}`;
   }
 
   /** Sekcja siadła na podporach: głuche uderzenie, krótki dźwięk stali i dwa tony potwierdzenia. */
@@ -286,17 +247,10 @@ export class Soundscape {
         this.workEvent();
       }
     }
-    if (this.speaking) {
-      this.nextPhrase -= deltaSeconds;
-      if (this.nextPhrase <= 0) {
-        this.nextPhrase = this.phrase();
-      }
-    }
-    // Pochód i głośniki są w stronie bramy; kierunek względem głowy zmienia się z obrotem żurawia.
+    // Pochód słychać od strony bramy; kierunek względem głowy zmienia się z obrotem żurawia.
+    // Ludzie zbierający się w grupach stoją wokół żurawia, więc ich gwar nie ma kierunku.
     const gate = this.listen(GATE_BEARING * DEGREES);
-    const now = synth.context.currentTime;
-    this.marchPan?.pan.setTargetAtTime(gate.side * 0.6, now, 0.1);
-    this.voiceChain?.pan.pan.setTargetAtTime(gate.side * 0.75, now, 0.1);
+    this.crowd?.aim(gate.side * CROWD_PAN * this.marching);
   }
 
   /** Zatrzymuje wszystkie źródła; po tym obiekt jest do wyrzucenia. */
@@ -310,10 +264,11 @@ export class Soundscape {
       return;
     }
     const now = synth.context.currentTime;
-    for (const node of [this.bus, this.workBus, this.marchGain, this.voiceChain?.input]) {
+    for (const node of [this.bus, this.workBus]) {
       node?.gain.cancelScheduledValues(now);
       node?.gain.setTargetAtTime(0, now, 0.05);
     }
+    this.crowd?.stop();
     for (const source of this.sources) {
       try {
         source.stop(now + 0.4);
@@ -488,71 +443,7 @@ export class Soundscape {
     source.stop(at + seconds + 0.05);
     source.onended = () => out.disconnect();
   }
-
-  /**
-   * Jedna fraza głosu z głośników: ciąg sylab o melodii mowy, bez słów. Zwraca czas do
-   * następnej frazy (s).
-   */
-  private phrase(): number {
-    const synth = this.synth;
-    const chain = this.voiceChain;
-    if (!synth || !chain) {
-      return 1;
-    }
-    const { context } = synth;
-    const { random } = this;
-    const start = context.currentTime + 0.05;
-    const syllables = 5 + Math.floor(random() * 8);
-    const voice = context.createOscillator();
-    voice.type = 'sawtooth';
-    const formants = [0, 1, 2].map((index) => {
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = index === 0 ? 5 : 7;
-      return filter;
-    });
-    const loudness = context.createGain();
-    loudness.gain.setValueAtTime(0, start);
-    for (const filter of formants) {
-      voice.connect(filter).connect(loudness);
-    }
-    loudness.connect(chain.input);
-
-    // Melodia frazy opada jak w zdaniu oznajmującym; każda sylaba ma inną samogłoskę.
-    let at = start;
-    const base = 108 + random() * 22;
-    for (let index = 0; index < syllables; index += 1) {
-      const length = 0.13 + random() * 0.12;
-      const share = index / syllables;
-      const pitch = base * (1.18 - 0.3 * share + (random() - 0.5) * 0.12);
-      voice.frequency.setTargetAtTime(pitch, at, 0.03);
-      const [first, second] = VOWELS[Math.floor(random() * VOWELS.length)];
-      formants[0].frequency.setTargetAtTime(first, at, 0.025);
-      formants[1].frequency.setTargetAtTime(second, at, 0.025);
-      formants[2].frequency.setTargetAtTime(2500 + random() * 300, at, 0.025);
-      const peak = 0.55 + random() * 0.45;
-      loudness.gain.setTargetAtTime(peak, at, 0.018);
-      loudness.gain.setTargetAtTime(0.03, at + length * 0.72, 0.02);
-      at += length;
-    }
-    loudness.gain.setTargetAtTime(0, at, 0.03);
-    voice.start(start);
-    voice.stop(at + 0.3);
-    voice.onended = () => loudness.disconnect();
-    return at - start + 0.9 + random() * 2.2;
-  }
 }
-
-/** Pary formantów (Hz) dla kilku samogłosek: bez spółgłosek z ciągu sylab nie powstają słowa. */
-const VOWELS: readonly (readonly [number, number])[] = [
-  [730, 1090],
-  [530, 1840],
-  [390, 1990],
-  [570, 840],
-  [440, 1020],
-  [300, 870],
-  [660, 1720],
-];
 
 /** Wzmacniacz z szybkim narastaniem i wykładniczym zanikiem. */
 function envelope(
@@ -569,16 +460,6 @@ function envelope(
   return gain;
 }
 
-/** Krzywa łagodnego przesterowania. */
-function softClip() {
-  const curve = new Float32Array(257);
-  for (let index = 0; index < curve.length; index += 1) {
-    const x = (index / (curve.length - 1)) * 2 - 1;
-    curve[index] = Math.tanh(x * 2.4);
-  }
-  return curve;
-}
-
 /** Biały szum. Do dźwięku wystarcza generator przeglądarki: powtarzalność nie jest tu potrzebna. */
 function noiseBuffer(context: AudioContext, seconds: number): AudioBuffer {
   const length = Math.floor(seconds * context.sampleRate);
@@ -586,99 +467,6 @@ function noiseBuffer(context: AudioContext, seconds: number): AudioBuffer {
   const samples = buffer.getChannelData(0);
   for (let index = 0; index < samples.length; index += 1) {
     samples[index] = Math.random() * 2 - 1;
-  }
-  return buffer;
-}
-
-/**
- * Pętla kroków wielu ludzi na twardej nawierzchni: setki krótkich, głuchych stuknięć
- * rozrzuconych w czasie i w panoramie. Stuknięcia zawijają się przez koniec bufora,
- * więc pętla nie ma szwu.
- */
-function stepsBuffer(context: AudioContext, seconds: number): AudioBuffer {
-  const random = Math.random;
-  const rate = context.sampleRate;
-  const length = Math.floor(seconds * rate);
-  const buffer = context.createBuffer(2, length, rate);
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
-  const steps = Math.floor(seconds * 62);
-  const grain = Math.floor(0.085 * rate);
-  for (let step = 0; step < steps; step += 1) {
-    const start = Math.floor(random() * length);
-    const level = 0.12 + random() * random() * 0.5;
-    const pan = random();
-    // Głuche stuknięcie: szum przez filtr dolnoprzepustowy o losowej barwie i krótki trzask.
-    const smooth = 0.03 + random() * 0.07;
-    const thudDecay = rate * (0.012 + random() * 0.016);
-    const clickDecay = rate * 0.003;
-    let low = 0;
-    for (let index = 0; index < grain; index += 1) {
-      const white = random() * 2 - 1;
-      low += (white - low) * smooth;
-      const sample =
-        level *
-        (low * 3.2 * Math.exp(-index / thudDecay) + white * 0.22 * Math.exp(-index / clickDecay));
-      const at = (start + index) % length;
-      left[at] += sample * (1 - pan * 0.7);
-      right[at] += sample * (0.3 + pan * 0.7);
-    }
-  }
-  return buffer;
-}
-
-/**
- * Pętla gwaru: kilkanaście „głosów” z szumu przepuszczonego przez wąskie filtry, każdy
- * z własnym rytmem sylab. Słychać, że wielu ludzi mówi, ale nie pada żadne słowo.
- */
-function murmurBuffer(context: AudioContext, seconds: number): AudioBuffer {
-  const random = Math.random;
-  const rate = context.sampleRate;
-  const length = Math.floor(seconds * rate);
-  // Koniec każdego głosu nachodzi na jego początek i przenika się z nim: pętla nie ma szwu.
-  const overlap = Math.floor(0.05 * rate);
-  const buffer = context.createBuffer(2, length, rate);
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
-  const voice = new Float32Array(length + overlap);
-  const voices = 12;
-  for (let number = 0; number < voices; number += 1) {
-    const frequency = 260 + random() * 760;
-    const omega = (Math.PI * 2 * frequency) / rate;
-    const alpha = Math.sin(omega) / (2 * 5);
-    const b0 = alpha / (1 + alpha);
-    const a1 = (-2 * Math.cos(omega)) / (1 + alpha);
-    const a2 = (1 - alpha) / (1 + alpha);
-    // Rytm sylab: losowe poziomy co ok. 0,2 s, zawinięte w pętlę i wygładzone.
-    const slots = Math.max(4, Math.round(seconds * (4 + random() * 2)));
-    const levels = Array.from({ length: slots }, () => (random() < 0.3 ? 0 : random()));
-    let x1 = 0;
-    let x2 = 0;
-    let y1 = 0;
-    let y2 = 0;
-    let loudness = levels[0];
-    for (let index = 0; index < voice.length; index += 1) {
-      const white = random() * 2 - 1;
-      const y = b0 * white - b0 * x2 - a1 * y1 - a2 * y2;
-      x2 = x1;
-      x1 = white;
-      y2 = y1;
-      y1 = y;
-      const wanted = levels[Math.floor((index / length) * slots) % slots];
-      loudness += (wanted - loudness) * 0.0006;
-      voice[index] = y * loudness;
-    }
-    const pan = random();
-    const gain = (0.5 + random() * 0.5) * 2.4;
-    for (let index = 0; index < length; index += 1) {
-      let sample = voice[index];
-      if (index < overlap) {
-        const share = index / overlap;
-        sample = sample * share + voice[length + index] * (1 - share);
-      }
-      left[index] += sample * gain * (1 - pan * 0.8);
-      right[index] += sample * gain * (0.2 + pan * 0.8);
-    }
   }
   return buffer;
 }

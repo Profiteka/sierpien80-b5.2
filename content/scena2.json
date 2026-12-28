@@ -46,7 +46,8 @@
       "kwestie": ["L2-05", "N2-05", "L2-06"],
       "kiedy_dalej": "Po L2-06",
       "przejscia": [
-        { "zdarzenie": "koniec_kwestii:L2-06", "do": "S2-5" }
+        { "zdarzenie": "koniec_kwestii:L2-06", "do": "S2-5" },
+        { "po_s": 45, "pomoc_sceny": true, "do": "S2-5" }
       ]
     },
     {

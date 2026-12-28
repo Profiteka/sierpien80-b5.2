@@ -13,7 +13,7 @@
 import { Color, type BufferGeometry, type ColorRepresentation } from '@iwsdk/core';
 import { seededRandom } from '../../engine/random';
 import { ShapeBatch, type Triple } from '../../engine/shape-batch';
-import { DEGREES, GATE, LAYOUT, POST_X } from './layout';
+import { DEGREES, FIRST_BAR, GATE, GATE_FRAME, LAYOUT, POST_X } from './layout';
 import { lightAt } from './light';
 import { DUSK } from './palette';
 
@@ -185,10 +185,10 @@ function addGround(shapes: ShapeBatch, random: () => number): void {
 /** Dwa skrzydła z prętów: rama, trzy poprzeczki i pionowe pręty w równych odstępach. */
 function addGate(shapes: ShapeBatch): void {
   const { z, halfWidth, height, barStep, barSize } = GATE;
-  const frame = 0.07;
+  const frame = GATE_FRAME.size;
   const half = frame / 2;
   /** Szczelina między skrzydłami i luz przy słupach (m). */
-  const gap = 0.02;
+  const gap = GATE_FRAME.gap;
   const top = height - 0.28;
 
   for (const side of [-1, 1]) {
@@ -211,7 +211,7 @@ function addGate(shapes: ShapeBatch): void {
       );
     }
     // Pręty od dolnej poprzeczki ponad górną.
-    for (let x = inner + frame + barStep; x < outer - frame - barStep / 2; x += barStep) {
+    for (let x = FIRST_BAR; x < outer - frame - barStep / 2; x += barStep) {
       shapes.box(
         [barSize, height - 0.16, barSize],
         [side * x, (height + 0.16) / 2, z],

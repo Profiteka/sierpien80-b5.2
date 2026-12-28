@@ -2,8 +2,9 @@
  * Miejsca postaci sceny 2: gdzie kto stoi i w którą stronę patrzy. Sam rachunek, bez grafiki.
  *
  * Rozstawienie jest powtarzalne: to samo ziarno z content/scena2-uklad.json daje zawsze
- * ten sam tłum. Wolne zostają: miejsce gracza, miejsce przy kracie, przejście między nimi,
- * otoczenie budynku i słupy latarni. Nikt nie stoi tam, gdzie stoi gracz.
+ * ten sam tłum. Wolne zostają: miejsca gracza (na placu, pod bramą i przy kracie), przejście
+ * między nimi, otoczenie budynku i słupy latarni. Nikt nie stoi tam, gdzie stoi gracz. Za bramą wolna
+ * zostaje droga, którą brat przychodzi do kraty.
  *
  * Dwunastu rozmówców (03_SCENY.md: w promieniu 2–6 m od gracza) ma miejsca zapisane w danych.
  * Między graczem a każdym z nich nie staje nikt inny, więc każdego widać w całości.
@@ -15,6 +16,7 @@ const CROWD = LAYOUT.tlum;
 const WORKERS = LAYOUT.stoczniowcy;
 const PLAYER = LAYOUT.gracz;
 const OFFICE = LAYOUT.biuro_przepustek;
+const BROTHER = LAYOUT.brat;
 
 /** Tyle prób rozstawienia robi generator, zanim uzna, że więcej postaci się nie zmieści. */
 const MAX_ATTEMPTS = 60_000;
@@ -54,13 +56,15 @@ export const IN_SIGHT: readonly { x: number; z: number }[] = [
 
 /** Czy w punkcie (x, z) nie wolno postawić postaci. */
 function blocked(x: number, z: number): boolean {
-  // Miejsce gracza, miejsce przy kracie i przejście między nimi aż do samej bramy.
+  // Miejsca gracza (na placu, pod bramą, przy kracie) i przejście między nimi aż do samej bramy.
   if (Math.hypot(x, z) < PLAYER.wolne_miejsce) {
     return true;
   }
   const bars = PLAYER.przy_kracie;
-  if (Math.hypot(x - bars.x, z - bars.z) < bars.wolne_miejsce) {
-    return true;
+  for (const place of [PLAYER.pod_brama, bars]) {
+    if (Math.hypot(x - place.x, z - place.z) < place.wolne_miejsce) {
+      return true;
+    }
   }
   if (distanceToSegment(x, z, 0, 0, bars.x, GATE.z) < PLAYER.przejscie_do_bramy.polowa_szerokosci) {
     return true;
@@ -146,7 +150,19 @@ export function workerSpots(random: () => number): Spot[] {
   for (let attempt = 0; attempt < MAX_ATTEMPTS && spots.length < WORKERS.liczba; attempt += 1) {
     const x = x0 + (x1 - x0) * random();
     const z = z0 + (z1 - z0) * random();
-    if (spots.some((spot) => Math.hypot(spot.x - x, spot.z - z) < WORKERS.odstep)) {
+    // Droga brata do kraty zostaje wolna.
+    const fromPath = distanceToSegment(
+      x,
+      z,
+      BROTHER.od.x,
+      BROTHER.od.z,
+      BROTHER.do.x,
+      BROTHER.do.z,
+    );
+    if (
+      fromPath < BROTHER.wolny_pas ||
+      spots.some((spot) => Math.hypot(spot.x - x, spot.z - z) < WORKERS.odstep)
+    ) {
       continue;
     }
     // Większość patrzy w stronę bramy i ludzi za nią; część rozmawia między sobą.

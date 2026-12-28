@@ -20,6 +20,28 @@ export const GATE = {
   post: LAYOUT.brama.slup,
 } as const;
 
+/** Rama skrzydła bramy: grubość ramiaków i poprzeczek oraz szczelina między skrzydłami (m). */
+export const GATE_FRAME = { size: 0.07, gap: 0.02 } as const;
+
+/** Odległość pierwszego pręta skrzydła od osi bramy (m); następne stoją co `GATE.barStep`. */
+export const FIRST_BAR = GATE_FRAME.gap + GATE_FRAME.size + GATE.barStep;
+
+/**
+ * Środek przerwy między prętami, w którą trafia punkt `x` na płaszczyźnie bramy (m).
+ * Tędy przechodzi paczka podawana przez kratę.
+ */
+export function gateGap(x: number): number {
+  const side = x < 0 ? -1 : 1;
+  const fromAxis = Math.abs(x);
+  if (fromAxis < FIRST_BAR) {
+    // Przerwa między ramiakiem przy styku skrzydeł a pierwszym prętem.
+    const stile = GATE_FRAME.gap + GATE_FRAME.size;
+    return (side * (stile + FIRST_BAR - GATE.barSize / 2)) / 2;
+  }
+  const index = Math.floor((fromAxis - FIRST_BAR) / GATE.barStep);
+  return side * (FIRST_BAR + (index + 0.5) * GATE.barStep);
+}
+
 /** Środki słupów bramy na osi X (po lewej wartość ujemna). */
 export const POST_X = GATE.halfWidth + GATE.post.bok / 2;
 

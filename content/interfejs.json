@@ -14,7 +14,6 @@
       "opis": "ok. 2 min · na siedząco albo na stojąco"
     },
     "w_budowie": "w budowie",
-    "podglad_sceny": "podgląd przestrzeni i tłumu",
     "przycisk_wejscia": "Wejdź do VR",
     "stan": {
       "ladowanie": "Ładowanie…",
@@ -47,22 +46,26 @@
       },
       "bez_pomiaru": "–",
       "starsze_wydanie": "starsze",
-      "tabela_obnizone": "{hz} Hz (z {z})",
       "szczegoly_tytul": "Szczegóły pomiarów, od najnowszego",
       "brak": "Lista wypełni się po wyjściu ze sceny.",
       "wiersz": "{scena}: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
       "szczegoly": "wydanie {wydanie} {commit} · rysowanie do {rysowanie} · {czas} s · oczy {oczy} m nad podłogą · brzegi obrazu: {brzegi}{etap}",
       "brzegi_pelne": "pełna rozdzielczość",
       "brzegi_obnizone": "obniżona rozdzielczość",
-      "hz": "{hz} Hz",
-      "obnizone": "{hz} Hz (obniżone z {z} Hz)",
-      "bez_gogli": "bez gogli",
       "etap": " · koniec na etapie {etap}"
     },
     "diagnostyka": {
       "wlacz": "włącz tryb diagnostyczny",
       "wylacz": "wyłącz tryb diagnostyczny"
     }
+  },
+  "odswiezanie": {
+    "podane": "{hz} Hz",
+    "wyliczone": "ok. {hz} Hz (z czasu klatek)",
+    "nieznane": "gogle nie podały",
+    "bez_gogli": "bez gogli",
+    "obnizone": "{hz} (obniżone z {z} Hz)",
+    "obnizone_krotko": "{hz} (z {z})"
   },
   "przerwanie": {
     "pytanie": "Przerwać scenę?",
@@ -99,9 +102,7 @@
     "pomiar": {
       "tytul": "Do raportu:",
       "czekaj": "liczby pojawią się za {s} s",
-      "wiersz": "średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
-      "hz": "{hz} Hz",
-      "bez_gogli": "bez gogli"
+      "wiersz": "średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}"
     }
   },
   "scena1": {
@@ -167,30 +168,32 @@
       }
     },
     "odlozono": "Sekcja leży na podporach.",
-    "pomiar": "Pomiar sceny: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz} · rysowanie do {rysowanie}",
-    "pomiar_hz": "{hz} Hz",
-    "pomiar_bez_gogli": "bez gogli"
+    "pomiar": "Pomiar sceny: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz} · rysowanie do {rysowanie}"
   },
   "scena2": {
-    "etap": "podgląd",
     "gotowosc": {
       "tytul": "Zanim zaczniesz",
       "kroki": [
         "Stań albo usiądź wygodnie i patrz prosto przed siebie.",
-        "To podgląd sceny: brama, światło i tłum. Rozmowy i paczka będą w następnym wydaniu.",
+        "W lewej dłoni będziesz trzymać paczkę, a prawą wskazywać ludzi.",
         "Naciśnij spust pod palcem wskazującym."
       ]
     },
-    "podglad": {
-      "tytul": "Podgląd sceny 2",
-      "opis": "Brama jest przed tobą. Rozejrzyj się, obracając się w miejscu.",
-      "pomiar_tytul": "Do raportu:",
-      "pomiar_czekaj": "liczby pojawią się za {s} s",
-      "pomiar": "średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz}",
-      "hz": "{hz} Hz",
-      "bez_gogli": "bez gogli",
-      "przycisk_wyjscia": "Wróć do ekranu startowego"
-    }
+    "podpowiedzi": {
+      "pytaj": {
+        "tytul": "Zapytaj kogoś",
+        "opis": "Wskaż promieniem z kontrolera osobę z dymkiem nad głową i naciśnij spust."
+      },
+      "do_bramy": {
+        "tytul": "Zapytaj stoczniowca przy bramie",
+        "opis": "Stoi za prętami, w kasku, z dymkiem nad głową. Wskaż go promieniem i naciśnij spust."
+      },
+      "paczka": {
+        "tytul": "Podaj paczkę",
+        "opis": "Wyciągnij przed siebie dłoń z paczką, między pręty bramy."
+      }
+    },
+    "pomiar": "Pomiar sceny: średnio {srednio} kl./s · 1% najgorszych {najgorsze} · {hz} · rysowanie do {rysowanie}"
   },
   "gotowosc_uwaga": "Bez naciśnięcia scena zacznie się sama po {s} sekundach."
 }
