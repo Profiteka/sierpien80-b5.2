@@ -8,15 +8,15 @@ https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
-Stan prac: wydanie v0.5. Działają ekran startowy, wejście do VR, scena testowa i scena 1 ze wszystkimi etapami: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista i rząd strzałek, lektor z napisami, ludzie przy pracy i w grupach, odgłosy stoczni z wyciszeniem, syrena, pochód w stronę bramy i plansza końcowa. Scena 2 jest dostępna jako podgląd: przestrzeń pod bramą, światło zmierzchu i tłum, jeszcze bez lektora, rozmów, paczki i dźwięku. Ludzie i otoczenie obu scen są z prostych brył, a dźwięki tła syntetyzuje przeglądarka. Plan zadań: `docs/PLAN.md`.
+Stan prac: wydanie v0.6. Działają ekran startowy, wejście do VR, scena testowa i obie sceny ze wszystkimi etapami. Scena 1: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista i rząd strzałek, lektor z napisami, ludzie przy pracy i w grupach, odgłosy stoczni z wyciszeniem, syrena, pochód w stronę bramy i plansza końcowa. Scena 2: tłum pod zamkniętą bramą o zmierzchu, rozmówcy wskazywani promieniem i spustem, wezwanie przez megafon, kartki w tłumie, brat przy kracie, paczka podawana między prętami i plansza końcowa; na bramie brakuje jeszcze kwiatów i dwóch ram. Ludzie i otoczenie obu scen są z prostych brył. Gwar i kroki tłumu oraz odległy megafon to nagrania z generatora dźwięku; pozostałe dźwięki tła syntetyzuje przeglądarka. Plan zadań: `docs/PLAN.md`.
 
 ### Parametry adresu
 
 | Parametr | Działanie |
 | --- | --- |
 | `?scene=1`, `?scene=2`, `?scene=test` | Zaznacza scenę na ekranie startowym. Sceny w budowie nie da się zaznaczyć; zaznaczona zostaje wtedy pierwsza dostępna |
-| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na ekranie startowym blok pod stroną, a w podglądzie bez gogli nakładka w rogu. Po wyjściu ze sceny ramka „Do raportu z testu” u góry strony, obok tytułu, pokazuje w tabeli średnią i 1% najgorszych klatek całej sceny, po jednym wierszu na scenę; dwanaście ostatnich wpisów zostaje w przeglądarce, a ich szczegóły są na liście pod przyciskiem „Wejdź do VR”. Plansza końcowa sceny 1, wiersz pod tablicą sceny testowej i pulpit podglądu sceny 2 pokazują te same liczby. Tryb włącza też odnośnik w stopce strony. W wydaniach roboczych, czyli o numerze zaczynającym się od „v0.”, ramka „Do raportu z testu” i wiersze pomiaru w scenach są widoczne także bez tego parametru |
-| `?skip=S1-3` | Scena zaczyna od etapu o podanym identyfikatorze, ze stanem, z jakim gracz doszedłby do niego sam. Działa w scenie 1; nieznany identyfikator oznacza etap początkowy |
+| `?debug=1` | Tryb diagnostyczny: klatki na sekundę (teraz, średnio, 1% najgorszych), częstotliwość odświeżania, wywołania rysowania, trójkąty, etap, ostatnie błędy JavaScript. W goglach to panel po lewej stronie gracza (w scenie 1 w lewym tylnym rogu kabiny), na ekranie startowym blok pod stroną, a w podglądzie bez gogli nakładka w rogu. Po wyjściu ze sceny ramka „Do raportu z testu” u góry strony, obok tytułu, pokazuje w tabeli średnią i 1% najgorszych klatek całej sceny oraz częstotliwość odświeżania, po jednym wierszu na scenę; dwanaście ostatnich wpisów zostaje w przeglądarce, a ich szczegóły są na liście pod przyciskiem „Wejdź do VR”. Plansze końcowe obu scen i wiersz pod tablicą sceny testowej pokazują te same liczby. Tryb włącza też odnośnik w stopce strony. W wydaniach roboczych, czyli o numerze zaczynającym się od „v0.”, ramka „Do raportu z testu” i wiersze pomiaru w scenach są widoczne także bez tego parametru |
+| `?skip=S1-3` | Scena zaczyna od etapu o podanym identyfikatorze, ze stanem, z jakim gracz doszedłby do niego sam. Działa w obu scenach, na przykład `?scene=2&skip=S2-4`; nieznany identyfikator oznacza etap początkowy |
 | `?hz=72`, `?hz=80`, `?hz=90` | Żądana częstotliwość odświeżania sesji VR. Bez parametru aplikacja zaczyna od najwyższej z częstotliwości 90, 80 i 72 Hz, którą zgłaszają gogle, i sama schodzi na następną, jeśli scena jej nie utrzymuje; po najniższej obniża rozdzielczość na brzegach obrazu. Z parametrem częstotliwość i rozdzielczość zostają bez zmian |
 
 Parametry można łączyć, na przykład `?scene=test&debug=1`.
@@ -75,21 +75,23 @@ src/                         kod aplikacji
   start/                     ekran startowy
   app/                       sesja VR, uruchamianie scen, komunikat gotowości, przerwanie sceny
   scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, ładunek, sygnalista, rząd strzałek, ludzie, tło dźwiękowe, otoczenie i niebo sceny 1;
-                             scena2/ to otoczenie bramy, światło zmierzchu, niebo, poświaty lamp i tłum sceny 2
-  engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, dłonie, dźwignia, wygaszanie, bryły w jednej siatce, postacie rysowane instancjami
+                             scena2/ to otoczenie bramy, światło zmierzchu, niebo, poświaty lamp, tłum, rozmówcy i wskazywanie, paczka, kartki,
+                             brat i tło dźwiękowe sceny 2
+  engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, nagrania tłumu w pętli, dłonie, dźwignia, wygaszanie, bryły w jednej siatce, postacie rysowane instancjami
   debug/                     tryb diagnostyczny
   types/                     typy danych z content/
 content/scena1.json          etapy, czasy, teksty i warunki przejść sceny 1
 content/scena1-uklad.json    wymiary i położenia sceny 1: żuraw, ładunek, otoczenie, prowadzenie ładunku
 content/scena1-ludzie.json   ludzie sceny 1: miejsca pracy, grupy, pochód, tłum na placu
 content/scena2.json          to samo dla sceny 2
-content/scena2-uklad.json    wymiary i położenia sceny 2: brama, budynki, lampy, miejsca ludzi i rozmówców
+content/scena2-uklad.json    wymiary i położenia sceny 2: brama, budynki, lampy, miejsca ludzi i rozmówców, miejsca gracza, napisy, wskazywanie,
+                             paczka, brat, kartki, dźwięki
 content/interfejs.json       teksty ekranu startowego i interfejsu
 scripts/sprawdz-teksty.mjs   kontrola tekstów
 public/assets/models/        modele GLB
 public/assets/textures/      tekstury
 public/assets/audio/mowa/    wspólne nagrania mowy
-public/assets/audio/tlo/     dźwięki i tła tej wersji
+public/assets/audio/tlo/     dźwięki tła tej wersji: gwar tłumu, kroki tłumu, odległy megafon bez słów
 public/assets/fonts/         czcionka Lato z licencją
 public/input-profiles/       modele kontrolerów i dłoni z licencją
 docs/pakiet/                 pakiet startowy, bez zmian

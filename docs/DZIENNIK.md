@@ -374,3 +374,87 @@ Wyniki krok po kroku, ocena zadań oraz punktów K0 i K2 są w `docs/TESTY.md`.
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
 
 **Następny krok:** po raporcie z testu tag `k0`, jeśli średnia w scenie testowej wyniesie co najmniej 72 kl./s. Potem druga część K3: dwunastu rozmówców wskazywanych promieniem i spustem (T31) oraz paczka w dłoni i krata bramy (T32).
+
+## Między cyklami, 28 grudnia 2026 r.: odnośnik i instrukcja założenia tagu
+
+28 grudnia o 18.59, dwie minuty po odpowiedzi z cyklu 5, student poprosił o odnośnik i instrukcję założenia tagu. Odnośnik i trzy kroki były w tamtej odpowiedzi, ale w środku bloku PLIKI. Odpowiedziałem krótką wiadomością z odnośnikiem do formularza wydania na GitHubie i z ponumerowanymi krokami na samej górze. Niczego nie zmieniłem w repozytorium ani we wdrożonej stronie, więc nie liczę tej wymiany jako cyklu. Tag `k2` student założył tego samego wieczoru; sprawdziłem, że wskazuje commit `be1e799`. Wniosek na następne cykle: to, co student ma zrobić sam poza testem w goglach, stoi na początku odpowiedzi jako osobne, ponumerowane kroki z odnośnikiem.
+
+## Cykl 6, 29 grudnia 2026 r.: raport z testu pierwszej części K3, poprawki, druga część punktu K3
+
+**Stan po cyklu:** wydanie v0.6. K0 jest zaliczony; commit tego punktu jest zapisany niżej, a tag `k0` zakłada student. K3 w toku: pierwsza część (T28–T30) jest zaliczona, druga (T31, T32) czeka na test w goglach razem z pierwszym pełnym przebiegiem sceny 2.
+
+**Raport studenta z testu pierwszej części K3 (28 grudnia, 22.10), wydanie v0.5:**
+
+- Scena testowa: średnio 89,9 kl./s, 1% najgorszych 77,7. To liczba, której brakowało do K0. W kolumnie „odświeżanie” stało „brak info”.
+- Scena 2, oglądana na stojąco i na siedząco: średnio 89,9 kl./s, 1% najgorszych 72,8. Brama, proporcje, żarówki, nieczytelne płyty, wieczorne światło i odległość ludzi: wszystko T albo „dobrze”. Jedna uwaga: „migają fryzury mężczyzn”.
+- Scena 1: przygaszenie świata za oknami w połowie drogi „przeszkadza”, choć kabina i dźwignie były cały czas widoczne. To trzecia taka odpowiedź.
+- Uwagi do dźwięku sceny 1: „dzwiek przy zbieraniu sie ludzi brzmi jak kosmita” i „chód tłumu brzmi jak nieprzyjemne stukanie a nie jak chód”.
+- Nudności: 1.5, po trzech raportach z 0. Komunikatów błędów brak.
+- Tag `k2` założony. Pole czasu studenta puste.
+
+Wyniki krok po kroku, ocena zadań oraz punktów K0 i K3 są w `docs/TESTY.md`.
+
+**Poprawione po raporcie:**
+
+- Fryzury: przód bryły włosów leżał w jednej płaszczyźnie z czołem, więc karta graficzna rysowała obie ściany na zmianę. Głowa kończy się teraz tam, gdzie zaczynają się włosy (dopisek do D-62).
+- Kolumna „odświeżanie” zawsze ma wartość: częstotliwość podaną przez gogle, ocenioną z czasów klatek albo napis „gogle nie podały” (D-68).
+- Zmiana etapu S1-2 → S1-3 nie zmienia już obrazu. To świadome odstępstwo od `03_SCENY.md` w jednym miejscu, po trzech testach z odpowiedzią „przeszkadza” (D-66).
+- Gwar i kroki tłumu pochodzą z dwóch nagrań z generatora dźwięku zamiast z syntezy. Syntetyczny głos z głośników zniknął ze sceny 1 (D-67).
+
+**Zrobione z punktu K3, zadania T31 i T32, oraz z wyprzedzeniem z punktu K4, zadania T33–T37 i T39:**
+
+- Scena 2 przechodzi etapy S2-1–S2-5 według danych, tym samym automatem co scena 1. Rozmówców i paczkę da się ocenić tylko w biegu sceny, więc zamiast próbnych odpowiedzi powstał od razu cały przebieg (D-69).
+- Trzy miejsca gracza: na placu, pod bramą i przy kracie. Scena przesuwa się pod graczem tylko przy wygaszonym obrazie (D-70).
+- Rozmówcy: dwanaście osób w tłumie i stoczniowiec za kratą mają nad głową jasny dymek. Wskazanie promieniem i spust dają podświetlenie, dźwięk, wibrację i odpowiedź. Pomoc po 15, 30 i 75 s (D-71).
+- Napisy stają przed graczem w chwili, gdy zaczyna się kwestia; przy kracie stoją za prętami (D-72).
+- Dźwięk: głosy postaci z kierunku mówiącego, wezwanie M2-01 przez efekt megafonu od strony głośników, gwar i kroki w tle, co kilkadziesiąt sekund odległy megafon bez słów (D-73).
+- Kartki: cztery gładkie prostokąty wędrują w tłumie od postaci do postaci. Po wezwaniu lektor milczy 6 s, żeby gracz zdążył je zobaczyć (D-74).
+- Brat podchodzi do kraty i macha. Paczka w lewej dłoni przechodzi do niego, gdy dotknie prętów; po 45 s scena podaje ją sama (D-75).
+- Plansza końcowa z przyciskami „Zakończ” i „Jeszcze raz” (D-76). „Dalej” po scenie 1 zaczyna scenę 2.
+
+**Decyzje:** D-66–D-76 i dopiski do D-13, D-14, D-41, D-50, D-56 i D-58–D-65. Nowe założenie Z-06: odległy głos z megafonu bez słów, wytworzony generatorem jako tło, nie jest „nagraniem mowy” w rozumieniu `05_PROTOKOL_PRACY.md`; pytanie o to jest w odpowiedzi dla studenta. Nowe pytania do konsultanta: K-21 (jak wiadomości wychodziły przez bramę), K-22 (jak przekazywano paczki) i K-23 (jak pytano o ludzi ze stoczni); K-04, K-07, K-10 i K-16 uzupełnione o stan wydania v0.6.
+
+**Poprawione po własnych kontrolach w trakcie cyklu:**
+
+- Sznurek paczki, zawiązany na krzyż, tworzył na jej wierzchu znak. Paczka ma dwie równoległe opaski (D-75).
+- Nagranie odległego megafonu z generatora zawierało pojedyncze zrozumiałe słowa. W repozytorium jest postać przetworzona, z której nie da się złożyć słowa (D-73).
+- Nagranie kroków ma pojedyncze ostre uderzenia. Aplikacja ogranicza szczyty i odtwarza nagranie w warstwach (D-67).
+- Pliki dźwięku z generatora miały zapisane opisy pochodzenia; w repozytorium jest sam dźwięk, a pochodzenie opisuje `docs/ZASOBY.md`.
+- Serwer kopii roboczej do prób w emulatorze nie zatrzymywał się między próbami. Żeby wynik nie zależał od jego pamięci, komplet prób powtórzyłem po ostatniej zmianie kodu na serwerze uruchomionym od nowa.
+
+**Sprawdzone bez gogli, po ostatniej zmianie kodu:** kontrola tekstów zgodna (4703 znaki), budowanie i formatowanie każdego z czterech commitów kodu osobno, a w emulatorze gogli, na kopii końcowego kodu i na serwerze uruchomionym od nowa: scena 2 na stojąco (19 z 19) i na siedząco (19 z 19), scena 2 bez działania gracza (2 z 2; plansza po 3 min 15 s), adresy z `?skip=` w scenie 2 i przyciski planszy (10 z 10), scena 2 bez `?debug=1` (3 z 3), scena 1 z dźwigniami, „Dalej” i przerwaniem sceny 2 (16 z 16), scena 1 bez działania gracza (13 z 13), sześć adresów z `?skip=` w scenie 1 (6 z 6), scena testowa (3 z 3), zbudowana strona w podkatalogu (50 z 50), głośność nagrań mowy i tła, neutralność nazw w plikach i w nagraniach. Do `docs/TESTY.md` dopisałem też kontrolę wdrożonej strony po cyklu 5 (47 z 47 plików, 48 z 48 kontroli).
+
+**Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 3/6. Trzy pierwsze zasoby z generatora: gwar tłumu, kroki tłumu i odległy megafon bez słów, każdy z jednej generacji. Generator dał pliki MP3; źródeł WAV nie udostępnił. Wpisy z promptami i identyfikatorami są w `docs/ZASOBY.md`.
+
+**Czas studenta:** nieznany; dwa ostatnie raporty zostawiły to pole puste. Ostatnia wartość: 0:30 z 26 grudnia. Limit dla K3: 3:30.
+
+**Punkt kontrolny K0:** commit `e013b73`, wydanie v0.5. Środowisko wykonawcy nie może wysłać tagu, więc zgodnie z `05_PROTOKOL_PRACY.md` zapisuję skrót commita tego punktu, a tag `k0` zakłada na nim student. Tagi `k1` (commit `b35baaa`) i `k2` (commit `be1e799`) student już założył.
+
+**Commity cyklu:**
+
+| Skrót | Opis |
+| --- | --- |
+| `d54894a` | Dźwięki tła z generatora: gwar tłumu, kroki tłumu, odległy megafon bez słów; wpisy w rejestrze zasobów |
+| `ec0ae92` | Silnik: fryzury postaci bez nakładających się ścian, machanie uniesioną ręką |
+| `51787cd` | Silnik dźwięku: głos z kierunku, efekt megafonu, nagrania tła w pętli bez szwu, tłum z warstw nagrań |
+| `9d1550d` | Scena 2: pełny przebieg S2-1–S2-5 z rozmówcami, megafonem, kartkami, bratem, paczką i planszą; scena 1: gwar i kroki z nagrań, zmiana S1-2 → S1-3 bez wygaszenia; kolumna „odświeżanie” zawsze z wartością; wydanie v0.6 |
+| ten commit | Wyniki testu pierwszej części K3 i dokumenty cyklu 6: K0 zaliczony, decyzje D-66–D-76, plan, dziennik, rejestry |
+
+**Otwarte sprawy:**
+
+- Brzmienie nagrań: czy gwar brzmi jak ludzie, a kroki jak chód. Zmierzyłem głośność i szczyty; dźwięku z emulatora nie słyszę.
+- Nudności 1.5 z ostatniego raportu: która scena je wywołała i czy znikły razem z migotaniem fryzur.
+- Czy zmiana etapu w połowie drogi bez wygaszenia przestała przeszkadzać. Odstępstwo od `03_SCENY.md` z D-66 rozstrzyga oceniający.
+- Scena 2 w goglach pierwszy raz z dźwiękiem, dymkami i kartkami: płynność, kierunek megafonu, czytelność napisów za prętami, komfort przeniesienia pod bramę i do kraty.
+- Czy dłoń z paczką mieści się między prętami i czy podanie paczki jest naturalne.
+- Czy w odległym megafonie nie da się rozróżnić słów; odpowiedź na założenie Z-06.
+- Etap S2-3 trwa ok. 26 s przy „ok. 40 s” w `03_SCENY.md`. Wydłużę ciszę po wezwaniu, jeśli test pokaże, że kartki umykają uwadze.
+- Wystrój bramy: kwiaty i dwie ramy (T38).
+- Dłuższe przerwy między zdaniami a krótkie kwestie postaci w scenie 2 (D-38): pierwszy raz do usłyszenia w goglach.
+- Czas studenta od 26 grudnia.
+- Znane ograniczenie z D-54, czyli ludzie idący do pochodu po prostej: bez zmian.
+- Odpowiedź o przerwach między zdaniami jest w `UZUPELNIENIA.md` tej wersji. Przekazanie jej drugiej wersji należy do studenta.
+- Przeglądarka gogli a zdarzenie `reset` (D-37) i śledzenie dłoni: nadal nietestowane.
+- Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
+
+**Następny krok:** po raporcie z testu tag `k3`, jeśli raport potwierdzi wskazywanie rozmówców (T31) oraz paczkę i kratę (T32). Potem wystrój bramy (T38) i przygotowanie pełnego przejścia sceny 2 do punktu K4 (T40, T41).
