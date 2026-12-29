@@ -1,7 +1,8 @@
 /**
  * Otoczenie sceny 2 z prostych brył (03_SCENY.md, obraz R5): plac przed bramą nr 2, brama
- * z prętów między słupami z latarniami, mur, biuro przepustek z dwiema jasnymi płytami,
- * słup z głośnikami tubowymi, latarnie oraz sylwetki stoczni i miasta w tle.
+ * z prętów między słupami z latarniami, kwiaty i dwie ramy na bramie (gate-decor.ts), mur,
+ * biuro przepustek z dwiema jasnymi płytami, słup z głośnikami tubowymi, latarnie oraz
+ * sylwetki stoczni i miasta w tle.
  *
  * Całe otoczenie jest jedną siatką z kolorem w wierzchołkach: jedno wywołanie rysowania.
  * Światło zmierzchu jest zapisane w wierzchołkach (light.ts), dlatego duże płaszczyzny są
@@ -13,6 +14,7 @@
 import { Color, type BufferGeometry, type ColorRepresentation } from '@iwsdk/core';
 import { seededRandom } from '../../engine/random';
 import { ShapeBatch, type Triple } from '../../engine/shape-batch';
+import { addGateDecor } from './gate-decor';
 import { DEGREES, FIRST_BAR, GATE, GATE_FRAME, LAYOUT, POST_X } from './layout';
 import { lightAt } from './light';
 import { DUSK } from './palette';
@@ -41,6 +43,7 @@ export function buildPlaceGeometry(): BufferGeometry {
 
   addGround(shapes, random);
   addGate(shapes);
+  addGateDecor(shapes);
   addPosts(shapes);
   addWalls(shapes);
   addOffice(shapes);

@@ -51,6 +51,30 @@
   },
   "glosniki": { "x": 4.95, "z": -4.95, "wysokosc_slupa": 6.09, "wysokosc_tub": 6.05 },
   "wianek_zarowek": { "x": 0, "y": 2.45, "promien": 0.42, "zarowek": 14 },
+  "kwiaty": {
+    "uwaga": "Kwiaty zawieszone na bramie od strony placu (03_SCENY.md, 02_KARTA_FAKTOW.md F2-06). Każdy pas to rząd bukietów wetkniętych między pręty: środek kwiatów na wysokości y, od x_od do x_do, średnio co odstep metrów; lodygi to długość łodyg pod kwiatami. Bukiet to kilka kwiatów w jednej albo dwóch barwach, zielone łodygi i czasem papier. W polach z listy wolne (współrzędne na płaszczyźnie bramy) bukietów nie ma: pierwsze pole to miejsce, przez które gracz widzi brata i stoczniowca przy bramie, podaje paczkę i czyta napisy, drugie to wianek żarówek. Wokół ram bukiety zostawiają odstep_od_ram metrów. Bukiety wiszą przed_pretami metrów przed osią kraty. Układ jest losowany z ziarna, zawsze tak samo. Na kwiatach nie ma wstążek, napisów ani znaków.",
+    "ziarno": 1508,
+    "przed_pretami": 0.045,
+    "pasy": [
+      { "y": 2.88, "x_od": -3.8, "x_do": 3.8, "odstep": 0.33, "lodygi": 0.2 },
+      { "y": 2.3, "x_od": -3.8, "x_do": 3.8, "odstep": 0.45, "lodygi": 0.34 },
+      { "y": 1.2, "x_od": -3.8, "x_do": 3.8, "odstep": 0.42, "lodygi": 0.3 }
+    ],
+    "wolne": [
+      { "x_od": -0.95, "x_do": 1.95, "y_od": 0, "y_do": 2.4 },
+      { "x_od": -0.6, "x_do": 0.6, "y_od": 1.9, "y_do": 3.1 }
+    ],
+    "odstep_od_ram": 0.1
+  },
+  "ramy": {
+    "uwaga": "Dwie ramy zawieszone na bramie od strony placu (03_SCENY.md; 02_KARTA_FAKTOW.md F2-06, F2-07): środek, szerokość i wysokość w metrach. Wypełnienie jest uproszczone i nieczytelne: rozmyte, ukośne pasma kilku stonowanych barw, w każdej ramie ułożone inaczej (pasma: przesunięcie wzoru, skos: kierunek pasm). Nie ma w nim owalu, sylwetki, twarzy, znaków ani liter i nie odtwarza żadnego wizerunku. Ramy wiszą tam, gdzie z miejsca startu nie zasłaniają ich dymki rozmówców. Listwa to szerokość obramowania, przed_pretami to odległość płaszczyzny wypełnienia od osi kraty.",
+    "lista": [
+      { "x": -0.9, "y": 2.18, "szerokosc": 0.5, "wysokosc": 0.68, "pasma": 0.15, "skos": 1 },
+      { "x": 2.65, "y": 2.15, "szerokosc": 0.46, "wysokosc": 0.62, "pasma": 0.62, "skos": -1 }
+    ],
+    "listwa": 0.045,
+    "przed_pretami": 0.03
+  },
   "lampy": [
     { "nazwa": "latarnia na lewym słupie bramy", "x": -4.35, "y": 2.55, "z": -4.5, "moc": 1.5, "zasieg": 4.6, "barwa": "ciepla" },
     { "nazwa": "latarnia na prawym słupie bramy", "x": 4.35, "y": 2.55, "z": -4.5, "moc": 1.5, "zasieg": 4.6, "barwa": "ciepla" },

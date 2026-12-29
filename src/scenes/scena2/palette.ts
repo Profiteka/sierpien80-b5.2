@@ -45,6 +45,14 @@ export const DUSK = {
   wallCap: 0x8a847b,
   lanternMetal: 0x2f3338,
 
+  // Wystrój bramy: kwiaty i dwie ramy z nieczytelnym wypełnieniem
+  flowers: [0xd8363c, 0xf3eee2, 0xe8859f, 0xf1c443, 0xe98b3c, 0xb24c8c] as const,
+  flowerStems: 0x3f6b3a,
+  flowerPaper: 0xcfc6ae,
+  pictureFrame: 0x7d5c33,
+  pictureBack: 0x3a2f28,
+  pictureFill: [0x6e5747, 0xb7996a, 0x55607a, 0xcdbf9c] as const,
+
   // Biuro przepustek, płyty, głośniki
   office: 0xc2b8a6,
   officePlinth: 0x8f887d,
