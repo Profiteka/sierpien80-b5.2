@@ -8,7 +8,7 @@ https://profiteka.github.io/sierpien80-b5.2/
 
 Otwórz adres w przeglądarce Meta Quest na goglach Meta Quest 3, wybierz scenę i naciśnij „Wejdź do VR”. Na zwykłym komputerze ekran startowy działa, a przycisk wejścia do VR jest wyłączony.
 
-Stan prac: wydanie v0.6. Działają ekran startowy, wejście do VR, scena testowa i obie sceny ze wszystkimi etapami. Scena 1: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista i rząd strzałek, lektor z napisami, ludzie przy pracy i w grupach, odgłosy stoczni z wyciszeniem, syrena, pochód w stronę bramy i plansza końcowa. Scena 2: tłum pod zamkniętą bramą o zmierzchu, rozmówcy wskazywani promieniem i spustem, wezwanie przez megafon, kartki w tłumie, brat przy kracie, paczka podawana między prętami i plansza końcowa; na bramie brakuje jeszcze kwiatów i dwóch ram. Ludzie i otoczenie obu scen są z prostych brył. Gwar i kroki tłumu oraz odległy megafon to nagrania z generatora dźwięku; pozostałe dźwięki tła syntetyzuje przeglądarka. Plan zadań: `docs/PLAN.md`.
+Stan prac: wydanie v0.7. Działają ekran startowy, wejście do VR, scena testowa i obie sceny ze wszystkimi etapami. Scena 1: kabina żurawia na wysokości, otoczenie stoczni, trzy dźwignie, przeniesienie sekcji kadłuba z placu na podpory, pomoc dla gracza, sygnalista i rząd strzałek, lektor z napisami, ludzie przy pracy i w grupach, odgłosy stoczni z wyciszeniem, syrena, pochód w stronę bramy i plansza końcowa. Scena 2: tłum pod zamkniętą bramą o zmierzchu, na bramie kwiaty, wianek z kolorowych żarówek i dwie ramy z nieczytelnym wypełnieniem, rozmówcy wskazywani promieniem i spustem, wezwanie przez megafon, kartki w tłumie, brat przy kracie, paczka podawana między prętami i plansza końcowa. Ludzie i otoczenie obu scen są z prostych brył. Gwar i kroki tłumu oraz odległy megafon to nagrania z generatora dźwięku; pozostałe dźwięki tła syntetyzuje przeglądarka. Plan zadań: `docs/PLAN.md`.
 
 ### Parametry adresu
 
@@ -75,7 +75,7 @@ src/                         kod aplikacji
   start/                     ekran startowy
   app/                       sesja VR, uruchamianie scen, komunikat gotowości, przerwanie sceny
   scenes/                    sceny; scena1/ to kabina, żuraw, dźwignie, ładunek, sygnalista, rząd strzałek, ludzie, tło dźwiękowe, otoczenie i niebo sceny 1;
-                             scena2/ to otoczenie bramy, światło zmierzchu, niebo, poświaty lamp, tłum, rozmówcy i wskazywanie, paczka, kartki,
+                             scena2/ to otoczenie bramy, kwiaty i ramy na bramie, światło zmierzchu, niebo, poświaty lamp, tłum, rozmówcy i wskazywanie, paczka, kartki,
                              brat i tło dźwiękowe sceny 2
   engine/                    automat etapów, kolejka lektora, plansza końcowa, tekst w scenie, napisy, dźwięk, nagrania tłumu w pętli, dłonie, dźwignia, wygaszanie, bryły w jednej siatce, postacie rysowane instancjami
   debug/                     tryb diagnostyczny
@@ -84,8 +84,8 @@ content/scena1.json          etapy, czasy, teksty i warunki przejść sceny 1
 content/scena1-uklad.json    wymiary i położenia sceny 1: żuraw, ładunek, otoczenie, prowadzenie ładunku
 content/scena1-ludzie.json   ludzie sceny 1: miejsca pracy, grupy, pochód, tłum na placu
 content/scena2.json          to samo dla sceny 2
-content/scena2-uklad.json    wymiary i położenia sceny 2: brama, budynki, lampy, miejsca ludzi i rozmówców, miejsca gracza, napisy, wskazywanie,
-                             paczka, brat, kartki, dźwięki
+content/scena2-uklad.json    wymiary i położenia sceny 2: brama, kwiaty i ramy, budynki, lampy, miejsca ludzi i rozmówców, miejsca gracza, napisy,
+                             wskazywanie, paczka, brat, kartki, dźwięki
 content/interfejs.json       teksty ekranu startowego i interfejsu
 scripts/sprawdz-teksty.mjs   kontrola tekstów
 public/assets/models/        modele GLB

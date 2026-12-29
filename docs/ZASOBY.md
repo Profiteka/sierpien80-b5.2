@@ -4,7 +4,7 @@ Każdy zasób aplikacji: plik, narzędzie, prompt, data i zadanie z `docs/PLAN.m
 
 ## Stan limitów
 
-Stan na 29 grudnia 2026 r., po cyklu 6 (druga część punktu K3), wydanie v0.6. Wygenerowane są trzy dźwięki tła: gwar tłumu, kroki tłumu i odległy głos z megafonu bez słów. Cała grafika obu scen, razem z ludźmi i światłem, oraz pozostałe dźwięki (odgłosy pracy, wiatr, syrena, silniki, potwierdzenia) powstają w kodzie.
+Stan na 29 grudnia 2026 r., po cyklu 7 (przygotowanie punktu K4), wydanie v0.7. Wygenerowane są trzy dźwięki tła: gwar tłumu, kroki tłumu i odległy głos z megafonu bez słów. W cyklu 7 nie powstał żaden zasób z generatora: kwiaty i ramy na bramie są z brył, w kodzie (D-82 w `docs/DECYZJE.md`). Cała grafika obu scen, razem z ludźmi i światłem, oraz pozostałe dźwięki (odgłosy pracy, wiatr, syrena, silniki, potwierdzenia) powstają w kodzie.
 
 | Rodzaj | Generator | Wykorzystane | Limit |
 | --- | --- | --- | --- |
@@ -66,15 +66,17 @@ Geometria z brył, tekstury proceduralne, grafika wektorowa i dźwięk syntetyzo
 | Odgłosy pracy stoczni, syntetyzowane w przeglądarce: szum maszyn, uderzenia młota o blachę, nitownica, szlifierka, wiatr | `src/scenes/scena1/soundscape.ts` | T21, T24 |
 | Otoczenie sceny 2 z brył w jednej siatce: plac, brama z prętów między słupami z latarniami, mur, biuro przepustek, dwie jasne płyty z kreskami, słup z głośnikami tubowymi, latarnie, sylwetki stoczni i miasta w tle | `src/scenes/scena2/place.ts` | T28 |
 | Wianek z 14 kolorowych żarówek na styku skrzydeł bramy, z brył | `src/scenes/scena2/place.ts` | T28, T38 |
+| Kwiaty na bramie: 37 bukietów z brył w sześciu barwach, część w papierze, w trzech rzędach; układ losowany ze stałego ziarna; bez wstążek i napisów | `src/scenes/scena2/gate-decor.ts`, `content/scena2-uklad.json` | T38 |
+| Dwie ramy na bramie: drewniane listwy z brył i nieczytelne wypełnienie z rozmytych, ukośnych pasm barw zapisanych w kolorach wierzchołków, bez tekstury i bez żadnego wizerunku | `src/scenes/scena2/gate-decor.ts`, `content/scena2-uklad.json` | T38 |
 | Światło zmierzchu zapisane w kolorach wierzchołków: niebo, łuna nad stocznią i 11 lamp z danych układu | `src/scenes/scena2/light.ts`, `content/scena2-uklad.json` | T29 |
-| Poświaty lamp i żarówek: nieruchome krążki dodające światło, w jednej siatce | `src/scenes/scena2/halo.ts` | T29 |
+| Poświaty lamp i żarówek: krążki dodające światło, w jednej siatce; od wydania v0.7 zwrócone do oczu gracza z każdego miejsca (D-78) | `src/scenes/scena2/halo.ts` | T29 |
 | Niebo o zmierzchu: sfera z gradientem i łuną zapisanymi w kolorach wierzchołków, bez tekstury | `src/scenes/scena2/dusk-sky.ts` | T29 |
 | Postacie mieszkańców z brył, bez twarzy: mężczyzna (12 brył) i kobieta (13 brył), każda z własnymi kolorami ubrania; rysowane instancjami, lekkie kołysanie liczone w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena2/crowd.ts` | T30 |
 | Rozstawienie ludzi sceny 2: 290 miejsc przed bramą i 20 za bramą, losowane z ziarna, z miejscami rozmówców i wolnymi pasami widoczności | `src/scenes/scena2/spots.ts`, `content/scena2-uklad.json` | T30, T31 |
 | Dymki nad głowami rozmówców: jasny dymek z trzema kropkami, bez liter, w jednej siatce | `src/scenes/scena2/pointing.ts` | T31 |
 | Paczka z brył: papier pakowy i dwie równoległe opaski sznurka, bez napisów | `src/scenes/scena2/parcel.ts` | T32 |
 | Ramka podpowiedzi na kracie, która pokazuje, gdzie wsunąć dłoń z paczką | `src/scenes/scena2/scene2.ts` | T32, T36 |
-| Kartki bez treści: gładkie, jasne prostokąty przechodzące w tłumie z rąk do rąk, w jednej siatce | `src/scenes/scena2/sheets.ts` | T35 |
+| Kartki bez treści: gładkie, jasne arkusze formatu A4 przechodzące w tłumie z rąk do rąk, w jednej siatce | `src/scenes/scena2/sheets.ts` | T35 |
 | Machanie uniesioną ręką (brat), liczone w programie wierzchołków | `src/engine/figure-crowd.ts`, `src/scenes/scena2/crowd.ts` | T36 |
 | Efekt megafonu dla kwestii M2-01: wąskie pasmo, przesterowanie i echo nakładane podczas odtwarzania | `src/engine/audio.ts` | T35 |
 | Pętle z nagrań tła: sklejenie końca z początkiem, warstwy o różnych prędkościach, miękkie ograniczenie szczytów | `src/engine/loop-buffer.ts`, `src/engine/crowd-sound.ts` | T24, T39 |
@@ -104,7 +106,7 @@ Plan wstępny. Ostateczny wybór zapadnie po punktach K2 i K4, kiedy będzie wid
 | M-6 | Model GLB | Zapas: siatka z paczką albo kadłub na pochylni | R7, R4 | Scena 2 albo scena 1 | T42 |
 | O-1 | Obraz | Tekstura blachy stoczniowej z rdzą | R1, R2 | Kabina i konstrukcje stalowe | T42 |
 | O-2 | Obraz | Tekstura placu i dróg | R4, R9 | Podłoże sceny 1 i 2 | T42 |
-| O-3 | Obraz | Arkusz kwiatów do wystroju bramy | R5 | Brama w scenie 2 | T42 |
+| O-3 | Obraz | Arkusz kwiatów do wystroju bramy. Od wydania v0.7 kwiaty na bramie są z brył (D-82); ta pozycja zostaje jako możliwość. | R5 | Brama w scenie 2 | T42 |
 | O-4 | Obraz | Niebo o świcie z płaskim horyzontem | R2, R9 | Tło sceny 1 | T42 |
 | O-5 | Obraz | Niebo o zmierzchu z płaskim horyzontem | R5, R8 | Tło sceny 2 | T42 |
 | O-6 | Obraz | Zapas | – | – | T42 |

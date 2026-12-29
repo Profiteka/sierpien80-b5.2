@@ -445,6 +445,74 @@ Błędy znalezione tymi kontrolami i poprawione przed commitem:
 
 Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: czy gwar brzmi jak ludzie, a kroki jak chód; czy bez podpowiedzi widać, kogo można wskazać, i czy potwierdzenie wskazania jest wyraźne; czy wezwanie słychać od strony głośników; czy w odległym megafonie nie da się rozróżnić słów; czy dłoń z paczką mieści się między prętami; czy napisy za prętami czyta się obojgiem oczu; czy przeniesienie pod bramę i do kraty nie przeszkadza; czy fryzury przestały migać; płynność sceny 2 z dymkami, kartkami i dźwiękiem; czy zmiana etapu w połowie drogi bez wygaszenia nie przeszkadza; co stoi w kolumnie „odświeżanie”.
 
+### Wdrożona strona po cyklu 6, 29 grudnia 2026 r., ok. 1.30
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Zadanie „Budowanie i wdrożenie” dla commita `0ee1bde` | Odczyt stanu zadania | Zakończone powodzeniem o 1.26. |
+| Pliki pod adresem aplikacji a lokalne budowanie commita `0ee1bde` | Pobranie każdego pliku i porównanie bajt po bajcie | 50 z 50 plików aplikacji identycznych. |
+| Wdrożona strona w przeglądarce na komputerze, okno 1280 × 670 | Automat: 50 kontroli z listy „Zbudowana strona” wyżej | 50 z 50. Ramka „Do raportu z testu” pokazuje „wydanie v0.6” i `0ee1bde`. Konsola bez błędów. |
+
+Ten wpis dopisałem w cyklu 7, z tego samego powodu co poprzednie wpisy o wdrożonej stronie.
+
+### Po teście drugiej części K3, przed testem K4, 29 grudnia 2026 r.
+
+Stan kodu: commit `7a27005`, wydanie v0.7. Wszystkie przebiegi w emulatorze zrobiłem po ostatniej zmianie kodu, na świeżej kopii roboczej z serwerem uruchomionym od nowa; po commicie porównałem tę kopię z repozytorium plik po pliku: kod, dane i pliki strony są identyczne. Wyniki w tabeli pochodzą z tych przebiegów. Każdy z czterech commitów kodu zbudowałem też osobno. Emulator gogli rysuje obraz programowo, 10–30 kl./s, więc liczby klatek z tych przebiegów pomijam. Z tego samego powodu aplikacja schodzi w emulatorze na 80 Hz, potem na 72 Hz, a na końcu obniża rozdzielczość na brzegach obrazu (D-40, D-47). Dźwięku z emulatora nie słyszę.
+
+| Kontrola | Jak | Wynik |
+| --- | --- | --- |
+| Teksty aplikacji a `03_SCENY.md`, znak po znaku | `npm run sprawdz` w ramach `npm run build` | ZGODNE, porównano 4703 znaki. 7 i 12 kwestii, 19 nagrań mowy, 34 teksty scen w rejestrze faktów. Wydanie v0.7 nie dodaje ani nie zmienia żadnego tekstu. |
+| Teksty scen poza danymi | Wyszukiwanie każdego zdania kwestii i plansz z `content/scena1.json` i `content/scena2.json` w kodzie w `src/` | 0 wystąpień na 80 zdań. Kwestie i plansze są tylko w danych. |
+| Budowanie | `npm run build` | Bez błędów. Folder `dist/` ma 7,3 MB (7 287 972 bajty) przy limicie 80 MB, 52 pliki. Cztery commity kodu tego cyklu (`5c6a21c`, `b68b069`, `139cd40`, `7a27005`) zbudowane osobno, każdy w czystej kopii, bez błędów. |
+| Formatowanie kodu | `npx prettier --check .` | Wszystkie pliki zgodne, także w każdym z czterech commitów osobno. |
+| Scena 2 z działaniem gracza, na stojąco | Automat w emulatorze, który steruje głową i kontrolerami; oczy 1,65 m nad podłogą | 24 z 24, lista pod tabelą. Konsola bez błędów. |
+| Scena 2 z działaniem gracza, na siedząco | Ten sam automat, oczy 1,20 m nad podłogą | 24 z 24. Wiersz diagnostyczny: „oczy 1,6 m nad ziemią sceny (ziemia 0,3 m poniżej podłogi)”. |
+| Scena 2 bez żadnego działania gracza | Automat w emulatorze: gracz potwierdza gotowość i potem nic nie robi | 2 z 2: scena sama dochodzi do planszy; na planszy gracz stoi na placu, a paczka jest u brata. Przebieg w czasie pod tabelą. |
+| Podpowiedź przy zmianie etapu | Ten sam przebieg: odczyt poziomu pomocy w chwili każdej zmiany etapu | Przed poprawką odczyt przy przejściu z S2-3 do S2-4 pokazywał podpowiedź „Podaj paczkę” przy „etap trwa 0 s”, czyli w czasie wygaszania obrazu. Po poprawce każda zmiana etapu zaczyna się od poziomu pomocy 0 (dopisek do D-41). |
+| Widok po zmianie miejsca | Przebiegi z działaniem gracza i adresy z `?skip=`: odczyt kierunku patrzenia | Na placu i przy kracie „patrzy 0° w prawo od bramy”, pod bramą „patrzy 65° w prawo od bramy”. Obrót gracza w tył na placu nie przestawia sceny (D-77). |
+| Scena 2 bez trybu diagnostycznego | Automat w emulatorze, adres bez dopisków: etap przy kracie, plansza, „Zakończ” | 3 z 3: nie ma panelu diagnostycznego; „Zakończ” kończy sesję i pokazuje ekran startowy; tabela ma wiersz „Scena 2” z liczbami i z wydaniem v0.7. |
+| Parametr `?skip=` w scenie 2 i przyciski planszy | Automat w emulatorze: sześć adresów, potem „Jeszcze raz” i „Zakończ” | 16 z 16, lista pod tabelą. |
+| Odległy megafon bez słów | Licznik w wierszu diagnostycznym sceny 2 | Przebieg z działaniem gracza: do końca etapu S2-2 raz; w etapie S2-3 ani razu; drugi raz w etapie S2-4. Przebieg bez działania gracza: cztery razy w 205 s (D-83). |
+| Scena 1 z dźwigniami, od wejścia do planszy, potem „Dalej” i przerwanie sceny 2 | Automat w emulatorze, który steruje głową i kontrolerami | 17 z 17: szesnaście kontroli z poprzedniego wpisu i jedna nowa, czas etapu S1-4. Od odłożenia sekcji do etapu S1-4 mija 3,4 s; etap S1-4 trwa 35,5 s (D-81). Konsola bez błędów. |
+| Scena 1 bez żadnego ruchu gracza, potem „Dalej” i przerwanie sceny 2 | Automat w emulatorze: gracz potwierdza gotowość i potem nic nie robi | 13 z 13, te same kontrole co w poprzednim wpisie. Czasy etapów: S1-1 38,6 s, S1-2 61,2 s, S1-3 75,3 s z pomocą sceny, S1-4 34,3 s. Tabela na końcu: „Scena 1 · 28,5 · 15,7 · 72 Hz (z 90) · v0.7” i „Scena 2 · 25,8 · 16,0 · 72 Hz · v0.7”. |
+| Parametr `?skip=` w scenie 1 | Automat w emulatorze, sześć adresów | 6 z 6, te same odczyty co 26 grudnia. |
+| Scena testowa | Automat w emulatorze: 32 s w scenie, wyjście przyciskiem | 3 z 3: wyjście wraca na ekran startowy; strona stoi przewinięta do góry; tabela ma wiersz „Scena testowa · 19,3 · 12,2 · 80 Hz (z 90) · v0.7”. |
+| Wystrój bramy: liczba brył | Rachunek na danych bramy, bez grafiki | 37 bukietów, od 3,84 m w lewo do 3,77 m w prawo od osi bramy: 243 kwiaty z kostek, 37 wiązek łodyg i 20 rożków papieru. Dwie ramy: 10 brył i 96 pól wypełnienia. W wolnych polach i przy ramach nie ma żadnego bukietu (D-82). |
+| Wywołania rysowania i trójkąty | Tryb diagnostyczny w emulatorze, wartości dla obu oczu razem | Scena 2: od 26 do 32 wywołań w etapach i na planszy, do 38 w etapie S2-4 z podpowiedzią i ramką na kracie; do 151 tys. trójkątów w klatce, o 8 tys. więcej niż w wydaniu v0.6. Scena 1: na planszy 46 wywołań i 251 tys. trójkątów w przebiegu z dźwigniami; najwięcej w całej scenie 56 wywołań, w przebiegu bez ruchu gracza, w którym scena pokazuje podpowiedzi. Wymóg: mniej niż 100 wywołań. |
+| Zbudowana strona w podkatalogu, okno 1280 × 670 | Automat w przeglądarce bez gogli, na stronie zbudowanej z commita `7a27005` | 50 z 50, te same kontrole co w poprzednim wpisie. Strona pokazuje „wydanie v0.7 · 7a27005”. Przeglądarka pobiera pliki wyłącznie spod adresu aplikacji (190 żądań); konsola bez błędów. |
+| Wygląd sceny 2 | Zrzuty ekranu z emulatora z każdego etapu, na stojąco i na siedząco | Z placu: kwiaty wzdłuż górnej krawędzi bramy i niżej po bokach, wianek żarówek, dwie ramy z rozmytymi plamami barw. Pod bramą: brama z lewej, przed graczem ludzie z jasnymi kartkami, nad nimi głośniki. Przy kracie, także na siedząco: napisy lektora i brata w całości czytelne na tle prętów; dłoń z paczką je zasłania. Z dołu, spod kraty: każda poświata ma żarówkę w środku. Żadna postać nie ma twarzy. |
+| Znaki na bryłach | Przegląd zrzutów: brama z placu, obie ramy z bliska, bukiety z bliska, kartki | Bez znalezisk. Żadna bryła ani układ kwiatów nie tworzy krzyża, litery ani znaku. Wypełnienie ram to rozmyte, ukośne pasma barw; nie ma w nim owalu, sylwetki ani twarzy. Kartki są gładkie. |
+| Neutralność nazw | Wyszukiwanie w treści plików, nazwach plików i komunikatach commitów | Bez wystąpień. Nazwy generatorów zasobów są tylko w `docs/pakiet/`, `docs/ZASOBY.md` i `docs/ref/POCHODZENIE.md`. |
+
+Scena 2 z działaniem gracza: dziewiętnaście kontroli z poprzedniego wpisu i pięć nowych.
+
+1. W S2-3 gracz stoi zwrócony 65° w prawo od bramy.
+2. Etap S2-3 trwa od 28 do 40 s; w obu przebiegach 31 s.
+3. W S2-4 brama jest przed graczem: „patrzy 0° w prawo od bramy”.
+4. W S2-4 napisy stoją za prętami.
+5. W S2-5 brama jest znowu przed graczem.
+
+Scena 2 bez działania gracza, przebieg w czasie:
+
+- Etap S2-1 trwa 22 s: kwestie L2-01 i L2-02.
+- Etap S2-2: po 15 s podpowiedź „Zapytaj kogoś” i pulsujące dymki; po 31 s lektor powtarza L2-03; po 75 s stoczniowiec przy bramie odzywa się sam (N2-03, N2-04). Etap kończy się po 86 s.
+- Etap S2-3: gracz stoi pod bramą, zwrócony do ludzi z kartkami; wezwanie M2-01, 8 s bez lektora, kwestia L2-04. Etap trwa 32 s.
+- Etap S2-4: gracz stoi przy kracie; po 16 s podpowiedź „Podaj paczkę” i ramka na kracie; po 31 s lektor powtarza L2-05; po 45 s paczka sama przelatuje do brata; potem N2-05 i L2-06. Etap trwa 65 s.
+- Plansza pojawia się po 205 s od początku sceny, czyli po 3 min 25 s.
+
+Parametr `?skip=` w scenie 2 i przyciski planszy: dziesięć kontroli z poprzedniego wpisu i sześć nowych, po jednej na każdy z sześciu adresów: kierunek patrzenia po ustawieniu sceny. Adresy z etapem S2-3 dają „patrzy 65° w prawo od bramy”, pozostałe „patrzy 0° w prawo od bramy”. Tabela pomiarów po „Zakończ” ma wiersz „Scena 2” z wydaniem v0.7.
+
+Błędy znalezione tymi kontrolami i poprawione przed commitem:
+
+- Podpowiedź z etapu, który się skończył, mogła mignąć w czasie wygaszania obrazu: w scenie 2 „Podaj paczkę” z ramką na kracie przy przejściu z S2-3 do S2-4, a w scenie 1 podpowiedź kierunku przy przejściu z S1-1 do S1-2 u gracza, który nic nie robi. Scena zeruje teraz poziom pomocy w chwili, gdy zaczyna się wygaszanie (dopisek do D-41).
+- Etap S2-3 kończył się równo z ostatnim słowem kwestii L2-04, więc gracz nie miał już chwili, żeby spojrzeć na kartki po zdaniu, które mówi, czym są. Etap kończy się teraz 2,5 s po tej kwestii (D-79).
+- W pierwszym układzie ramy wisiały tam, gdzie z miejsca startu zasłaniały je dymki rozmówców. Wiszą teraz 0,9 m w lewo i 2,65 m w prawo od osi bramy (D-82).
+- Automat ustawiał głowę emulatora skokiem, żeby zrobić zbliżenie. Aplikacja brała to za przestawienie gogli i ustawiała scenę na nowo, więc zbliżenia pokazywały co innego niż zamierzałem. Automat przesuwa teraz głowę małymi krokami. To błąd narzędzia, nie aplikacji.
+- Kontrola „patrzy 65° w prawo” miała w automacie zły znak kąta i raz podała fałszywy błąd. Poprawione w automacie.
+- Pierwszy komplet przebiegów przerwałem po znalezieniu podpowiedzi migającej przy zmianie etapu. Po tej poprawce i po zmianie odległego megafonu (D-83) uruchomiłem serwer od nowa i powtórzyłem wszystkie przebiegi. Wyniki w tabeli pochodzą z powtórki.
+
+Czego te kontrole nie mówią i co potwierdzi dopiero test w goglach: czy kwiaty i ramy widać z miejsca gracza i czy w ramach niczego nie da się rozpoznać; czy poświaty trzymają się lamp także przy ruchu głową; czy gracz zauważa kartki bez podpowiedzi; czy widok pod bramą, bokiem do bramy, nie myli; czy wezwanie słychać od strony głośników; czy odległy megafon słychać w tle i czy nie da się w nim rozróżnić słów; czy napisy przy kracie czyta się wygodnie, choć leżą na wierzchu prętów; czy czekanie po odłożeniu sekcji przestało się dłużyć; co mruga w połowie drogi w scenie 1; płynność sceny 2 z wystrojem bramy.
+
 ## Testy w goglach
 
 ### K0: adres, ekran startowy, wejście do VR, scena testowa
@@ -737,16 +805,16 @@ Test do 10 minut, wydanie v0.6. Adres aplikacji bez żadnych dopisków. Dwie kr�
 
 | Nr | Krok w goglach | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres aplikacji. U góry strony, po prawej stronie tytułu, jest ramka „Do raportu z testu”. | W ramce stoi „wydanie v0.6”. | czeka na raport |
-| 2 | Wybierz kartę „Scena 2” i naciśnij „Wejdź do VR”. Stań albo usiądź, patrz prosto przed siebie i naciśnij spust. Słuchaj lektora i rozejrzyj się. | Stoisz w tłumie przed zamkniętą bramą. W lewej dłoni trzymasz paczkę. Słychać gwar tłumu. Fryzury ludzi nie migają. | czeka na raport |
-| 3 | Po słowach „Zapytaj ludzi, jak wywołać kogoś ze stoczni” wskaż promieniem z prawego kontrolera osobę z jasnym dymkiem nad głową i naciśnij spust. | Jasne dymki z trzema kropkami są nad głowami kilkunastu osób; widać je bez podpowiedzi. Wskazana osoba jaśnieje, a jej dymek rośnie. Po spuście: krótki dźwięk, wibracja kontrolera, osoba odpowiada, a przed tobą stoją napisy. | czeka na raport |
-| 4 | Wskaż stoczniowca w kasku za prętami bramy, po prawej stronie; jego dymek pulsuje. Naciśnij spust. | Stoczniowiec pyta o nazwisko i wydział, a po chwili potwierdza. Obraz gaśnie na chwilę i stoisz bliżej bramy. Jeśli nie zapytasz go w 75 s, odezwie się sam. | czeka na raport |
-| 5 | Posłuchaj megafonu i rozejrzyj się po ludziach obok. | Wezwanie słychać z prawej strony, od słupa z głośnikami. W tłumie przechodzą z rąk do rąk jasne kartki, na których nic nie jest napisane. | czeka na raport |
-| 6 | Obraz gaśnie na chwilę i stoisz przy kracie. Po słowach „Podaj mu paczkę przez kratę” wyciągnij lewą dłoń z paczką przed siebie, między pręty. | Stoczniowiec w kasku podchodzi do kraty i macha ręką. Paczka przelatuje do jego rąk: dźwięk, wibracja, brat dziękuje. Napisy stoją za prętami i dają się przeczytać. Jeśli nie podasz paczki w 45 s, scena zrobi to sama. | czeka na raport |
-| 7 | Przeczytaj planszę końcową. Wskaż przycisk „Zakończ” i naciśnij spust. Zdejmij gogle. | Plansza stoi przed tobą na wysokości oczu. „Zakończ” wraca do ekranu startowego, a tabela u góry strony ma liczby w wierszu „Scena 2”. | czeka na raport |
-| 8 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Naciśnij spust, wypróbuj trzy dźwignie, a potem trzymaj OBRÓT w prawo i prowadź sekcję wzdłuż strzałek. | W połowie drogi obraz się nie zmienia: nie gaśnie i nie przygasa. Cichną odgłosy pracy, słychać cichy gwar ludzi, a potem syrenę. | czeka na raport |
-| 9 | Odłóż sekcję na żółtą ramę albo poczekaj, aż zrobi to scena. Potem przez 20 s patrz na pochód i słuchaj. | Słychać kroki wielu ludzi i gwar. Kroki brzmią jak chód, a nie jak stukanie. | czeka na raport |
-| 10 | Przytrzymaj przez sekundę przycisk B albo Y i wybierz „Wróć do ekranu startowego”. Przepisz z tabeli liczby z wierszy „Scena 1” i „Scena 2”. Oceń nudności po scenie 2 i po scenie 1, każde w skali 0–3. | Średnio co najmniej 72 kl./s w obu scenach. Kolumna „odświeżanie” ma wartość. Nudności 0 albo 1. Bez komunikatów błędów. | czeka na raport |
+| 1 | Otwórz adres aplikacji. U góry strony, po prawej stronie tytułu, jest ramka „Do raportu z testu”. | W ramce stoi „wydanie v0.6”. | W ramce stoi „wydanie v0.6”: T. |
+| 2 | Wybierz kartę „Scena 2” i naciśnij „Wejdź do VR”. Stań albo usiądź, patrz prosto przed siebie i naciśnij spust. Słuchaj lektora i rozejrzyj się. | Stoisz w tłumie przed zamkniętą bramą. W lewej dłoni trzymasz paczkę. Słychać gwar tłumu. Fryzury ludzi nie migają. | Scenę 2 przeszedłem: „na siedząco”. Trzymam paczkę w lewej dłoni: T. Fryzury ludzi nadal migają: N. Gwar tłumu: „dobry”. |
+| 3 | Po słowach „Zapytaj ludzi, jak wywołać kogoś ze stoczni” wskaż promieniem z prawego kontrolera osobę z jasnym dymkiem nad głową i naciśnij spust. | Jasne dymki z trzema kropkami są nad głowami kilkunastu osób; widać je bez podpowiedzi. Wskazana osoba jaśnieje, a jej dymek rośnie. Po spuście: krótki dźwięk, wibracja kontrolera, osoba odpowiada, a przed tobą stoją napisy. | Bez podpowiedzi widziałem, kogo mogę wskazać: T. Po wskazaniu i spuście było wyraźne potwierdzenie: T. Głosy ludzi i lektora są zrozumiałe na tle gwaru: T. |
+| 4 | Wskaż stoczniowca w kasku za prętami bramy, po prawej stronie; jego dymek pulsuje. Naciśnij spust. | Stoczniowiec pyta o nazwisko i wydział, a po chwili potwierdza. Obraz gaśnie na chwilę i stoisz bliżej bramy. Jeśli nie zapytasz go w 75 s, odezwie się sam. | Stoczniowca przy bramie zapytałem: „sam”. Przeniesienie bliżej bramy i do kraty: „nie przeszkadza, tylko efekt światełek odstaje od lampek”. |
+| 5 | Posłuchaj megafonu i rozejrzyj się po ludziach obok. | Wezwanie słychać z prawej strony, od słupa z głośnikami. W tłumie przechodzą z rąk do rąk jasne kartki, na których nic nie jest napisane. | Wezwanie z megafonu słychać: „z prawej”. Kartki w tłumie: „nie zauwazylem”. W odległym głosie z megafonu w tle da się rozróżnić słowa: „jeżeli chodzi o wywołanie to tak, innego nie”. |
+| 6 | Obraz gaśnie na chwilę i stoisz przy kracie. Po słowach „Podaj mu paczkę przez kratę” wyciągnij lewą dłoń z paczką przed siebie, między pręty. | Stoczniowiec w kasku podchodzi do kraty i macha ręką. Paczka przelatuje do jego rąk: dźwięk, wibracja, brat dziękuje. Napisy stoją za prętami i dają się przeczytać. Jeśli nie podasz paczki w 45 s, scena zrobi to sama. | Od razu wiedziałem, kto jest bratem: T. Paczkę podałem: „sam”. Dłoń z paczką mieści się między prętami: T. Napisy za prętami dają się przeczytać: „średnio”. |
+| 7 | Przeczytaj planszę końcową. Wskaż przycisk „Zakończ” i naciśnij spust. Zdejmij gogle. | Plansza stoi przed tobą na wysokości oczu. „Zakończ” wraca do ekranu startowego, a tabela u góry strony ma liczby w wierszu „Scena 2”. | Plansza końcowa jest czytelna, a „Zakończ” zadziałał: T. Nudności po scenie 2: 0. |
+| 8 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Naciśnij spust, wypróbuj trzy dźwignie, a potem trzymaj OBRÓT w prawo i prowadź sekcję wzdłuż strzałek. | W połowie drogi obraz się nie zmienia: nie gaśnie i nie przygasa. Cichną odgłosy pracy, słychać cichy gwar ludzi, a potem syrenę. | W połowie drogi obraz: „mrugnał”. Ta zmiana etapu teraz: „nie przeszkadza”. Dźwięk przy zbieraniu się ludzi brzmi: „dobrze”. |
+| 9 | Odłóż sekcję na żółtą ramę albo poczekaj, aż zrobi to scena. Potem przez 20 s patrz na pochód i słuchaj. | Słychać kroki wielu ludzi i gwar. Kroki brzmią jak chód, a nie jak stukanie. | Kroki pochodu brzmią: „jak chod”. Nudności po scenie 1: 0. |
+| 10 | Przytrzymaj przez sekundę przycisk B albo Y i wybierz „Wróć do ekranu startowego”. Przepisz z tabeli liczby z wierszy „Scena 1” i „Scena 2”. Oceń nudności po scenie 2 i po scenie 1, każde w skali 0–3. | Średnio co najmniej 72 kl./s w obu scenach. Kolumna „odświeżanie” ma wartość. Nudności 0 albo 1. Bez komunikatów błędów. | Scena 2: średnio 89,9 kl./s, 1% najgorszych 69,2, odświeżanie „90Hz”. Scena 1: średnio 89,8 kl./s, 1% najgorszych 69,6, odświeżanie „90Hz”. Komunikaty błędów: brak. |
 
 Scena 2 ma od tego wydania pełny przebieg, wcześniej niż w planie (D-69). Na bramie brakuje jeszcze kwiatów i dwóch ram (T38). Postacie są z prostych brył.
 
@@ -754,27 +822,86 @@ W etapie S1-3 sceny 1 obraz nie gaśnie przy zmianie etapu. To odstępstwo od `0
 
 Po tym teście: K3 jest zaliczony, gdy student bez podpowiedzi widzi, kogo może wskazać, wskazanie i spust dają potwierdzenie (T31), paczka jest w dłoni, a dłoń z paczką mieści się między prętami (T32). Zadania T28–T30 są zaliczone od 28 grudnia. Tag `k3` dostaje commit testowanego wydania. Odpowiedzi o megafonie, kartkach, bracie i planszy wpiszę przy zadaniach T33–T37 i T39 oraz do listy „Test odbioru sceny 2” niżej.
 
+**Raport studenta z 29 grudnia 2026 r., godz. 14.45**, wydanie v0.6, commit `0ee1bde`:
+
+- Czas studenta zużyty do tej pory: 3:20. Limit dla K3 to 3:30.
+- Tag `k0` założony na commicie `e013b73`: „T”. Sprawdziłem: tag `k0` wskazuje ten commit.
+- Odległy głos z megafonu bez słów, wytworzony generatorem jako dźwięk tła, jest dozwolony: „T”. To odpowiedź na założenie Z-06; wpis nr 3 w `docs/pakiet/UZUPELNIENIA.md`.
+- Scenę 2 student przeszedł na siedząco.
+- Liczby: scena 2 średnio 89,9 kl./s, 1% najgorszych 69,2, odświeżanie „90Hz”; scena 1 średnio 89,8 kl./s, 1% najgorszych 69,6, odświeżanie „90Hz”. Kolumna „odświeżanie” pierwszy raz ma wartość w raporcie.
+- Nudności: 0 po scenie 2 i 0 po scenie 1. W poprzednim raporcie było 1.5 po trzech scenach.
+- Komunikaty błędów: brak.
+- Uwagi: „za długa przerwa między odłożeniem towaru, a kolejnym komunikatem. Siedzę w kabinie z 20 sekund, widzę jak ludzie się zbierają, ale nic nie mogę zrobić, co najwyżej pobawić się dźwigiem.”
+
+**Wynik K3: zaliczony 29 grudnia 2026 r. Commit punktu kontrolnego: `0ee1bde`** (wydanie v0.6, które student testował). Warunek z `docs/PLAN.md` to zadania T28–T32 potwierdzone w goglach.
+
+- T31, rozmówcy: „Bez podpowiedzi widziałem, kogo mogę wskazać: T”; „Po wskazaniu i spuście było wyraźne potwierdzenie: T”.
+- T32, paczka i krata: „Trzymam paczkę w lewej dłoni: T”; „Dłoń z paczką mieści się między prętami: T”.
+- T28–T30 są zaliczone od 28 grudnia. Jedyna uwaga z tamtego testu, migające fryzury, nie wróciła: „Fryzury ludzi nadal migają: N”.
+- Płynność pełnego przebiegu sceny 2 z 310 postaciami, dymkami, kartkami i dźwiękiem: średnio 89,9 kl./s przy wymaganych 72 i 1% najgorszych 69,2 przy wymaganych 60, przy odświeżaniu 90 Hz.
+- Czas studenta 3:20 mieści się w limicie 3:30.
+- Tag `k3`: środowisko wykonawcy nie może wysłać tagu, tak jak przy poprzednich. Według `05_PROTOKOL_PRACY.md` podaję skrót commita, a tag zakłada student.
+
+**Zadania z punktu K4 sprawdzone tym samym testem** (scena 2 miała pełny przebieg już w wydaniu v0.6):
+
+- T33, etap S2-1, i T34, etap S2-2: student sam zapytał ludzi i sam trafił do stoczniowca przy bramie; głosy ludzi i lektora są zrozumiałe na tle gwaru.
+- T35, etap S2-3: wezwanie słychać „z prawej”, od głośników. Kartek student nie zauważył; poprawione w wydaniu v0.7.
+- T36, etap S2-4: „Od razu wiedziałem, kto jest bratem: T”; paczkę podał sam. Napisy za prętami czyta się „średnio”; poprawione w wydaniu v0.7.
+- T37, etap S2-5: plansza czytelna, „Zakończ” działa.
+- T39, dźwięk: gwar „dobry”, mowa zrozumiała. Odległego megafonu bez słów student nie słyszał; poprawione w wydaniu v0.7.
+- Te zadania zamknie test pełnego przejścia w wydaniu v0.7 (T40, T41), razem z wystrojem bramy (T38).
+
+Co poprawiłem po tym raporcie:
+
+| Uwaga | Poprawka | Decyzja |
+| --- | --- | --- |
+| Przeniesienie pod bramę i do kraty „nie przeszkadza, tylko efekt światełek odstaje od lampek” | Poświaty lamp i żarówek idą za oczami gracza, więc trzymają się lamp z każdego miejsca. | D-78 |
+| Kartki w tłumie: „nie zauwazylem” | Pod bramą gracz stoi zwrócony w prawo, do ludzi z kartkami i do głośników. Kartki mają format A4, stoją wyżej, nie ustawiają się bokiem do gracza, przechodzą z rąk do rąk łukiem ponad ramionami i krążą od pierwszej sekundy etapu, także u dwóch osób najbliżej gracza. | D-77, D-79 |
+| Odległy głos z megafonu w tle: „jeżeli chodzi o wywołanie to tak, innego nie” | Rozumiem to tak, że student słyszał tylko wezwanie M2-01. Odległy megafon jest o 4,6 dB głośniejszy i odzywa się tylko w cichej chwili, gdy nikt nie mówi. | D-83 |
+| Napisy za prętami: „średnio” | Napisy przy kracie są rysowane na wierzchu prętów i poprzeczek; dłoń i paczka nadal je zasłaniają. | D-80 |
+| „za długa przerwa między odłożeniem towaru, a kolejnym komunikatem…” | Krótsze czekanie po odłożeniu sekcji: 2,5 s potwierdzenia, 3 s do kwestii L1-06 i 12 s zamiast 22 s przed kwestią L1-07. | D-81 |
+| W połowie drogi obraz „mrugnał”; zmiana etapu „nie przeszkadza” | Przyczyny mrugnięcia nie znalazłem: w chwili zmiany etapu scena niczego nie pokazuje ani nie chowa, a pomiar czasu klatek w emulatorze nie pokazuje w niej przestoju. Następny formularz pyta, co dokładnie mruga. | dopisek do D-66 |
+| Pozostałe punkty: T | Bez zmiany. | – |
+
+### K4: pełne przejście sceny 2 z wystrojem bramy (T38, T40, T41) i poprawki po teście drugiej części K3
+
+Test do 10 minut, wydanie v0.7. Adres aplikacji bez żadnych dopisków. Dwie krótkie sesje w goglach: najpierw scena 2, potem scena 1.
+
+| Nr | Krok w goglach | Oczekiwany wynik | Wynik |
+| --- | --- | --- | --- |
+| 1 | Otwórz adres aplikacji. U góry strony, po prawej stronie tytułu, jest ramka „Do raportu z testu”. | W ramce stoi „wydanie v0.7”. | czeka na raport |
+| 2 | Wybierz kartę „Scena 2” i naciśnij „Wejdź do VR”. Stań albo usiądź, patrz prosto przed siebie i naciśnij spust. Zanim lektor skończy mówić, obejrzyj bramę. | Na bramie są kwiaty, wianek kolorowych żarówek i dwie ramy. W ramach widać tylko rozmyte plamy barw: nie da się rozpoznać żadnego wizerunku. | czeka na raport |
+| 3 | Po słowach „Zapytaj ludzi, jak wywołać kogoś ze stoczni” wskaż promieniem osobę z dymkiem i naciśnij spust. Potem tak samo zapytaj stoczniowca w kasku za prętami bramy, po prawej stronie. | Osoba z tłumu odsyła do stoczniowców przy bramie. Stoczniowiec pyta o nazwisko i potwierdza. W cichej chwili słychać z daleka głos z megafonu, w którym nie da się rozróżnić słów. | czeka na raport |
+| 4 | Obraz gaśnie na chwilę. Stoisz bliżej bramy, zwrócony w prawo: brama jest po lewej, przed tobą ludzie, nad nimi słup z głośnikami. Posłuchaj wezwania i patrz na ludzi przed sobą. | Wezwanie słychać od strony głośników. Ludzie przed tobą podają sobie z rąk do rąk jasne kartki, na których nic nie jest napisane. | czeka na raport |
+| 5 | Obraz gaśnie na chwilę. Stoisz przy kracie. Przeczytaj napisy, a po słowach „Podaj mu paczkę przez kratę” wyciągnij lewą dłoń z paczką między pręty. Gdy brat ma już paczkę, spójrz w górę na kolorowe żarówki. | Brat podchodzi do kraty i macha. Napisy czyta się wygodnie: pręty ich nie przecinają. Paczka trafia do brata. Poświata każdej żarówki jest dokładnie na żarówce. | czeka na raport |
+| 6 | Przeczytaj planszę końcową. Wskaż przycisk „Zakończ” i naciśnij spust. Zdejmij gogle. | „Zakończ” wraca do ekranu startowego, a tabela u góry strony ma liczby w wierszu „Scena 2”. | czeka na raport |
+| 7 | Usiądź. Wybierz kartę „Scena 1” i naciśnij „Wejdź do VR”. Naciśnij spust, wypróbuj trzy dźwignie, a potem prowadź sekcję wzdłuż strzałek. W połowie drogi patrz uważnie na obraz. | W połowie drogi obraz się nie zmienia. Jeśli coś mrugnie, zapamiętaj co: cały obraz, świat za oknami czy napisy. | czeka na raport |
+| 8 | Odłóż sekcję na żółtą ramę i zostań w kabinie do planszy końcowej. | Gdy lektor skończył już mówić o syrenie, po odłożeniu sekcji odzywa się znowu po kilku sekundach, a plansza końcowa pojawia się po ok. 40 s. Czekanie się nie dłuży. | czeka na raport |
+| 9 | Przytrzymaj przez sekundę przycisk B albo Y i wybierz „Wróć do ekranu startowego”. Przepisz z tabeli liczby z wierszy „Scena 2” i „Scena 1”. Oceń nudności po każdej scenie w skali 0–3. | Średnio co najmniej 72 kl./s i 1% najgorszych co najmniej 60 w obu scenach. Nudności 0 albo 1. Bez komunikatów błędów. | czeka na raport |
+
+Po tym teście: K4 jest zaliczony, gdy student przechodzi scenę 2 od ekranu startowego do planszy bez pomocy z zewnątrz, wszystkie punkty listy „Test odbioru sceny 2” mają odpowiedź „tak” (T40), a scena ma średnio co najmniej 72 kl./s i 1% najgorszych co najmniej 60 (T41). Tag `k4` dostaje commit testowanego wydania.
+
 ### K4: lista „Test odbioru sceny 2” z `03_SCENY.md`
 
 | Punkt listy | Wynik |
 | --- | --- |
-| Stoję w tłumie przed zamkniętą bramą i widzę kwiaty oraz kolorowe żarówki. | w części, 28 grudnia 2026 r., wydanie v0.5: stoję ok. 5 m przed zamkniętą bramą, w tłumie, i widzę kolorowe żarówki: T. Kwiaty dojdą w zadaniu T38. |
-| Rozumiem bez pomocy, że mam pytać ludzi, i widzę, kogo mogę wskazać. | do testu w drugiej części K3, wydanie v0.6 |
-| Trafiam do stoczniowca przy bramie. Gdy mi nie wychodzi, scena pomaga. | do testu w drugiej części K3; pomoc sceny po 75 s sprawdzona w emulatorze |
-| Słyszę wezwanie przez megafon z kierunku głośników. | do testu w drugiej części K3 |
-| Brat podchodzi, a paczkę daje się podać przez kratę. | do testu w drugiej części K3; podanie paczki przez scenę po 45 s sprawdzone w emulatorze |
-| Wszystkie kwestie i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | dane zgodne znak po znaku (kontrola automatyczna); na ekranie od wydania v0.6, do potwierdzenia w goglach |
-| Nie mam nudności, a tłum nie powoduje spadku płynności. | 28 grudnia 2026 r., podgląd w wydaniu v0.5: średnio 89,9 kl./s i 1% najgorszych 72,8, czyli tłum nie obniża płynności. Nudności 1.5 po teście trzech scen, więc punkt nie jest spełniony; następny test pyta o nudności po każdej scenie osobno. |
+| Stoję w tłumie przed zamkniętą bramą i widzę kwiaty oraz kolorowe żarówki. | w części, 28 grudnia 2026 r., wydanie v0.5: stoję ok. 5 m przed zamkniętą bramą, w tłumie, i widzę kolorowe żarówki: T. Kwiaty i dwie ramy są na bramie od wydania v0.7; do testu. |
+| Rozumiem bez pomocy, że mam pytać ludzi, i widzę, kogo mogę wskazać. | T, 29 grudnia 2026 r., wydanie v0.6: „Bez podpowiedzi widziałem, kogo mogę wskazać: T” |
+| Trafiam do stoczniowca przy bramie. Gdy mi nie wychodzi, scena pomaga. | T, 29 grudnia 2026 r., wydanie v0.6: stoczniowca przy bramie student zapytał „sam”. Pomoc sceny po 75 s sprawdzona w emulatorze, także w wydaniu v0.7 |
+| Słyszę wezwanie przez megafon z kierunku głośników. | T, 29 grudnia 2026 r., wydanie v0.6: wezwanie słychać „z prawej”, a głośniki stały wtedy po prawej stronie gracza. W wydaniu v0.7 gracz stoi w tym etapie zwrócony do głośników; do ponownego testu |
+| Brat podchodzi, a paczkę daje się podać przez kratę. | T, 29 grudnia 2026 r., wydanie v0.6: „Od razu wiedziałem, kto jest bratem: T”; paczkę student podał „sam”; dłoń z paczką mieści się między prętami: T |
+| Wszystkie kwestie i plansza zgadzają się co do słowa z tym dokumentem. Wszystko ma napisy. | dane zgodne znak po znaku (kontrola automatyczna). 29 grudnia 2026 r., wydanie v0.6: plansza końcowa czytelna: T; napisy za prętami czyta się „średnio”, poprawione w wydaniu v0.7 (D-80); do ponownego testu |
+| Nie mam nudności, a tłum nie powoduje spadku płynności. | T, 29 grudnia 2026 r., wydanie v0.6, pełny przebieg: nudności 0; średnio 89,9 kl./s i 1% najgorszych 69,2 przy 90 Hz, czyli tłum nie obniża płynności. Wcześniej, 28 grudnia: nudności 1.5 po teście trzech scen z migającymi fryzurami. |
 
 ### K5: „Definicja ukończenia” z `01_BRIEF.md`
 
 | Punkt definicji | Wynik |
 | --- | --- |
 | Aplikacja działa pod publicznym adresem HTTPS i wchodzi w tryb VR na Quest 3. | potwierdzone w teście K0 24 grudnia 2026 r., kroki 1 i 2 |
-| Scenę 1 i scenę 2 da się przejść od początku do planszy końcowej bez pomocy z zewnątrz. | scena 1: pełne przejście bez pomocy 28 grudnia 2026 r., w wydaniu v0.4 (K2 zaliczony); scena 2: pełny przebieg od wydania v0.6, do testu |
+| Scenę 1 i scenę 2 da się przejść od początku do planszy końcowej bez pomocy z zewnątrz. | scena 1: pełne przejście bez pomocy 28 grudnia 2026 r., w wydaniu v0.4 (K2 zaliczony); scena 2: pełne przejście bez pomocy 29 grudnia 2026 r., w wydaniu v0.6, na siedząco; test z wystrojem bramy w wydaniu v0.7 |
 | Każde zdanie lektora i każda plansza zgadzają się co do słowa z `03_SCENY.md`. | dane zgodne (kontrola automatyczna); scena 1 na ekranie od wydania v0.3, scena 2 od wydania v0.6 |
 | Plik `docs/FAKTY_UZYTE.md` przypisuje każdy tekst historyczny w aplikacji do identyfikatora faktu. | spełnione dla tekstów w danych aplikacji |
-| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3. | scena 1: średnio 89,9 kl./s i 1% najgorszych 68,3 (28 grudnia 2026 r., wydanie v0.4); scena 2: średnio 89,9 kl./s i 1% najgorszych 72,8 w podglądzie (28 grudnia 2026 r., wydanie v0.5), pomiar pełnego przebiegu w następnym teście |
+| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3. | scena 1: średnio 89,9 kl./s i 1% najgorszych 68,3 (28 grudnia 2026 r., wydanie v0.4); scena 1: średnio 89,8 kl./s i 1% najgorszych 69,6 (29 grudnia 2026 r., wydanie v0.6); scena 2, pełny przebieg: średnio 89,9 kl./s i 1% najgorszych 69,2 (29 grudnia 2026 r., wydanie v0.6) |
 | W aplikacji, repozytorium i komunikatach commitów nie pada nazwa asystenta AI, który buduje tę wersję, ani jego producenta. | patrz kontrola neutralności; nazwę repozytorium zespół zmienił 24 grudnia 2026 r. (Z-01) |
 | Repozytorium ma strukturę z `04_WYMAGANIA_TECHNICZNE.md` i komplet plików w `docs/`. | struktura zgodna; `docs/PRZENOSZENIE.md` powstanie przy K5 |
 | Wersja do oceny jest oznaczona tagiem `v-ocena`. | przy K5 |

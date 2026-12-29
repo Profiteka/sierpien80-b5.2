@@ -66,7 +66,7 @@ W scenie nie ma hymnu ani żadnej melodii, transparentów, flag, znaków ani pos
 
 ## Scena 2: obraz i dźwięk
 
-Od wydania v0.5 scenę 2 można było obejrzeć jako podgląd: przestrzeń, światło i tłum. Od wydania v0.6 scena ma pełny przebieg, z kwestiami i dźwiękiem. Elementy obrazu i dźwięku, które niosą treść historyczną, mają przypisanie jak w scenie 1. Żaden z nich nie dodaje informacji spoza karty faktów.
+Od wydania v0.5 scenę 2 można było obejrzeć jako podgląd: przestrzeń, światło i tłum. Od wydania v0.6 scena ma pełny przebieg, z kwestiami i dźwiękiem. Od wydania v0.7 brama ma pełny wystrój: kwiaty, wianek żarówek i dwie ramy. Elementy obrazu i dźwięku, które niosą treść historyczną, mają przypisanie jak w scenie 1. Żaden z nich nie dodaje informacji spoza karty faktów.
 
 | Element | Fakt albo „fikcja” | Widoczne od |
 | --- | --- | --- |
@@ -74,17 +74,19 @@ Od wydania v0.5 scenę 2 można było obejrzeć jako podgląd: przestrzeń, świ
 | 290 postaci przed bramą | F2-03 i F2-07. Scena nie pokazuje liczb z meldunków; liczba postaci wynika z wymagania `03_SCENY.md` (150–300). Wygląd postaci: stylizacja (K-19) | K3, wydanie v0.5 |
 | Stoczniowcy w kaskach i kombinezonach za bramą | wymóg `03_SCENY.md`; wygląd umowny (K-04, K-07) | K3, wydanie v0.5 |
 | Wianek z kolorowych żarówek na bramie | F2-06 | K3, wydanie v0.5 |
+| Kwiaty na bramie | F2-06: kwiaty przynoszono i wieszano na bramie od 15 sierpnia. Rodzaj kwiatów, ich liczba i miejsca na bramie: stylizacja (K-24). Bez wstążek, napisów i znaków | K4, wydanie v0.7 |
+| Dwie ramy na bramie z nieczytelnym wypełnieniem | F2-06 i F2-07; wymóg `03_SCENY.md`. Wypełnienie to rozmyte pasma barw: nie odtwarza żadnego wizerunku, zgodnie z zakazem czytelnych portretów i czytelnych wizerunków religijnych z karty faktów. Co zawisło na bramie, mówi tylko plansza końcowa, słowami `03_SCENY.md`. Miejsca ram umowne (K-04, K-08) | K4, wydanie v0.7 |
 | Biuro przepustek po prawej stronie bramy i dwie jasne płyty z nieczytelnymi liniami | F2-10: tablice umieszczono na zewnątrz, przy biurze przepustek przy bramie nr 2. Płyty nie mają treści i nie odtwarzają wyglądu eksponatu, zgodnie z zakazem z karty faktów. Wygląd budynku umowny (K-12) | K3, wydanie v0.5 |
 | Głośniki tubowe na słupie | F2-02: nazwiska wyczytywano przez megafony. Miejsce i wygląd umowne (K-10) | K3, wydanie v0.5 |
 | Pora: zmierzch, granatowe niebo, światło lamp | wybór inscenizacyjny z `03_SCENY.md` (K-03); oświetlenie umowne (K-18) | K3, wydanie v0.5 |
 | Paczka z jedzeniem w dłoni gracza | fikcja (kwestia L2-02); F2-04: przez bramę nr 2 płynęła do stoczni pomoc. Paczka nie ma napisów ani znaków | K3, wydanie v0.6 |
 | Dwanaście osób w tłumie i stoczniowiec za kratą, których można zapytać; dymki nad ich głowami | fikcja, nazwana na planszy końcowej („rozmowy w tłumie”); dymki są podpowiedzią sceny i nie mają liter (K-23) | K3, wydanie v0.6 |
 | Wezwanie przez megafon słyszane z kierunku głośników | mechanizm z F2-02; treść wezwania i nazwisko: fikcja, nazwana na planszy końcowej (K-03, K-10) | K3, wydanie v0.6 |
-| Kartki bez treści przechodzące w tłumie z rąk do rąk | F2-08; wymóg `03_SCENY.md`. Kartki są gładkie, bez znaków, i krążą tylko przed bramą; droga, jaką wiadomości wychodziły ze stoczni, nie jest pokazana (K-21) | K3, wydanie v0.6 |
+| Kartki bez treści przechodzące w tłumie z rąk do rąk | F2-08; wymóg `03_SCENY.md`. Kartki są gładkie, bez znaków, i krążą tylko przed bramą; droga, jaką wiadomości wychodziły ze stoczni, nie jest pokazana (K-21). Od wydania v0.7 mają format A4 i przechodzą z rąk do rąk ponad ramionami; format umowny (K-11) | K3, wydanie v0.6; widoczniejsze od v0.7 |
 | Brat podchodzi do kraty i macha; paczka podana między prętami | fikcja, nazwana na planszy końcowej; F2-04. Sposób przekazania według `03_SCENY.md` (K-22). Brat jest anonimowym stoczniowcem bez twarzy | K3, wydanie v0.6 |
 | Tło dźwiękowe: gwar, kroki, odległy głos z megafonu bez słów | wymóg `03_SCENY.md`; F2-07 i F2-02. Nagrania bez słów, wytworzone generatorem (`docs/ZASOBY.md`). Nie niosą treści | K3, wydanie v0.6 |
 
-W wydaniu v0.6 na bramie nie ma jeszcze kwiatów ani dwóch ram (F2-06, F2-07); dojdą w zadaniu T38, przed testem pełnego przejścia sceny. Nie ma flag, transparentów, napisów, twarzy ani brył, których sylwetka przypominałaby krzyż.
+W scenie nie ma flag, transparentów, napisów, wstążek, twarzy ani brył, których sylwetka przypominałaby krzyż. W ramach na bramie nie ma żadnego wizerunku.
 
 ## Scena 2: kwestie
 
@@ -130,6 +132,8 @@ Od wydania v0.4 dochodzą: dopisek na karcie sceny 1 „wersja robocza: wygląd 
 Od wydania v0.5 dochodzą: dopisek na karcie sceny 2 „podgląd przestrzeni i tłumu”, nagłówki tabeli w ramce „Do raportu z testu”, wiersz „Do raportu:” w scenie testowej, trzy kroki tablicy „Zanim zaczniesz” przed sceną 2 oraz pulpit „Podgląd sceny 2” z opisem „Brama jest przed tobą. Rozejrzyj się, obracając się w miejscu.” i przyciskiem „Wróć do ekranu startowego”. Żaden z tych tekstów nie jest zdaniem o historii. Dopisek „wersja robocza: wygląd i dźwięk w dopracowaniu” zniknął z karty sceny 1.
 
 Od wydania v0.6 dochodzą: drugi krok tablicy „Zanim zaczniesz” przed sceną 2 („W lewej dłoni będziesz trzymać paczkę, a prawą wskazywać ludzi.”), podpowiedzi sceny 2 („Zapytaj kogoś”, „Zapytaj stoczniowca przy bramie” i „Podaj paczkę”, każda z jednym zdaniem o tym, jak to zrobić) oraz teksty kolumny „odświeżanie” („ok. … Hz (z czasu klatek)”, „gogle nie podały”). Żaden z tych tekstów nie jest zdaniem o historii i żaden nie zdradza płci gracza. Zniknęły: dopisek „podgląd przestrzeni i tłumu” na karcie sceny 2 i pulpit „Podgląd sceny 2”.
+
+Wydanie v0.7 nie dodaje ani nie zmienia żadnego tekstu.
 
 ## Czego w aplikacji nie ma
 

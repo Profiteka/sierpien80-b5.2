@@ -458,3 +458,76 @@ Wyniki krok po kroku, ocena zadań oraz punktów K0 i K3 są w `docs/TESTY.md`.
 - Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
 
 **Następny krok:** po raporcie z testu tag `k3`, jeśli raport potwierdzi wskazywanie rozmówców (T31) oraz paczkę i kratę (T32). Potem wystrój bramy (T38) i przygotowanie pełnego przejścia sceny 2 do punktu K4 (T40, T41).
+
+## Cykl 7, 29 grudnia 2026 r.: raport z testu drugiej części K3, poprawki, wystrój bramy, scena 2 do punktu K4
+
+**Stan po cyklu:** wydanie v0.7. K3 jest zaliczony; commit tego punktu jest zapisany niżej, a tag `k3` zakłada student. K4 w toku: scena 2 z wystrojem bramy i z poprawkami czeka na test pełnego przejścia.
+
+**Raport studenta z testu drugiej części K3 (29 grudnia, 14.45), wydanie v0.6:**
+
+- Czas studenta: 3:20. Tag `k0` założony na commicie `e013b73`: T.
+- Scena 2, na siedząco, od początku do planszy bez pomocy: paczka w lewej dłoni, rozmówców widać bez podpowiedzi, potwierdzenie wskazania wyraźne, stoczniowiec zapytany samodzielnie, brat rozpoznany od razu, paczka podana samodzielnie, dłoń mieści się między prętami, plansza czytelna, „Zakończ” działa. Fryzury nie migają. Gwar „dobry”, głosy zrozumiałe na jego tle.
+- Trzy rzeczy nie przeszły: kartek w tłumie student nie zauważył; z megafonu słyszał tylko wezwanie, a odległego głosu w tle nie; napisy za prętami czytał „średnio”. Jedna uwaga: po przeniesieniu pod bramę „efekt światełek odstaje od lampek”.
+- Scena 1: w połowie drogi obraz „mrugnał”, a zmiana etapu „nie przeszkadza”; dźwięk przy zbieraniu się ludzi „dobrze”; kroki „jak chod”. Uwaga: „za długa przerwa między odłożeniem towaru, a kolejnym komunikatem. Siedzę w kabinie z 20 sekund, widzę jak ludzie się zbierają, ale nic nie mogę zrobić, co najwyżej pobawić się dźwigiem.”
+- Liczby: scena 2 średnio 89,9 kl./s, 1% najgorszych 69,2, odświeżanie „90Hz”; scena 1 średnio 89,8 kl./s, 1% najgorszych 69,6, odświeżanie „90Hz”.
+- Nudności 0 po obu scenach. Komunikatów błędów brak.
+- Odpowiedź na założenie Z-06: odległy głos z megafonu bez słów, wytworzony generatorem jako dźwięk tła, jest dozwolony: T. Odpowiedź dodaje nową informację, więc jest w `docs/pakiet/UZUPELNIENIA.md` jako wpis nr 3.
+
+Wyniki krok po kroku i ocena punktu K3 są w `docs/TESTY.md`.
+
+**Punkt kontrolny K3:** zaliczony 29 grudnia 2026 r. Commit: `0ee1bde`, wydanie v0.6, które student testował. Środowisko wykonawcy nie może wysłać tagu, więc zgodnie z `05_PROTOKOL_PRACY.md` zapisuję skrót commita tego punktu, a tag `k3` zakłada na nim student. Tagi `k0` (commit `e013b73`), `k1` (commit `b35baaa`) i `k2` (commit `be1e799`) są założone; sprawdziłem, że każdy wskazuje swój commit.
+
+**Poprawione po raporcie:**
+
+- Poświaty lamp i żarówek idą za oczami gracza, więc trzymają się lamp z każdego z trzech miejsc (D-78).
+- Scena staje wokół gracza na nowo przy każdej zmianie miejsca. Pod bramą gracz stoi zwrócony w prawo, do ludzi z kartkami i do słupa z głośnikami (D-77).
+- Kartki: format A4, wyżej, nigdy bokiem do gracza, z rąk do rąk łukiem ponad ramionami; siedem kartek na pięciu drogach, w ruchu od pierwszej sekundy etapu. Etap S2-3 trwa ok. 31 s zamiast ok. 26 s (D-79).
+- Napisy przy kracie są rysowane na wierzchu prętów i poprzeczek; dłoń i paczka nadal je zasłaniają (D-80).
+- Odległy megafon bez słów: o 4,6 dB głośniej, tylko w cichej chwili, co 30–40 s (D-83).
+- Scena 1: krótsze czekanie po odłożeniu sekcji. Etap S1-4 trwa ok. 35 s zamiast ok. 46 s (D-81).
+- Mrugnięcie w połowie drogi w scenie 1: przyczyny nie znalazłem. W chwili zmiany etapu scena niczego nie pokazuje ani nie chowa, a pomiar czasu klatek w emulatorze nie pokazuje w niej przestoju (dopisek do D-66). Formularz następnego testu pyta, co dokładnie mruga.
+
+**Zrobione z punktu K4, zadanie T38:** na bramie wisi 37 bukietów z brył w trzech rzędach i dwie ramy z rozmytymi, ukośnymi pasmami barw, w których nie ma żadnego wizerunku (D-82). Wystrój powstaje w kodzie, bez generatora, i nie dodaje wywołań rysowania. Scena 2 jest gotowa do testu pełnego przejścia (T40, T41).
+
+**Decyzje:** D-77–D-83 i dopiski z cyklu 7 do D-41, D-51, D-55, D-61, D-62, D-64–D-67 i D-69–D-76. Założenie Z-06 potwierdzone odpowiedzią studenta. Nowe pytanie do konsultanta: K-24 (jak wyglądały kwiaty na bramie i jak je mocowano); K-04, K-08, K-11 i K-21 uzupełnione o stan wydania v0.7.
+
+**Poprawione po własnych kontrolach w trakcie cyklu:**
+
+- Podpowiedź z etapu, który się skończył, mogła mignąć w czasie wygaszania obrazu między etapami: w scenie 2 „Podaj paczkę” z ramką na kracie, w scenie 1 podpowiedź kierunku. Scena zeruje teraz poziom pomocy w chwili, gdy etap się kończy (dopisek do D-41).
+- Etap S2-3 kończył się równo z ostatnim słowem kwestii L2-04; kończy się teraz 2,5 s później.
+- Ramy na bramie w pierwszym układzie zasłaniały z miejsca startu dymki rozmówców; wiszą teraz 0,9 m w lewo i 2,65 m w prawo od osi bramy.
+- Pierwszy komplet prób przerwałem po znalezieniu migającej podpowiedzi; po ostatniej zmianie kodu powtórzyłem wszystkie próby na serwerze uruchomionym od nowa.
+
+**Sprawdzone bez gogli, po ostatniej zmianie kodu:** kontrola tekstów zgodna (4703 znaki), budowanie i formatowanie każdego z czterech commitów kodu osobno, a w emulatorze gogli, na kopii końcowego kodu: scena 2 na stojąco (24 z 24) i na siedząco (24 z 24), scena 2 bez działania gracza (2 z 2; plansza po 3 min 25 s), adresy z `?skip=` w scenie 2 i przyciski planszy (16 z 16), scena 2 bez `?debug=1` (3 z 3), scena 1 z dźwigniami, „Dalej” i przerwaniem sceny 2 (17 z 17; etap S1-4 trwa 35,5 s), scena 1 bez działania gracza (13 z 13), sześć adresów z `?skip=` w scenie 1 (6 z 6), scena testowa (3 z 3), zbudowana strona w podkatalogu (50 z 50), liczba brył wystroju bramy, przegląd znaków na zrzutach, neutralność nazw. Do `docs/TESTY.md` dopisałem też kontrolę wdrożonej strony po cyklu 6 (50 z 50 plików, 50 z 50 kontroli).
+
+**Zasoby:** obrazy 0/6, modele 3D 0/6, dźwięki 3/6. W tym cyklu nie użyłem żadnego generatora: wystrój bramy powstaje w kodzie.
+
+**Czas studenta:** 3:20 z 5:00, według raportu z 29 grudnia. Limit dla K3 to 3:30, dla K4 4:15. Sześć testów zajęło średnio ok. 33 minuty, więcej niż 22 minuty z planu; plan na pozostałe 1:40 jest w `docs/PLAN.md`.
+
+**Commity cyklu:**
+
+| Skrót | Opis |
+| --- | --- |
+| `5c6a21c` | Silnik: napisy rysowane na wierzchu wskazanej płaszczyzny, czworokąt z barwą w każdym narożniku |
+| `b68b069` | Scena 2: kwiaty i dwie ramy z nieczytelnym wypełnieniem na bramie |
+| `139cd40` | Scena 2: poświaty przy lampach z każdego miejsca, pod bramą widok na ludzi z kartkami i głośniki, większe kartki, napisy na wierzchu prętów, odległy megafon w cichych chwilach, podpowiedź nie miga przy zmianie etapu |
+| `7a27005` | Scena 1: krótsze czekanie po odłożeniu sekcji, podpowiedź nie miga przy zmianie etapu; wydanie v0.7 |
+| ten commit | Dokumenty cyklu 7: K3 zaliczony, wyniki testu drugiej części K3, decyzje D-77–D-83, plan, dziennik, rejestry |
+
+**Otwarte sprawy:**
+
+- Kwiaty i ramy w goglach: czy widać je z miejsca gracza i czy w ramach niczego nie da się rozpoznać.
+- Czy gracz zauważa kartki i czy widok pod bramą, bokiem do bramy, nie myli.
+- Czy odległy megafon słychać w tle i czy nie da się w nim rozróżnić słów. Dźwięku z emulatora nie słyszę.
+- Napisy przy kracie leżą na wierzchu prętów, choć stoją za nimi. Czy czyta się je wygodnie, pokaże test; cena tego rozwiązania jest opisana w D-80.
+- Co mruga w połowie drogi w scenie 1 i czy mrugnięcie się powtarza.
+- Która przerwa po odłożeniu sekcji się dłużyła. Skróciłem obie: do kwestii L1-06 i do kwestii L1-07 (D-81).
+- Etap S1-4 trwa ok. 35 s przy „ok. 50 s” w `03_SCENY.md`, a etap S2-3 ok. 31 s przy „ok. 40 s”. Czasy w tym dokumencie są orientacyjne; kwestii nie skracam.
+- Odstępstwo od `03_SCENY.md` z D-66, czyli zmiana etapu S1-2 → S1-3 bez wygaszenia: bez zmian; rozstrzyga oceniający.
+- Wpisy nr 2 i 3 w `UZUPELNIENIA.md` tej wersji: przekazanie ich drugiej wersji należy do studenta.
+- Do K5: zasoby docelowe w limitach, modele w GLB, `docs/PRZENOSZENIE.md`, pomiar pierwszego ładowania w goglach.
+- Znane ograniczenie z D-54, czyli ludzie idący do pochodu po prostej: bez zmian.
+- Przeglądarka gogli a zdarzenie `reset` (D-37) i śledzenie dłoni: nadal nietestowane.
+- Ostrzeżenie biblioteki graficznej przy końcu sesji w emulatorze nadal się pojawia; w goglach student nie zgłosił błędów.
+
+**Następny krok:** po raporcie z testu K4 poprawki i commit punktu K4. Potem praca do K5: zasoby docelowe w limitach (T42), światło i nastrój (T43), przejścia (T45), płynność, rozmiar i ładowanie (T46), komplet dokumentacji z `docs/PRZENOSZENIE.md` (T47).

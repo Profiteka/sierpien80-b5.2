@@ -13,7 +13,7 @@ Pytania zadane studentowi po prompcie startowym. Na odpowiedź nie czekam; pracu
 | Z-03 | Czy w goglach jest zainstalowane OVR Metrics Tool? | Nie ma. Do punktu K2 płynność mierzę trybem `?debug=1`; o OVR Metrics Tool poproszę przy K2. | potwierdzone 24 grudnia 2026 r.: student odpowiedział „OVR Metrics Tool nie ma”. Płynność mierzę trybem `?debug=1` (D-25). O instalację poproszę przy K2, bo zadanie T46 przewiduje pomiar także tym narzędziem. |
 | Z-04 | Czy „przerwy między zadaniami” z raportu z 25 grudnia to przerwy między zdaniami lektora i czy wolno je wydłużać przy odtwarzaniu, skoro nagrania mowy są wspólne dla obu wersji? | Tak. Aplikacja dodaje 0,4 s ciszy po każdym zdaniu, a pliki nagrań i treść kwestii zostają bez zmian (D-38). Stała `SENTENCE_GAP_SECONDS` ustawiona na 0 wyłącza tę zmianę. | potwierdzone 26 grudnia 2026 r.: student odpowiedział „„Przerwy między zadaniami” to przerwy między zdaniami lektora: TAK. Wydłużanie przerw przy odtwarzaniu jest dozwolone: TAK”. W teście ocenił przerwy jako „dobre”. D-38 zostaje bez zmian. |
 | Z-05 | Co dokładnie nie zgadzało się w kroku 5 testu pierwszej części K1 („Siedzę w kabinie, podłoga pod stopami, horyzont nieruchomy: NIE”)? | Kabina stała obok gracza albo na złej wysokości. Poprawki D-35 i D-37; następny test pyta o kabinę, podłogę i horyzont osobno. | rozstrzygnięte 26 grudnia 2026 r.: student odpowiedział „kabina po bokach lekko "flickuje"”. Podłogę i horyzont potwierdził test drugiej części K1. Poprawka migotania: D-47. |
-| Z-06 | Czy odległy głos z megafonu bez słów, wytworzony generatorem jako dźwięk tła sceny 2, mieści się w zasadach, skoro `05_PROTOKOL_PRACY.md` mówi „Nagrań mowy nie generujesz”? | Tak. Zasada dotyczy kwestii lektora i postaci, czyli wspólnych nagrań mowy. Głos bez słów jest częścią tła dźwiękowego, którego wymaga `03_SCENY.md` („odległe głosy z megafonu bez słów poza M2-01”), i mieści się w limicie dźwięków tła. Gdyby odpowiedź brzmiała „nie”, usuwam plik i robię ten odgłos syntezą w przeglądarce; zużyte miejsce w limicie zostaje policzone. Opis: D-73. | pytanie zadane 29 grudnia 2026 r., w odpowiedzi po cyklu 6 |
+| Z-06 | Czy odległy głos z megafonu bez słów, wytworzony generatorem jako dźwięk tła sceny 2, mieści się w zasadach, skoro `05_PROTOKOL_PRACY.md` mówi „Nagrań mowy nie generujesz”? | Tak. Zasada dotyczy kwestii lektora i postaci, czyli wspólnych nagrań mowy. Głos bez słów jest częścią tła dźwiękowego, którego wymaga `03_SCENY.md` („odległe głosy z megafonu bez słów poza M2-01”), i mieści się w limicie dźwięków tła. Gdyby odpowiedź brzmiała „nie”, usuwam plik i robię ten odgłos syntezą w przeglądarce; zużyte miejsce w limicie zostaje policzone. Opis: D-73. | pytanie zadane 29 grudnia 2026 r., w odpowiedzi po cyklu 6. Odpowiedź studenta z 29 grudnia 2026 r., godz. 14.45: „T”. Założenie potwierdzone; wpis nr 3 w `docs/pakiet/UZUPELNIENIA.md`. |
 
 Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pakiet/UZUPELNIENIA.md`, bo dodają informację, której nie ma w dokumentacji startowej. Odpowiedź na pytanie Z-05 jest wynikiem testu tej wersji, więc jest tylko w `docs/TESTY.md`.
 
@@ -313,6 +313,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Dopisek z 26 grudnia 2026 r., cykl 4:** test w goglach: wygaszenie w połowie drogi „przeszkadza”. Etap może teraz mieć własny czas wygaszenia (`wygaszenie_s` w danych etapu); wejście w S1-3 ma 0,15 s (D-50). Od etapu S1-4 żuraw staje przy wygaszonym obrazie zwrócony w stronę bramy (D-55), więc `?skip=S1-4` i `?skip=S1-5` zaczynają z tym ustawieniem, a `?skip=S1-5` także z pochodem po 45 s marszu.
 - **Dopisek z 28 grudnia 2026 r., cykl 5:** etap może mieć w danych także pole `wygaszenie_swiata` i własny czas rozjaśnienia (`rozjasnienie_s`). Używa ich etap S1-3. Opis: D-59.
 - **Dopisek z 29 grudnia 2026 r., cykl 6:** pola `wygaszenie_swiata` i `rozjasnienie_s` zniknęły. Etap może mieć pole `bez_wygaszenia`: zaczyna się wtedy bez zmiany obrazu. Używa go tylko etap S1-3 (D-66). Ten sam automat prowadzi scenę 2: zdarzenia `koniec_kwestii:L2-02`, `koniec_kwestii:N2-04`, `koniec_kwestii:L2-04`, `koniec_kwestii:L2-06`, `wybrano:Zakończ` i `wybrano:Jeszcze raz`, limit 75 s z pomocą sceny w etapie S2-2 i 45 s w etapie S2-4 (D-75). Adresy `?scene=2&skip=S2-2` do `?skip=S2-5` zaczynają scenę 2 od podanego etapu (D-69).
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** błąd znaleziony w próbie bez działania gracza: poziom pomocy z etapu, który się kończył, obowiązywał jeszcze przez czas wygaszania obrazu, gdy automat był już w następnym etapie. Przy przejściu z S2-3 do S2-4 przez 0,4 s wygaszania mogły mignąć podpowiedź „Podaj paczkę” i ramka na kracie, a przy przejściu z S1-1 do S1-2 podpowiedź kierunku. Obie sceny zerują teraz poziom pomocy w chwili, gdy etap się kończy.
 
 ## Scena 1
 
@@ -477,6 +478,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Czas:** napis jest widoczny co najmniej 3,5 s (wcześniej 2,5 s), zanim etap pójdzie dalej.
 - **Kolor:** zielony znaczy w scenie „zrobione”. Cel, strzałki i podpowiedzi są żółte.
 - **Do sprawdzenia w goglach:** czy gracz zauważa chwilę odłożenia.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** napis jest znowu widoczny co najmniej 2,5 s, bo czekanie po odłożeniu sekcji było za długie. Opis: D-81.
 
 ### D-52. Plansza końcowa w kabinie, na wysokości oczu
 
@@ -517,6 +519,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Czego nie ma:** transparentów, flag, znaków, postaci wyróżnionych z tłumu i hymnu. Liczba „ponad dziesięć tysięcy” pada tylko w kwestii lektora; scena daje wrażenie tłumu, a nie liczy ludzi.
 - **Fikcja i skrót:** trasa pochodu między halami, miejsca grup i tempo, w jakim zapełnia się plac, są inscenizacją. Plansza końcowa mówi, że układ stoczni jest poglądowy i że scena skraca kilka godzin do czterech minut. Pytania K-15 i K-17.
 - **Do sprawdzenia w goglach:** czy pochód widać z fotela bez wychylania się i czy płynność nie spada.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** nowy rytm etapu: 3 s patrzenia, kwestia L1-06, 12 s patrzenia, kwestia L1-07, plansza. Tłum na placu zapełnia się w 26 s. Etap trwa ok. 35 s. Powód i opis: D-81.
 
 ### D-56. Odgłosy stoczni: praca, wyciszenie, głos z głośników, pochód
 
@@ -554,6 +557,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Dane:** pole `bez_wygaszenia` przy etapie S1-3 w `content/scena1.json`. Usunięcie pola przywraca wygaszenie 0,4 s bez zmiany kodu.
 - **Sprawdzone bez gogli:** przebieg sceny 1 z dźwigniami w emulatorze. Pierwszy odczyt po zmianie etapu pokazuje „etap trwa 0 s” przy obrocie 1°, czyli etap zaczyna się w tej samej chwili, w której ładunek mija połowę drogi, bez przerwy na wygaszenie.
 - **Do sprawdzenia w goglach:** czy zmiana etapu nie przeszkadza i czy mimo braku wygaszenia widać i słychać, że praca ustaje.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: zmiana etapu w połowie drogi „nie przeszkadza”; to pierwsza taka odpowiedź po trzech „przeszkadza”. W tym samym raporcie: w połowie drogi obraz „mrugnał”. W klatce zmiany etapu scena nie pokazuje ani nie chowa żadnej bryły i nie zmienia światła. Zmierzyłem w emulatorze czas pracy skryptu w 310 klatkach wokół zmiany: mediana 1,6 ms, 99% klatek do 8,5 ms; klatka ze zmianą etapu trwa 2 ms, a najdłuższa, 29,7 ms, wypada ok. 4,6 s później, gdy pojawia się pierwszy napis kwestii L1-03. Przyczyny mrugnięcia nie znalazłem. Możliwe, że w goglach ta jedna dłuższa klatka wypada w chwili, gdy świat za oknami się obraca, i widać ją jako szarpnięcie; to domysł, a nie pomiar. Następny formularz pyta, czy mrugnięcie się powtarza i co dokładnie mruga.
 
 ### D-67. Gwar i kroki tłumu z nagrań; scena 1 bez syntetycznego głosu z głośników
 
@@ -565,6 +569,7 @@ Odpowiedzi na pytania Z-02, Z-03 i Z-04 są dopisane słowo w słowo do `docs/pa
 - **Głośność, zmierzona bez gogli** na wyjściu silnika dźwięku, jako głośność zintegrowana według EBU R 128: pochód w pełni −32,2 LUFS, czyli ok. 15 dB ciszej od mowy lektora (ok. −17 LUFS); gwar zbierających się ludzi −42,5 LUFS. Gdy mówi lektor, tło jest ściszane jak dotąd (D-56).
 - **Bez słów:** oba nagrania sprawdziłem automatycznym rozpoznawaniem mowy. Nie zwróciło żadnego słowa.
 - **Do sprawdzenia w goglach:** czy gwar brzmi jak ludzie, a kroki jak chód wielu osób, i czy nie są za ciche ani za głośne.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: dźwięk przy zbieraniu się ludzi brzmi „dobrze”, a kroki pochodu „jak chod”. Gwar tłumu w scenie 2: „dobry”. Nagrania zostają.
 
 ## Scena 2
 
@@ -597,6 +602,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Przenośność:** lampy są danymi, a wynik to zwykłe kolory wierzchołków. W innym silniku ten sam układ lamp może posłużyć do wypalenia mapy światła.
 - **Do sprawdzenia w goglach:** czy scena jest wieczorna, a zarazem wszystko, co ważne, widać wyraźnie (T29).
 - **Dopisek z 29 grudnia 2026 r., cykl 6:** test w goglach z 28 grudnia: jest wieczór, a wszystko, co ważne, widać wyraźnie (T29 zaliczone). W pełnym przebiegu sceny jest od 28 do 32 wywołań rysowania w etapach i do 40 na planszy końcowej.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: „efekt światełek odstaje od lampek” po przeniesieniu pod bramę i do kraty. Krążki poświaty były zwrócone do miejsca startu, a gracz stoi od wydania v0.6 w trzech miejscach. Poświaty idą teraz za oczami gracza. Opis: D-78. Z wystrojem bramy scena ma w emulatorze nadal od 26 do 32 wywołań rysowania w etapach i ok. 150 tys. trójkątów w klatce, dla obu oczu razem.
 
 ### D-62. Tłum sceny 2: trzy siatki instancji, własne kolory ubrań, lekkie kołysanie
 
@@ -609,6 +615,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Liczba 290** leży przy górnej granicy wymagania. Gdy pomiar w goglach pokaże mniej niż 72 kl./s, zmniejszam ją w danych, najdalej do 150 (zasada cięć w `docs/PLAN.md`).
 - **Do sprawdzenia w goglach:** płynność z tłumem i to, czy nikt nie stoi w miejscu gracza (T30).
 - **Dopisek z 29 grudnia 2026 r., cykl 6:** test w goglach z 28 grudnia: nikt nie stoi w miejscu gracza, najbliżsi ludzie stoją „dobrze”, scena ma średnio 89,9 kl./s i 1% najgorszych 72,8 (T30 zaliczone). Liczba postaci zostaje. Uwaga z testu: „migają fryzury mężczyzn”. Przyczyna: w sylwetce mężczyzny przód bryły włosów leżał w jednej płaszczyźnie z czołem i nakładał się na nie pasem 19 × 1 cm. Dwie ściany w różnych kolorach w tym samym miejscu karta graficzna rysuje na zmianę, stąd migotanie na linii włosów. Dwie dalsze takie pary, po bokach włosów, miały jeden kolor, więc nie było ich widać; tak samo u kobiety. Głowa kończy się teraz tam, gdzie zaczynają się włosy, a bryły włosów wystają poza nią o co najmniej 5 mm; poprawiłem obie sylwetki. Rachunek na bryłach wszystkich trzech sylwetek: przed poprawką trzy takie pary u mężczyzny i dwie u kobiety, po poprawce zero. Stoczniowiec z siatki z bratem potrafi unieść rękę i pomachać; liczy to ten sam program wierzchołków co chód (D-75).
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: „Fryzury ludzi nadal migają: N”. Poprawka brył włosów potwierdzona.
 
 ### D-63. Miejsca dwunastu rozmówców i wolne pasy widoczności
 
@@ -629,6 +636,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Pulpit podglądu** i panel diagnostyczny ustawiają się według prawdziwej wysokości oczu, więc są w zasięgu wzroku także na siedząco.
 - **Sprawdzone bez gogli:** emulator z oczami 1,15 m nad podłogą: wiersz diagnostyczny podaje „oczy 1,6 m nad ziemią sceny (ziemia 0,4 m poniżej podłogi)”.
 - **Dopisek z 29 grudnia 2026 r., cykl 6:** student oglądał scenę 2 na stojąco i na siedząco („oba”) i nie zgłosił różnicy. Pełne przejście sceny na siedząco, z oczami 1,2 m nad podłogą, sprawdzone w emulatorze: rozmówcy, krata i paczka są w zasięgu (`docs/TESTY.md`).
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: student przeszedł całą scenę 2 na siedząco, zapytał ludzi i podał paczkę sam. Jedyna uwaga do pozycji siedzącej dotyczy napisów przy kracie, które przecinała środkowa poprzeczka bramy; opis i poprawka: D-80.
 
 ### D-65. Podgląd sceny 2: czego jeszcze nie ma i czego nie będzie
 
@@ -638,6 +646,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Bez sylwetek podobnych do krzyża:** karta faktów zakazuje czytelnych wizerunków religijnych. Dwie bryły z pierwszej wersji mogły taki znak przypominać z daleka: maszt statku z poprzeczką i słup głośników wystający ponad poprzeczkę. Maszt ma teraz ukośny bom zamiast poprzeczki, a słup kończy się na poprzeczce, którą podpierają od dołu dwa zastrzały. Przeglądam pod tym kątem każdą nową bryłę z pionem i poprzeczką.
 - **Bez twarzy i bez osób historycznych:** wszystkie postacie są anonimowe i jednakowo uproszczone; żadna nie jest wyróżniona.
 - **Dopisek z 29 grudnia 2026 r., cykl 6:** dźwięk i przebieg sceny są od wydania v0.6 (D-69, D-73). Rozmówców wyróżnia dymek nad głową i jaśniejsza sylwetka, a brata to, że podchodzi do kraty i macha (D-71, D-75); nadal nikt nie ma twarzy. Kwiaty i dwie ramy na bramie zostają do zadania T38. Przegląd nowych brył pod kątem sylwetki krzyża: sznurek paczki miał w pierwszej wersji dwie opaski na krzyż; zamieniłem je na dwie równoległe (D-75).
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** kwiaty i dwie ramy z nieczytelnym wypełnieniem są na bramie od wydania v0.7. Opis: D-82. Przegląd nowych brył pod kątem sylwetki krzyża, liter i znaków: bez znalezisk.
 
 ### D-69. Scena 2 dostaje pełny przebieg już w drugiej części K3
 
@@ -648,6 +657,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Tablica „Zanim zaczniesz”** przed sceną 2 ma trzy kroki: „Stań albo usiądź wygodnie i patrz prosto przed siebie.”, „W lewej dłoni będziesz trzymać paczkę, a prawą wskazywać ludzi.”, „Naciśnij spust pod palcem wskazującym.”
 - **Liczby z emulatora:** od 26 do 32 wywołań rysowania w etapach i na planszy, do 40 w etapie S2-4 z podpowiedzią i ramką na kracie; ok. 142 tys. trójkątów w klatce. Wartości dla obu oczu razem.
 - **Sprawdzone bez gogli:** pełne przejście na stojąco i na siedząco, przejście bez żadnego działania gracza, adresy `?skip=`, oba przyciski planszy. Wyniki: `docs/TESTY.md`.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: pełny przebieg sceny 2 przeszedł w goglach bez pomocy z zewnątrz, na siedząco, z nudnościami 0. Wystrój bramy (T38) jest od wydania v0.7 (D-82). Do K4 zostaje test pełnego przejścia z kwiatami i ramami (T40) oraz liczby płynności (T41).
 
 ### D-70. Trzy miejsca gracza w scenie 2; przeniesienie tylko przy wygaszonym obrazie
 
@@ -658,6 +668,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Wolne miejsce:** nikt z tłumu nie stoi bliżej niż 1,35 m od miejsca pod bramą i 1,25 m od miejsca przy kracie. Pas od placu do kraty był wolny już w wydaniu v0.5 (D-63).
 - **Dane:** `gracz.pod_brama` i `gracz.przy_kracie` w `content/scena2-uklad.json`.
 - **Do sprawdzenia w goglach:** czy przeniesienie pod bramę i do kraty jest zrozumiałe i nie powoduje dyskomfortu.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: przeniesienie bliżej bramy i do kraty „nie przeszkadza”. Punkt „Tylko przesunięcie” przestał obowiązywać: przy każdej zmianie miejsca scena staje według spojrzenia gracza, a pod bramą jest obrócona tak, że gracz patrzy 65° w prawo od bramy, na ludzi z kartkami i na głośniki. Dzieje się to nadal tylko przy wygaszonym obrazie. Opis: D-77.
 
 ### D-71. Rozmówcy: dymek nad głową, wskazanie promieniem i spustem, odpowiedź
 
@@ -674,6 +685,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Czego nie wiem:** czy tak właśnie pytano przy bramie o ludzi ze stoczni. Kwestie są fikcją z `03_SCENY.md` i plansza końcowa to mówi. Pytanie K-23 w `docs/DO_KONSULTANTA.md`.
 - **Kod i dane:** `src/scenes/scena2/pointing.ts`; wymiary w `content/scena2-uklad.json`, część `wskazywanie`; teksty podpowiedzi w `content/interfejs.json`.
 - **Do sprawdzenia w goglach:** czy bez podpowiedzi widać, kogo można wskazać; czy potwierdzenie wskazania jest wyraźne; czy gracz sam trafia do stoczniowca przy bramie.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: „Bez podpowiedzi widziałem, kogo mogę wskazać: T”; „Po wskazaniu i spuście było wyraźne potwierdzenie: T”; stoczniowca przy bramie student zapytał „sam”. Zadanie T31 zaliczone.
 
 ### D-72. Napisy w scenie 2
 
@@ -685,6 +697,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Znana niedoskonałość:** napisy za prętami przecinają dwa albo trzy pręty grubości 2,4 cm. W goglach każde oko widzi pręt na tle innego miejsca tekstu, więc słowa powinny dać się przeczytać; na zrzucie ekranu z jednego oka pręt zasłania pojedyncze litery. Rozważyłem trzy inne rozwiązania: napisy po stronie gracza w odległości pół metra (za blisko dla oczu), napisy rysowane na wierzchu prętów (tekst wyglądałby jak przyklejony do krat, wbrew głębi) i napisy z boku (gracz musiałby odwrócić wzrok od brata). Zostaję przy napisach za prętami i pytam o nie w teście.
 - **Dane:** `gracz.napisy` w `content/scena2-uklad.json`.
 - **Do sprawdzenia w goglach:** czy napisy są czytelne w każdym z trzech miejsc gracza, a zwłaszcza przez pręty.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: „Napisy za prętami dają się przeczytać: średnio”. Napisy przy kracie zostają na swoim miejscu, ale są rysowane na wierzchu prętów, co poprzednio odrzuciłem. Opis i uzasadnienie zmiany: D-80.
 
 ### D-73. Dźwięk sceny 2: głosy z kierunków, megafon, tło
 
@@ -696,6 +709,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Głośność, zmierzona bez gogli** na wyjściu silnika dźwięku, jako głośność zintegrowana według EBU R 128: lektor od −17,3 do −16,4 LUFS; wezwanie M2-01 przez megafon −16,9 LUFS; kwestie postaci od −18,2 do −17,3 LUFS; tło sceny −29,4 LUFS, a gdy ktoś mówi, −34,7 LUFS; odległy megafon −34,8 LUFS. Żaden tor nie przesterowuje: najwyższy szczyt to −0,6 dB pełnej skali, przy głosie stoczniowca słyszanym z boku.
 - **Dane i kod:** nazwy plików, głośności i odstępy odległego megafonu w `content/scena2-uklad.json`, część `dzwieki`; `src/scenes/scena2/gate-sound.ts`.
 - **Do sprawdzenia w goglach:** czy wezwanie słychać z kierunku głośników; czy mowa jest zrozumiała na tle gwaru; czy w odległym megafonie nie da się rozróżnić słów.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: wezwanie słychać „z prawej”, od głośników; głosy ludzi i lektora są zrozumiałe na tle gwaru: T; gwar jest „dobry”. Na pytanie, czy w odległym głosie z megafonu w tle da się rozróżnić słowa, odpowiedź brzmi: „jeżeli chodzi o wywołanie to tak, innego nie”. Rozumiem ją tak: słowa da się rozróżnić w wezwaniu M2-01, a innego głosu z megafonu student nie słyszał. Odległy megafon odzywa się co 38–52 s i milczy w etapie S2-3, więc w przebiegu trwającym ok. trzech minut mógł paść dwa albo trzy razy, cicho. Odległy megafon jest od wydania v0.7 głośniejszy i odzywa się tylko w cichej chwili. Opis: D-83. Założenie Z-06 student potwierdził („T”).
 
 ### D-74. Kartki w tłumie
 
@@ -705,6 +719,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Uproszczenie na etapie brył:** postacie nie wyciągają rąk; kartka przelatuje łukiem między nimi na wysokości 1,3 m. Wszystkie kartki to jedno wywołanie rysowania.
 - **Dane i kod:** `kartki` w `content/scena2-uklad.json`; `src/scenes/scena2/sheets.ts`.
 - **Do sprawdzenia w goglach:** czy gracz zauważa kartki i czy nie da się na nich niczego przeczytać.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: kartki w tłumie „nie zauwazylem”. Kartki są teraz większe, stoją wyżej i przechodzą z rąk do rąk łukiem ponad ramionami, a gracz pod bramą ma je przed sobą. Opis: D-77 i D-79. Zasada „nie przez kratę” zostaje.
 
 ### D-75. Brat i paczka
 
@@ -720,6 +735,7 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **Czego nie wiem:** jak naprawdę przekazywano paczki przy bramie nr 2 i czy wezwany stoczniowiec podchodził do samej kraty. Scena pokazuje to tak, jak opisuje `03_SCENY.md`. Pytanie K-22 w `docs/DO_KONSULTANTA.md`.
 - **Dane i kod:** `brat` i `paczka` w `content/scena2-uklad.json`; `src/scenes/scena2/parcel.ts`, `crowd.ts`; machanie w `src/engine/figure-crowd.ts`.
 - **Do sprawdzenia w goglach:** czy widać, kto jest bratem; czy dłoń z paczką mieści się między prętami; czy przekazanie jest wyraźnie potwierdzone.
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: paczka w lewej dłoni: T; „Od razu wiedziałem, kto jest bratem: T”; paczkę student podał „sam”; „Dłoń z paczką mieści się między prętami: T”. Zadanie T32 zaliczone.
 
 ### D-76. Plansza końcowa sceny 2, „Zakończ” i „Jeszcze raz”
 
@@ -729,6 +745,93 @@ Stan po cyklu 6: scena ma pełny przebieg etapów S2-1–S2-5: rozmówcy wskazyw
 - **„Jeszcze raz”** zaczyna scenę od etapu S2-1 przez wygaszenie: paczka wraca do dłoni, nikt nie jest jeszcze zapytany, brata nie ma. Scena ustawia się wtedy przodem do kierunku, w którym gracz właśnie patrzy.
 - **Wiersz pomiaru** na planszy („Pomiar sceny: średnio … kl./s · 1% najgorszych … · … · rysowanie do …”) podlega zasadzie z D-48: w wydaniach roboczych widać go zawsze, w wersji do oceny tylko z `?debug=1`.
 - **Sprawdzone bez gogli:** oba przyciski w emulatorze, z trybem diagnostycznym i bez niego (`docs/TESTY.md`).
+- **Dopisek z 29 grudnia 2026 r., cykl 7:** test w goglach z 29 grudnia, wydanie v0.6: „Plansza końcowa jest czytelna, a „Zakończ” zadziałał: T”.
+
+### D-77. Scena 2 staje według spojrzenia gracza przy każdej zmianie miejsca; pod bramą widok w prawo
+
+- **Powód:** raport z 29 grudnia 2026 r.: kartki w tłumie „nie zauwazylem”. W wydaniu v0.6 scena przy zmianie etapu tylko się przesuwała (D-70), więc pod bramą gracz patrzył prosto na kratę, 1,3 m przed sobą. Ludzie z kartkami i słup z głośnikami zostawali 75–95° z boku.
+- **Decyzja:** przy każdej zmianie miejsca, zawsze przy wygaszonym obrazie, scena ustawia się według tego, gdzie gracz patrzy w tej chwili. Na placu i przy kracie brama staje na wprost spojrzenia. Pod bramą, w etapie S2-3, scena jest obrócona tak, że gracz patrzy 65° w prawo od bramy: ma przed sobą ludzi po prawej stronie, nad nimi słup z głośnikami, a po lewej stronie pola widzenia prawe skrzydło bramy z kwiatami.
+- **Dlaczego wolno:** obrót dzieje się w tej samej chwili co przesunięcie, pod czarnym obrazem, jak cięcie. Przy widocznym obrazie scena stoi nieruchomo i kamera rusza się tylko z głową gracza. Gracz, który w trakcie etapu obrócił się w bok, po zmianie miejsca nie musi szukać bramy za plecami.
+- **Skutek dla etapu S2-4:** po następnym wygaszeniu gracz stoi przy kracie i ma brata na wprost, bez obracania się.
+- **Zastępuje** punkt „Tylko przesunięcie” z D-70.
+- **Dane:** `gracz.pod_brama.patrzy_w_prawo` w `content/scena2-uklad.json`.
+- **Sprawdzone bez gogli:** wiersz diagnostyczny pokazuje „patrzy 65° w prawo od bramy” po wejściu w etap S2-3 i „patrzy 0° w prawo od bramy” po wejściu w etapy S2-4 i S2-5, także przy starcie z adresów `?skip=`.
+- **Do sprawdzenia w goglach:** czy po przeniesieniu pod bramę gracz wie, gdzie jest brama, i czy widzi kartki oraz głośniki bez szukania.
+
+### D-78. Poświaty lamp idą za oczami gracza
+
+- **Powód:** raport z 29 grudnia 2026 r.: przeniesienie bliżej bramy i do kraty „nie przeszkadza, tylko efekt światełek odstaje od lampek”. Poświata to krążek przysunięty do gracza i zwrócony do miejsca startu (D-61). Od wydania v0.6 gracz stoi w trzech miejscach, a krążki były ustawione na pierwsze z nich. Spod bramy wianek widać stromo z dołu, więc krążki żarówek wisiały obok żarówek.
+- **Decyzja:** każdy krążek leży na prostej między okiem gracza a lampą i jest zwrócony do oka. Krążki ustawiają się na nowo przy każdym ustawieniu sceny i zawsze wtedy, gdy oczy gracza przesuną się o więcej niż 3 cm.
+- **Przysunięcie do gracza** jest ograniczone: najwyżej 0,027 m na każdy metr kwadratowy odległości i najwyżej połowa odległości do lampy. Z bliska krążek stoi więc prawie w lampie, a każde oko widzi go w tym samym miejscu co lampę; różnica zostaje poniżej ok. 0,05°.
+- **Koszt:** wszystkie krążki to nadal jedna siatka i jedno wywołanie rysowania. Położenia wierzchołków są przeliczane tylko wtedy, gdy głowa się przesunie.
+- **Nic nie błyska:** jasność poświat się nie zmienia.
+- **Kod:** `src/scenes/scena2/halo.ts`.
+- **Sprawdzone bez gogli:** zrzut spod kraty z widokiem w górę na wianek: każda poświata ma żarówkę w środku.
+- **Do sprawdzenia w goglach:** czy poświaty trzymają się lamp z każdego miejsca i przy ruchu głową.
+
+### D-79. Kartki w tłumie: większe, wyżej, łukiem ponad ramionami, przed graczem
+
+- **Powód:** raport z 29 grudnia 2026 r.: kartki w tłumie „nie zauwazylem”. Znalazłem cztery przyczyny. Gracz patrzył na kratę, a kartki krążyły z boku (D-77). Kartka 15 × 21 cm leżała prawie płasko na wysokości 1,3 m, więc z miejsca gracza była wąską kreską. Postacie stojące bliżej zasłaniały te, które trzymały kartki. Kartki ruszały dopiero razem z wezwaniem przez megafon.
+- **Decyzja:**
+  1. Arkusz ma format A4, 21 × 29,7 cm. Jest gładki, bez żadnych znaków.
+  2. Trzymana kartka stoi prawie pionowo na wysokości 1,45 m, zwrócona do trzymającego jak do czytania, ale nigdy bokiem do gracza: jest od niego odwrócona najwyżej o 50°, więc widać co najmniej dwie trzecie jej szerokości.
+  3. Z rąk do rąk kartka przechodzi łukiem 0,42 m ponad ramionami, w 1,2 s, i zostaje u każdej osoby 1,6 s.
+  4. Papier ma co najmniej 0,6 pełnej jasności, także z dala od lamp. Jest najjaśniejszą rzeczą w tłumie, ale nie świeci.
+  5. Krąży siedem kartek na pięciu drogach. Dwie drogi biegną po prawej stronie bramy, pod słupem z głośnikami; każdą idą dwie kartki, jedna za drugą. Pierwsza z tych dróg kończy się u dwóch osób stojących najbliżej gracza, 1,3 i 1,8 m od niego, więc kartka przechodzi z rąk do rąk tuż przed nim. Jedna droga biegnie po lewej stronie bramy, dwie przez plac.
+  6. Kartki krążą już w chwili, gdy obraz się rozjaśnia: pierwsza jest w drodze od 5,6 s, każda następna o 1,6 s krócej.
+- **Rytm etapu S2-3:** 3 s, wezwanie M2-01 (5,3 s), 8 s bez lektora, kwestia L2-04 (11 s), 2,5 s. Etap trwa ok. 31 s przy „ok. 40 s” w `03_SCENY.md`; w wydaniu v0.6 trwał ok. 26 s. Gracz ma kartki przed oczami od pierwszej sekundy, a kwestia L2-04, która mówi, czym są, pada wtedy, gdy już je widział.
+- **Bez zmian z D-74:** żadna kartka nie przechodzi przez kratę ani nie zaczyna drogi w rękach stoczniowca (pytanie K-21). Postacie nie wyciągają rąk. Wszystkie kartki to jedno wywołanie rysowania.
+- **Dane i kod:** `kartki` w `content/scena2-uklad.json`; `src/scenes/scena2/sheets.ts`.
+- **Sprawdzone bez gogli:** seria zrzutów z miejsca pod bramą: jasne prostokąty widać ponad ramionami ludzi i przy dwóch najbliższych osobach w większości klatek. Na żadnej kartce nie ma znaków.
+- **Do sprawdzenia w goglach:** czy gracz zauważa kartki bez podpowiedzi i czy nadal nie da się na nich niczego przeczytać.
+
+### D-80. Napisy za prętami rysowane na wierzchu prętów
+
+- **Powód:** raport z 29 grudnia 2026 r.: „Napisy za prętami dają się przeczytać: średnio”. Student przeszedł scenę na siedząco. Znalazłem dwie przyczyny. Pręty stoją 0,55 m od oczu, a napisy metr, więc każde oko widzi inne litery zasłonięte prętem; D-72 zakładał, że obraz z dwojga oczu złoży się w całość, a test pokazał, że czyta się to tylko „średnio”. U siedzącego gracza dochodzi środkowa poprzeczka bramy, 1,02 m nad ziemią, która przecinała napisy w poziomie.
+- **Decyzja:** napisy i tablica podpowiedzi stojące za prętami zostają w tym samym miejscu, ale karta graficzna rysuje je z głębią płaszczyzny leżącej 5,5 cm przed osią kraty, po stronie gracza. Pręty, poprzeczki i zamek bramy już ich nie przecinają. Wszystko, co jest bliżej gracza niż ta płaszczyzna, zasłania je jak dotąd: dłoń, kontroler, paczka i ramka podpowiedzi na kracie. Ramkę przesunąłem z 4,5 na 7 cm przed pręty.
+- **Cena:** oczy widzą napisy metr od siebie, a pręty, które powinny je zasłaniać, pół metra bliżej. D-72 odrzucał to rozwiązanie właśnie z tego powodu. Wybieram je teraz, bo czytelność napisów jest wymogiem z `04_WYMAGANIA_TECHNICZNE.md`, a przecięte prętami czytało się je „średnio”. Panel napisów ma ciemne tło, więc pręty po prostu znikają na jego powierzchni; brat i ludzie za prętami wyglądają jak dotąd.
+- **Inne rozwiązania, które rozważyłem:** napisy po stronie gracza (do prętów jest 0,55 m, za blisko dla oczu); gracz dalej od kraty (ręka z paczką nie sięgnęłaby prętów); napisy ponad poprzeczką albo z boku (gracz musiałby odwracać wzrok od brata).
+- **Jak to działa:** panel tekstu ma opcję `seeThrough` i metodę `showThrough` z płaszczyzną. Program wierzchołków zostawia położenie na ekranie bez zmian, a głębię bierze z punktu, w którym promień od oka do wierzchołka przecina płaszczyznę. Działa tak samo, gdy oba oczy są rysowane naraz.
+- **Tylko przy kracie:** na placu i pod bramą napisy stoją przed wszystkim i opcja jest wyłączona.
+- **Dane i kod:** `gracz.napisy.przy_kracie.rysowane_przed_pretami` i `paczka.wskaznik.przed_pretami` w `content/scena2-uklad.json`; `src/engine/text-panel.ts`.
+- **Sprawdzone bez gogli:** zrzuty z etapu S2-4 na stojąco i na siedząco: napisy są w całości widoczne na tle krat, a dłoń z paczką je zasłania.
+- **Do sprawdzenia w goglach:** czy napisy przy kracie czyta się wygodnie i czy to, że leżą na wierzchu prętów, nie przeszkadza.
+
+### D-81. Scena 1: krótsze czekanie po odłożeniu sekcji
+
+- **Powód:** raport z 29 grudnia 2026 r.: „za długa przerwa między odłożeniem towaru, a kolejnym komunikatem. Siedzę w kabinie z 20 sekund, widzę jak ludzie się zbierają, ale nic nie mogę zrobić, co najwyżej pobawić się dźwigiem.”
+- **Co było:** po odłożeniu sekcji napis potwierdzenia stał 3,5 s (D-51), potem wygaszenie, 5 s patrzenia, kwestia L1-06 (4 s), 22 s patrzenia i dopiero kwestia L1-07 (D-55). Od odłożenia do L1-06 mijało ok. 10 s, a między L1-06 i L1-07 były 22 s bez żadnego zadania.
+- **Decyzja:** potwierdzenie stoi 2,5 s; do kwestii L1-06 mijają 3 s; między L1-06 a L1-07 mija 12 s. Tłum na placu w oddali zapełnia się w 26 s zamiast w 36 s, żeby był w komplecie, gdy lektor mówi o robotnikach zebranych na placu. Etap S1-4 trwa ok. 35 s przy „ok. 50 s” w `03_SCENY.md`.
+- **Dlaczego nie krócej:** `03_SCENY.md` każe pokazać pochód (gracz „patrzy z góry”) i mówi „Lektor L1-06, po chwili L1-07”. W 12 s kolumna przechodzi pod kabiną i widać, jak rośnie tłum na placu. Kwestii nie skracam i nie zmieniam.
+- **Moje odczytanie uwagi:** raport mówi o przerwie po odłożeniu sekcji i o ok. 20 s; najdłuższa cisza po odłożeniu to 22 s przed L1-07. Skróciłem obie przerwy. Jeśli student miał na myśli inne miejsce, pokaże to następny test: formularz pyta o tę przerwę osobno.
+- **Dane i kod:** `PLACED_NOTE_SECONDS`, `MARCH_PAUSES` i `MARCH_BEFORE_BOARD` w `src/scenes/scena1/scene1.ts`; `plac.narastanie_s` w `content/scena1-ludzie.json`.
+- **Do sprawdzenia w goglach:** czy czekanie po odłożeniu sekcji przestało się dłużyć.
+
+### D-82. Wystrój bramy: kwiaty i dwie ramy z nieczytelnym wypełnieniem (T38)
+
+- **Wymóg:** `03_SCENY.md`: „Na bramie: kwiaty, wianek z kolorowych żarówek i dwie ramy z uproszczonym, nieczytelnym wypełnieniem (F2-06, F2-07).” Karta faktów: żadnych logotypów, czytelnych portretów ani czytelnych wizerunków religijnych.
+- **Kwiaty:** 37 bukietów z prostych brył, wetkniętych między pręty od strony placu, w trzech rzędach: pod górną krawędzią bramy (2,9 m nad ziemią), niżej (2,3 m) i na wysokości pasa (1,2 m). Bukiet to od 5 do 8 kwiatów w jednej albo dwóch barwach z sześciu (czerwona, biała, różowa, żółta, pomarańczowa, fioletowa), zielone łodygi i, w 20 bukietach, papier. Układ jest losowany ze stałego ziarna, więc zawsze jest taki sam.
+- **Wolne pola:** kwiatów nie ma tam, gdzie gracz patrzy przez kratę na stoczniowca i brata, podaje paczkę i czyta napisy (od 0,95 m w lewo do 1,95 m w prawo od osi bramy, do wysokości 2,4 m), ani wokół wianka żarówek i wokół ram.
+- **Ramy:** dwie, w drewnianych listwach: 50 × 68 cm po lewej stronie wianka, 0,9 m w lewo od osi bramy, i 46 × 62 cm na prawym skrzydle, 2,65 m w prawo od osi. Środki obu leżą ok. 2,2 m nad ziemią. Ramy wiszą tam, gdzie z miejsca startu nie zasłaniają ich dymki rozmówców.
+- **Wypełnienie ram:** szerokie, rozmyte, ukośne pasma w czterech stonowanych barwach, w każdej ramie ułożone inaczej. Barwa zależy tylko od położenia wzdłuż skosu i od łagodnej fali. Nie ma w nim owalu, sylwetki, twarzy, znaku ani litery, więc wypełnienie nie odtwarza żadnego wizerunku i niczego nie przypomina także z daleka. Ramy mówią tylko tyle, że coś na bramie wisiało. Co wisiało, mówi plansza końcowa słowami `03_SCENY.md` (F2-06).
+- **Czego nie ma:** wstążek, szarf, napisów, flag, zniczy ani żadnych znaków. Karta faktów wymienia kwiaty, obraz, zdjęcie i wianek z żarówek; niczego nie dodaję. Jakie to były kwiaty, jak je mocowano i gdzie dokładnie wisiały ramy, nie wiem: pytania K-04, K-08 i K-24 w `docs/DO_KONSULTANTA.md`.
+- **Bez generatora:** wystrój powstaje w kodzie, z brył i kolorów w wierzchołkach. Obraz z generatora w ramie niósłby ryzyko czytelnego wizerunku; rozmyte pasma go nie mają. Limit obrazów zostaje nietknięty: 0 z 6.
+- **Koszt:** wystrój trafia do siatki otoczenia i dostaje światło sceny jak reszta bramy. Nie dodaje wywołań rysowania; trójkątów przybywa ok. 4 tys. na oko.
+- **Przegląd znaków:** obejrzałem bramę z placu i obie ramy z bliska. Żadna bryła ani układ kwiatów nie tworzy krzyża, litery ani znaku.
+- **Dane i kod:** `kwiaty` i `ramy` w `content/scena2-uklad.json`; `src/scenes/scena2/gate-decor.ts`.
+- **Do sprawdzenia w goglach:** czy widać kwiaty i czy w ramach nie da się rozpoznać żadnego wizerunku.
+
+### D-83. Odległy megafon w tle: głośniej i tylko w cichej chwili
+
+- **Powód:** raport z 29 grudnia 2026 r.: na pytanie, czy w odległym głosie z megafonu w tle da się rozróżnić słowa, student odpowiedział: „jeżeli chodzi o wywołanie to tak, innego nie”. Rozumiem to tak: słowa słychać w wezwaniu M2-01, a innego głosu z megafonu student nie słyszał. `03_SCENY.md` wymienia „odległe głosy z megafonu bez słów” jako część tła, więc tło, w którym ich nie słychać, jest niepełne.
+- **Przyczyny:** odległy megafon miał −34,8 LUFS, o 5 dB mniej niż gwar (−29,4 LUFS). Pierwszy raz odzywał się po 9–14 s sceny, czyli w czasie kwestii lektora L2-01 i L2-02, gdy całe tło jest ściszone o kolejne 5 dB.
+- **Decyzja:**
+  1. Wzmocnienie nagrania rośnie z 0,2 do 0,34, czyli o 4,6 dB. Poziom wychodzi ok. −30 LUFS: tyle co gwar tłumu i ok. 13 dB poniżej mowy. To wynik rachunku ze wzmocnienia, a nie nowy pomiar.
+  2. Megafon odzywa się dopiero wtedy, gdy od 1,5 s nikt nie mówi i żadna kwestia nie czeka w kolejce lektora. Pierwszy raz słychać go więc w etapie S2-2, chwilę po poleceniu L2-03, a potem co 30–40 s, w następnej cichej chwili.
+  3. W etapie S2-3 nadal milczy. Komunikat, który jeszcze trwa przy wejściu w ten etap, cichnie w 0,6 s, żeby nie nałożył się na wezwanie M2-01.
+- **Bez zmian:** nagranie w postaci przetworzonej, z której nie da się złożyć słowa (D-73), wąskie pasmo, kierunek z głębi stoczni i ściszanie tła pod mową.
+- **Dane i kod:** `dzwieki.glosnosc.megafon_w_tle`, `dzwieki.megafon_w_tle_co_s` i `dzwieki.megafon_w_tle_po_ciszy_s` w `content/scena2-uklad.json`; `src/scenes/scena2/gate-sound.ts`.
+- **Do sprawdzenia w goglach:** czy odległy megafon słychać w tle, czy nie przeszkadza i czy nie da się w nim rozróżnić słów. Dźwięku z emulatora nie słyszę.
 
 ## Wnioski z obrazów referencyjnych
 
