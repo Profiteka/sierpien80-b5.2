@@ -6,6 +6,11 @@
  * układu, od postaci do postaci. Po ostatnim przejściu znika, a od początku drogi rusza
  * następna. Kartki zostają w tłumie przed bramą: żadna nie przechodzi przez kratę.
  * Wszystkie rysuje jedno wywołanie rysowania.
+ *
+ * Trzymana kartka stoi prawie pionowo przed trzymającym, zwrócona do niego jak do czytania,
+ * ale nigdy bokiem do gracza: gdyby gracz widział ją jako cienką kreskę, kartka obraca się
+ * ku niemu. Z rąk do rąk przechodzi łukiem ponad ramionami, żeby było ją widać także wtedy,
+ * gdy między graczem a trzymającym stoją inni ludzie.
  */
 import {
   Color,
@@ -28,20 +33,25 @@ const [WIDTH, HEIGHT] = SHEETS.wymiary;
 
 const PAPER = 0xf3ecd8;
 /** Kartka jest trzymana przed postacią, w tej odległości od jej osi (m). */
-const HELD_AHEAD = 0.2;
-/** W połowie przejścia kartka unosi się o tyle (m). */
-const ARC = 0.1;
-/** Pochylenie kartki w dłoniach (rad): zwrócona w górę i ku trzymającemu. */
-const TILT = -0.95;
+const HELD_AHEAD = 0.26;
+/** W połowie przejścia kartka unosi się o tyle (m): idzie ponad ramionami ludzi. */
+const ARC = 0.42;
+/** Pochylenie kartki w dłoniach (rad): górna krawędź lekko odchylona do tyłu. */
+const TILT = -0.2;
+/** Kartka jest odwrócona od gracza najwyżej o tyle (rad): widać co najmniej dwie trzecie jej szerokości. */
+const MOST_ASKEW = (50 * Math.PI) / 180;
 /** Czas, w którym kartka pojawia się i znika (s). */
 const APPEAR_SECONDS = 0.35;
 /** Kartka jest nieco jaśniejsza niż ubrania wokół, żeby było ją widać w półmroku. */
 const LIGHT_GAIN = 1.35;
+/** Najmniejsza jasność kartki, także z dala od lamp: papier jest jaśniejszy niż wszystko wokół. */
+const LIGHT_FLOOR = 0.6;
 
-/** Miejsce, w którym kartkę trzyma jedna postać, i kierunek tej postaci. */
+/** Miejsce, w którym kartkę trzyma jedna postać, i strona, w którą kartka jest zwrócona. */
 interface Hold {
   readonly position: Vector3;
-  readonly heading: number;
+  /** Kierunek od kartki ku trzymającemu (rad wokół osi pionowej). */
+  readonly facing: number;
 }
 
 /**
@@ -80,10 +90,26 @@ function buildPath(spots: readonly Spot[], points: readonly { x: number; z: numb
         SHEETS.wysokosc,
         holder.z + Math.cos(holder.heading) * HELD_AHEAD,
       ),
-      heading: holder.heading,
+      facing: holder.heading + Math.PI,
     });
   }
   return path;
+}
+
+/**
+ * Obrót kartki w miejscu `hold` widzianej z punktu `viewer`: jak najbliżej kierunku ku
+ * trzymającemu, ale odwrócona od gracza najwyżej o `MOST_ASKEW`. Obie strony kartki są takie
+ * same, więc liczy się tylko jej płaszczyzna.
+ */
+function sheetTurn(hold: Hold, viewer: Vector3): number {
+  const toViewer = Math.atan2(viewer.x - hold.position.x, viewer.z - hold.position.z);
+  let askew = turnBetween(toViewer, hold.facing);
+  if (askew > Math.PI / 2) {
+    askew -= Math.PI;
+  } else if (askew < -Math.PI / 2) {
+    askew += Math.PI;
+  }
+  return toViewer + Math.max(-MOST_ASKEW, Math.min(MOST_ASKEW, askew));
 }
 
 export class PassingSheets {
@@ -106,7 +132,7 @@ export class PassingSheets {
     this.paths = SHEETS.drogi
       .map((points) => buildPath(spots, points))
       .filter((path) => path.length > 1);
-    this.clocks = this.paths.map((_path, index) => -index * SHEETS.odstep_startu_s);
+    this.clocks = this.paths.map((_path, index) => startClock(index));
     this.object = new InstancedMesh(
       new PlaneGeometry(WIDTH, HEIGHT),
       new MeshBasicMaterial({ side: DoubleSide, toneMapped: false }),
@@ -122,11 +148,11 @@ export class PassingSheets {
     return this.paths.length;
   }
 
-  /** Kartki ruszają od początku swoich dróg. */
+  /** Kartki zaczynają krążyć; pierwsze są już w drodze (wywoływane przy wygaszonym obrazie). */
   start(): void {
     this.running = true;
     this.paths.forEach((_path, index) => {
-      this.clocks[index] = -index * SHEETS.odstep_startu_s;
+      this.clocks[index] = startClock(index);
     });
   }
 
@@ -135,7 +161,8 @@ export class PassingSheets {
     this.object.visible = false;
   }
 
-  update(deltaSeconds: number): void {
+  /** `viewer`: oczy gracza w układzie sceny. */
+  update(deltaSeconds: number, viewer: Vector3): void {
     if (!this.running) {
       return;
     }
@@ -159,16 +186,22 @@ export class PassingSheets {
         const to = path[step + 1];
         this.position.lerpVectors(from.position, to.position, eased);
         this.position.y += ARC * Math.sin(Math.PI * eased);
-        const heading = from.heading + turnBetween(from.heading, to.heading) * eased;
-        this.euler.set(TILT, heading, 0);
+        const turnFrom = sheetTurn(from, viewer);
+        const turn = turnFrom + turnBetween(turnFrom, sheetTurn(to, viewer)) * eased;
+        this.euler.set(TILT, turn, 0);
         this.turn.setFromEuler(this.euler);
         size = Math.min(
           1,
           clock / APPEAR_SECONDS,
           (total + APPEAR_SECONDS - clock) / APPEAR_SECONDS,
         );
-        figureLight(this.position.x, this.position.z, this.color)
-          .multiplyScalar(LIGHT_GAIN)
+        figureLight(this.position.x, this.position.z, this.color).multiplyScalar(LIGHT_GAIN);
+        this.color
+          .setRGB(
+            Math.max(LIGHT_FLOOR, this.color.r),
+            Math.max(LIGHT_FLOOR, this.color.g),
+            Math.max(LIGHT_FLOOR, this.color.b),
+          )
           .multiply(this.paper);
         this.object.setColorAt(index, this.color);
       }
@@ -188,6 +221,11 @@ export class PassingSheets {
     this.object.material.dispose();
     this.object.dispose();
   }
+}
+
+/** Czas kartki na drodze w chwili startu (s): pierwsza jest już w drodze, każda następna krócej. */
+function startClock(index: number): number {
+  return SHEETS.w_drodze_s - index * SHEETS.odstep_startu_s;
 }
 
 /** Najkrótszy obrót z kierunku `from` do `to` (rad). */

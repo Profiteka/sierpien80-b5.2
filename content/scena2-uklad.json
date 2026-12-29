@@ -1,14 +1,14 @@
 {
   "format": "sierpien80.uklad.v1",
-  "opis": "Układ sceny 2 w metrach. Początek układu leży na ziemi pod graczem w chwili startu sceny. Oś −Z wskazuje bramę, oś +X prawą stronę gracza, oś Y górę. Kierunki postaci w stopniach: 0 oznacza twarzą do bramy, wartości dodatnie obrót w prawą stronę gracza. Rozmówcy (tlum.rozmowcy i stoczniowiec z polem rozmowca) stoją 2–6 m od gracza; w pasie o połowie szerokości pas_widocznosci między graczem a rozmówcą nie staje nikt inny. Moc i zasięg lamp opisują światło zapisane w wierzchołkach otoczenia (src/scenes/scena2/light.ts). Sekcje gracz.napisy, gracz.plansza, wskazywanie, brat, paczka, kartki i dzwieki opisują przebieg sceny: gdzie stają napisy i plansza, jak duży jest obszar wskazywania rozmówcy, skąd przychodzi brat, gdzie paczka przechodzi przez kratę, którędy idą kartki i jak głośne jest tło. Układ jest poglądowy (03_SCENY.md).",
+  "opis": "Układ sceny 2 w metrach. Początek układu leży na ziemi pod graczem w chwili startu sceny. Oś −Z wskazuje bramę, oś +X prawą stronę gracza, oś Y górę. Kierunki postaci w stopniach: 0 oznacza twarzą do bramy, wartości dodatnie obrót w prawą stronę gracza. Rozmówcy (tlum.rozmowcy i stoczniowiec z polem rozmowca) stoją 2–6 m od gracza; w pasie o połowie szerokości pas_widocznosci między graczem a rozmówcą nie staje nikt inny. Moc i zasięg lamp opisują światło zapisane w wierzchołkach otoczenia (src/scenes/scena2/light.ts). Sekcje kwiaty i ramy opisują wystrój bramy. Sekcje gracz.napisy, gracz.plansza, wskazywanie, brat, paczka, kartki i dzwieki opisują przebieg sceny: gdzie stają napisy i plansza, jak duży jest obszar wskazywania rozmówcy, skąd przychodzi brat, gdzie paczka przechodzi przez kratę, którędy idą kartki i jak głośne jest tło. Scena staje wokół gracza na nowo przy każdej zmianie miejsca (plac, gracz.pod_brama, gracz.przy_kracie), zawsze przy wygaszonym obrazie: na placu i przy kracie tak, że brama jest tam, gdzie gracz właśnie patrzy, a pod bramą obrócona o patrzy_w_prawo stopni, czyli gracz ma bramę z lewej, a przed sobą słup z głośnikami i ludzi, wśród których krążą kartki. Układ jest poglądowy (03_SCENY.md).",
   "gracz": {
     "oczy_min": 1.55,
     "wolne_miejsce": 1.9,
-    "pod_brama": { "x": 0.2, "z": -3.7, "wolne_miejsce": 1.35 },
+    "pod_brama": { "x": 0.2, "z": -3.7, "wolne_miejsce": 1.35, "patrzy_w_prawo": 65 },
     "przy_kracie": { "x": 0.39, "z": -4.45, "wolne_miejsce": 1.25 },
     "przejscie_do_bramy": { "polowa_szerokosci": 0.75 },
     "napisy": {
-      "uwaga": "Napisy i podpowiedzi stoją w scenie przed graczem, poniżej linii wzroku. Litery mają wysokość czytelną z odległości litery_z_odleglosci; napisy stojące dalej są odpowiednio większe. Na placu (etapy S2-1, S2-2 i plansza) i pod bramą (S2-3) napisy stają tam, gdzie gracz patrzy w chwili, gdy zaczyna się kwestia; pod bramą bliżej, żeby nie dotykały prętów ani ludzi. Przy kracie (S2-4) do prętów jest za blisko, żeby napisy zmieściły się przed nimi: stają za prętami w jednym z miejsc za_pretami_x (współrzędna X środka napisów w układzie sceny; pierwsze miejsce leży tuż obok brata) albo po stronie gracza, pod kątem co najmniej kat od kierunku bramy. Wybierane jest miejsce najbliższe kierunkowi patrzenia. Gdy gracz odwróci się od napisów o więcej niż za_spojrzeniem_od_kata na dłużej niż za_spojrzeniem_po_s, napisy stają na nowo.",
+      "uwaga": "Napisy i podpowiedzi stoją w scenie przed graczem, poniżej linii wzroku. Litery mają wysokość czytelną z odległości litery_z_odleglosci; napisy stojące dalej są odpowiednio większe. Na placu (etapy S2-1, S2-2 i plansza) i pod bramą (S2-3) napisy stają tam, gdzie gracz patrzy w chwili, gdy zaczyna się kwestia; pod bramą bliżej, żeby nie dotykały prętów ani ludzi. Przy kracie (S2-4) do prętów jest za blisko, żeby napisy zmieściły się przed nimi: stają za prętami w jednym z miejsc za_pretami_x (współrzędna X środka napisów w układzie sceny; pierwsze miejsce leży tuż obok brata) albo po stronie gracza, pod kątem co najmniej kat od kierunku bramy. Wybierane jest miejsce najbliższe kierunkowi patrzenia. Napisy stojące za prętami są rysowane tak, jakby leżały na płaszczyźnie rysowane_przed_pretami metrów przed osią kraty (po stronie gracza): pręty, poprzeczki i zamek bramy ich nie przecinają, a dłoń gracza, paczka i ramka podpowiedzi dalej je zasłaniają. Gdy gracz odwróci się od napisów o więcej niż za_spojrzeniem_od_kata na dłużej niż za_spojrzeniem_po_s, napisy stają na nowo.",
       "litery_z_odleglosci": 1.5,
       "szerokosc": 0.9,
       "za_spojrzeniem_po_s": 1,
@@ -19,6 +19,7 @@
         "ponizej_oczu": 0.36,
         "za_pretami": 1,
         "za_pretami_x": [0.59, 1.75, -0.95],
+        "rysowane_przed_pretami": 0.055,
         "po_stronie_gracza": { "odleglosc": 0.9, "kat": 100 }
       }
     },
@@ -144,27 +145,31 @@
     "macha_od_odleglosci": 2.5
   },
   "paczka": {
-    "uwaga": "Paczka leży w dłoni gracza, przed kontrolerem. Przechodzi do brata, gdy jej przód dotknie płaszczyzny prętów w pasie przy bracie: od w_lewo do w_prawo od brata i na wysokości od y_od do y_do. Wskaznik to ramka podpowiedzi na kracie: pokazuje, gdzie wsunąć dłoń. Bez kontrolera paczka wisi przed graczem w miejscu bez_kontrolera (od głowy gracza).",
+    "uwaga": "Paczka leży w dłoni gracza, przed kontrolerem. Przechodzi do brata, gdy jej przód dotknie płaszczyzny prętów w pasie przy bracie: od w_lewo do w_prawo od brata i na wysokości od y_od do y_do. Wskaznik to ramka podpowiedzi na kracie: pokazuje, gdzie wsunąć dłoń; wisi przed_pretami metrów przed osią kraty, po stronie gracza. Bez kontrolera paczka wisi przed graczem w miejscu bez_kontrolera (od głowy gracza).",
     "wymiary": [0.13, 0.1, 0.19],
     "przed_dlonia": 0.11,
     "nad_dlonia": 0.015,
     "przy_bracie": { "w_lewo": 0.6, "w_prawo": 0.85, "y_od": 0.65, "y_do": 2.05 },
     "u_brata": { "wysokosc": 1.12, "przed_nim": 0.22 },
-    "wskaznik": { "x_od": 0.1, "x_do": 0.47, "y_od": 1.1, "y_do": 1.52, "grubosc": 0.014 },
+    "wskaznik": { "x_od": 0.1, "x_do": 0.47, "y_od": 1.1, "y_do": 1.52, "grubosc": 0.014, "przed_pretami": 0.07 },
     "bez_kontrolera": { "w_bok": -0.2, "ponizej_oczu": 0.42, "przed_graczem": 0.36 },
     "przelot_s": 0.7
   },
   "kartki": {
-    "uwaga": "Kartki bez treści przechodzą w tłumie z rąk do rąk. Każda droga to lista punktów: kartkę trzyma kolejno postać, która stoi najbliżej każdego z nich (nie dalej niż przyciaganie). Droga kończy się wcześniej, gdy do następnej postaci jest dalej niż najdalej_do_sasiada. Dwie pierwsze drogi biegną przy samej bramie, po obu stronach miejsca, w którym gracz czeka pod bramą; dwie następne w głębi tłumu. Żadna kartka nie przechodzi przez kratę.",
+    "uwaga": "Kartki bez treści przechodzą w tłumie z rąk do rąk. Każda droga to lista punktów: kartkę trzyma kolejno postać, która stoi najbliżej każdego z nich (nie dalej niż przyciaganie). Droga kończy się wcześniej, gdy do następnej postaci jest dalej niż najdalej_do_sasiada. Trzymana kartka jest zwrócona do trzymającego, ale nigdy bokiem do gracza, a z rąk do rąk przechodzi łukiem ponad ramionami. Gdy etap się zaczyna, pierwsza kartka jest w drodze od w_drodze_s sekund, a każda następna o odstep_startu_s krócej. Pierwsze dwie drogi biegną po prawej stronie bramy, pod słupem z głośnikami: te osoby gracz ma przed sobą, gdy czeka pod bramą (gracz.pod_brama.patrzy_w_prawo). Pierwsza kończy się u dwóch osób stojących najbliżej gracza, więc kartka przechodzi z rąk do rąk tuż przed nim. Każdą z tych dróg idą dwie kartki, jedna za drugą. Trzecia droga biegnie po lewej stronie bramy, dwie ostatnie przez plac. Żadna kartka nie przechodzi przez kratę. Wymiary w metrach: arkusz A4.",
     "drogi": [
       [
         { "x": 4.01, "z": -4.03 },
         { "x": 3.36, "z": -3.81 },
         { "x": 2.63, "z": -4.34 },
         { "x": 1.54, "z": -3.8 },
-        { "x": 1.86, "z": -3.04 },
-        { "x": 2.14, "z": -2.4 },
-        { "x": 1.35, "z": -1.86 }
+        { "x": 1.86, "z": -3.04 }
+      ],
+      [
+        { "x": 4.33, "z": -2.8 },
+        { "x": 3.21, "z": -2.9 },
+        { "x": 2.62, "z": -3.5 },
+        { "x": 2.14, "z": -2.4 }
       ],
       [
         { "x": -4.15, "z": -3.71 },
@@ -172,6 +177,19 @@
         { "x": -2.76, "z": -3.4 },
         { "x": -2.03, "z": -3.26 },
         { "x": -1.17, "z": -3.83 }
+      ],
+      [
+        { "x": 4.01, "z": -4.03 },
+        { "x": 3.36, "z": -3.81 },
+        { "x": 2.63, "z": -4.34 },
+        { "x": 1.54, "z": -3.8 },
+        { "x": 1.86, "z": -3.04 }
+      ],
+      [
+        { "x": 4.33, "z": -2.8 },
+        { "x": 3.21, "z": -2.9 },
+        { "x": 2.62, "z": -3.5 },
+        { "x": 2.14, "z": -2.4 }
       ],
       [
         { "x": 2.25, "z": -0.48 },
@@ -192,21 +210,23 @@
     ],
     "przyciaganie": 0.6,
     "najdalej_do_sasiada": 1.5,
-    "wymiary": [0.15, 0.21],
-    "wysokosc": 1.3,
-    "przelot_s": 0.9,
-    "postoj_s": 0.7,
-    "odstep_startu_s": 2.2
+    "wymiary": [0.21, 0.297],
+    "wysokosc": 1.45,
+    "przelot_s": 1.2,
+    "postoj_s": 1.6,
+    "odstep_startu_s": 1.6,
+    "w_drodze_s": 5.6
   },
   "dzwieki": {
-    "uwaga": "Tło sceny: gwar i kroki tłumu z nagrań odtwarzanych w pętli oraz odległy głos z megafonu bez słów. Głośności są wzmocnieniem nagrania przed szyną tła; pod_mowa to ściszenie tła, gdy ktoś mówi. Odległy megafon odzywa się co kilkadziesiąt sekund, nigdy w etapie z wezwaniem M2-01.",
+    "uwaga": "Tło sceny: gwar i kroki tłumu z nagrań odtwarzanych w pętli oraz odległy głos z megafonu bez słów. Głośności są wzmocnieniem nagrania przed szyną tła; pod_mowa to ściszenie tła, gdy ktoś mówi. Odległy megafon odzywa się co megafon_w_tle_co_s sekund (pierwszy raz po megafon_w_tle_pierwszy_po_s), ale dopiero wtedy, gdy od megafon_w_tle_po_ciszy_s sekund nikt nie mówi i żadna kwestia nie czeka w kolejce. Nigdy w etapie z wezwaniem M2-01: komunikat, który wtedy jeszcze trwa, cichnie.",
     "gwar": "gwar-tlumu.mp3",
     "kroki": "kroki-tlumu.mp3",
     "megafon_w_tle": "megafon-bez-slow.mp3",
-    "glosnosc": { "szyna": 1.4, "gwar": 4.2, "kroki": 1.8, "megafon_w_tle": 0.2, "pod_mowa": 0.55 },
+    "glosnosc": { "szyna": 1.4, "gwar": 4.2, "kroki": 1.8, "megafon_w_tle": 0.34, "pod_mowa": 0.55 },
     "megafon_w_tle_skad": { "x": -18, "z": -60 },
     "megafon_w_tle_pierwszy_po_s": [9, 14],
-    "megafon_w_tle_co_s": [38, 52],
+    "megafon_w_tle_co_s": [30, 40],
+    "megafon_w_tle_po_ciszy_s": 1.5,
     "megafon_w_tle_pasmo_hz": [380, 1900],
     "glosniki_wysokosc_sluchania": 6.05
   }

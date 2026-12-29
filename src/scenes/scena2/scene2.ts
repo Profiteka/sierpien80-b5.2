@@ -51,7 +51,7 @@ import type { GameScene, Placement, SceneContext } from '../scene';
 import { GateCrowd } from './crowd';
 import { DuskSky } from './dusk-sky';
 import { GateSound } from './gate-sound';
-import { buildHaloMesh } from './halo';
+import { Halos } from './halo';
 import { DEGREES, GATE, LAYOUT } from './layout';
 import { figureLight } from './light';
 import { Parcel } from './parcel';
@@ -88,16 +88,26 @@ const SPOT_NAMES = new Map<Spot, string>([
   [BARS, 'przy kracie'],
 ]);
 const STAGE_SPOTS: Readonly<Record<string, Spot>> = { 'S2-3': GATE_SIDE, 'S2-4': BARS };
+/**
+ * Pod bramą scena staje tak, że gracz ma przed sobą słup z głośnikami i ludzi z kartkami,
+ * a bramę z lewej: tyle radianów w prawo od kierunku bramy (content/scena2-uklad.json).
+ * W pozostałych miejscach gracz ma bramę przed sobą.
+ */
+const GATE_SIDE_VIEW = PLAYER.pod_brama.patrzy_w_prawo * DEGREES;
 
 /** Czas ściemnienia i rozjaśnienia obrazu przy zmianie etapu (s). */
 const STAGE_FADE_SECONDS = 0.4;
 /** Cisza przed pierwszą kwestią etapu (s): gracz ma chwilę, żeby się rozejrzeć. */
-const BEFORE_FIRST_LINE = { 'S2-1': 1.2, 'S2-3': 1.2, 'S2-4': 2.4 } as const;
+const BEFORE_FIRST_LINE = { 'S2-1': 1.2, 'S2-3': 3, 'S2-4': 2.4 } as const;
 /**
  * Cisza między wezwaniem przez megafon a kwestią lektora (s): gracz ma czas zobaczyć kartki
  * w tłumie, zanim lektor powie, czym są.
  */
-const AFTER_CALL_SECONDS = 6;
+const AFTER_CALL_SECONDS = 8;
+/** Kwestia lektora o kartkach; etap S2-3 kończy się chwilę po niej. */
+const SHEETS_LINE = 'L2-04';
+/** Po tej kwestii gracz jeszcze przez chwilę patrzy na kartki, zanim obraz zgaśnie (s). */
+const AFTER_SHEETS_SECONDS = 2.5;
 /** Brat macha przez `on` sekund, opuszcza rękę na `off` sekund i macha znowu. */
 const WAVING = { on: 2.6, off: 1.7 } as const;
 /** Wielkość pisma podpowiedzi. */
@@ -147,7 +157,7 @@ export class Scene2 implements GameScene {
   private readonly root: Entity;
   private readonly surroundings: Mesh<BufferGeometry, MeshBasicMaterial>;
   private readonly sky = new DuskSky();
-  private readonly halos = buildHaloMesh();
+  private readonly halos = new Halos();
   private readonly crowd = new GateCrowd();
   private readonly pointing: Pointing;
   private readonly parcel = new Parcel();
@@ -184,6 +194,8 @@ export class Scene2 implements GameScene {
   private slotAwaySeconds = 0;
   /** Czy napisy stoją w stałym miejscu za prętami. */
   private slotBehindBars = false;
+  /** Płaszczyzna tuż przed kratą w układzie świata: napisy zza prętów są rysowane na niej. */
+  private readonly barsPlane = { point: new Vector3(), normal: new Vector3(0, 0, 1) };
 
   private helpLevel: HelpLevel = 0;
   private hintKey: HintKey = '';
@@ -239,6 +251,7 @@ export class Scene2 implements GameScene {
     this.subtitles = new Subtitles(context.audio, {
       distance: CAPTIONS.litery_z_odleglosci,
       width: CAPTIONS.szerokosc,
+      seeThrough: true,
     });
     this.hint = new TextPanel({
       width: CAPTIONS.szerokosc,
@@ -247,6 +260,7 @@ export class Scene2 implements GameScene {
       radius: 0.02,
       anchor: 'bottom',
       pixelsPerMeter: 1400,
+      seeThrough: true,
     });
     this.hint.object.visible = false;
     this.slot.add(this.subtitles.object, this.hint.object);
@@ -254,7 +268,7 @@ export class Scene2 implements GameScene {
     this.group.add(
       this.surroundings,
       this.sky.object,
-      this.halos,
+      this.halos.object,
       this.crowd.object,
       this.pointing.object,
       this.sheets.object,
@@ -315,7 +329,7 @@ export class Scene2 implements GameScene {
   }
 
   place(placement: Placement): void {
-    this.stand(placement.head, true);
+    this.stand(placement.head);
   }
 
   begin(): void {
@@ -326,12 +340,13 @@ export class Scene2 implements GameScene {
   update(deltaSeconds: number): void {
     this.seconds += deltaSeconds;
     this.readHead();
+    this.halos.follow(this.head);
     this.holdParcel();
     this.crowd.update(deltaSeconds);
     if (this.parcel.update(deltaSeconds)) {
       this.onGiven();
     }
-    this.sheets.update(deltaSeconds);
+    this.sheets.update(deltaSeconds, this.head);
 
     this.narration.update(deltaSeconds);
     this.machine.update(deltaSeconds);
@@ -342,7 +357,7 @@ export class Scene2 implements GameScene {
     this.followGaze(deltaSeconds);
     this.aimVoice();
     this.sound?.duck(this.narration.speaking !== null);
-    this.sound?.update(deltaSeconds);
+    this.sound?.update(deltaSeconds, !this.narration.busy);
   }
 
   describe(): string {
@@ -398,8 +413,7 @@ export class Scene2 implements GameScene {
     this.group.removeFromParent();
     this.surroundings.geometry.dispose();
     this.surroundings.material.dispose();
-    this.halos.geometry.dispose();
-    this.halos.material.dispose();
+    this.halos.dispose();
     this.frame.traverse((child) => {
       if (child instanceof Mesh) {
         child.geometry.dispose();
@@ -411,16 +425,17 @@ export class Scene2 implements GameScene {
   // ── Miejsce gracza ───────────────────────────────────────────────────────────────────
 
   /**
-   * Stawia scenę wokół gracza: jego głowa trafia w bieżące miejsce (`spot`). `facing`: brama
-   * staje tam, gdzie gracz patrzy (start sceny i wyśrodkowanie widoku); bez tego scena
-   * zachowuje kierunek i tylko się przesuwa (zmiana etapu). Gracz, który siedzi, ma oczy
-   * niżej niż stojący wokół ludzie: ziemia sceny leży wtedy odpowiednio niżej niż podłoga
-   * pokoju i gracz patrzy z wysokości stojącego człowieka. Wywoływane tylko przy wygaszonym
-   * obrazie.
+   * Stawia scenę wokół gracza: jego głowa trafia w bieżące miejsce (`spot`), a to, co w tym
+   * miejscu ważne, staje tam, gdzie gracz właśnie patrzy. Na placu i przy kracie jest to
+   * brama; pod bramą słup z głośnikami i ludzie z kartkami, z bramą po lewej. Gracz nie musi
+   * się więc obracać po zmianie miejsca, także na krześle, które się nie obraca. Gracz,
+   * który siedzi, ma oczy niżej niż stojący wokół ludzie: ziemia sceny leży wtedy
+   * odpowiednio niżej niż podłoga pokoju i gracz patrzy z wysokości stojącego człowieka.
+   * Wywoływane tylko przy wygaszonym obrazie.
    */
-  private stand(head: HeadPose, facing: boolean): void {
+  private stand(head: HeadPose): void {
     const { x, z } = this.spot;
-    const yaw = facing ? head.yaw : this.group.rotation.y;
+    const yaw = head.yaw + (this.spot === GATE_SIDE ? GATE_SIDE_VIEW : 0);
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
     this.lift = Math.max(0, PLAYER.oczy_min - head.position.y);
@@ -432,6 +447,7 @@ export class Scene2 implements GameScene {
     );
     this.group.updateMatrixWorld(true);
     this.readHead();
+    this.halos.face(this.head);
     this.anchorSlot();
     this.placeBoard();
   }
@@ -472,10 +488,27 @@ export class Scene2 implements GameScene {
     this.slotBehindBars = false;
     if (this.spot === BARS) {
       this.anchorAtBars();
-      return;
+    } else {
+      const place = this.spot === GATE_SIDE ? CAPTIONS.pod_brama : CAPTIONS.na_placu;
+      this.setSlot(this.gaze, place.odleglosc, place.ponizej_oczu);
     }
-    const place = this.spot === GATE_SIDE ? CAPTIONS.pod_brama : CAPTIONS.na_placu;
-    this.setSlot(this.gaze, place.odleglosc, place.ponizej_oczu);
+    this.showThroughBars(this.slotBehindBars);
+  }
+
+  /**
+   * Napisy stojące za prętami są rysowane tak, jakby leżały tuż przed kratą: pręty i poprzeczki
+   * bramy ich nie przecinają, a dłoń gracza z paczką dalej je zasłania. Stoją tam, gdzie stały.
+   */
+  private showThroughBars(on: boolean): void {
+    let plane = null;
+    if (on) {
+      const near = CAPTIONS.przy_kracie;
+      this.group.localToWorld(this.barsPlane.point.set(0, 0, GATE.z + near.rysowane_przed_pretami));
+      this.barsPlane.normal.set(0, 0, 1).transformDirection(this.group.matrixWorld);
+      plane = this.barsPlane;
+    }
+    this.subtitles.showThrough(plane);
+    this.hint.showThrough(plane);
   }
 
   /**
@@ -601,6 +634,8 @@ export class Scene2 implements GameScene {
       ready();
       return;
     }
+    // Pomoc należała do etapu, który się skończył: jej podpowiedź nie może mignąć przy wygaszaniu.
+    this.helpLevel = 0;
     const changed = this.context.transition(
       () => this.arrange(stage.id, false),
       stage.wygaszenie_s ?? STAGE_FADE_SECONDS,
@@ -630,14 +665,13 @@ export class Scene2 implements GameScene {
     this.pointing.setEnabled(false);
     this.pointing.setAll('hidden');
     this.sound?.allowDistant(stageId !== 'S2-3');
-    if (stageId !== 'S2-3' && stageId !== 'S2-4') {
+    if (stageId === 'S2-3' || (fresh && stageId === 'S2-4')) {
+      // Kartki krążą w tłumie od etapu S2-3; ruszają przy wygaszonym obrazie.
+      this.sheets.start();
+    } else if (stageId !== 'S2-4') {
       this.sheets.stop();
     }
     if (fresh) {
-      if (stageId === 'S2-4') {
-        // Kartki krążą w tłumie od etapu S2-3.
-        this.sheets.start();
-      }
       if (stageId === 'S2-5') {
         this.crowd.placeBrother(BARS);
         this.parcel.placeGiven(this.brotherHands(), this.brotherFacing());
@@ -646,7 +680,7 @@ export class Scene2 implements GameScene {
       return;
     }
     if (this.spot !== before) {
-      this.stand(this.context.head(), false);
+      this.stand(this.context.head());
     }
     if (stageId === 'S2-5') {
       this.showBoard();
@@ -669,14 +703,15 @@ export class Scene2 implements GameScene {
         this.narration.add({ line: 'L2-03' });
         break;
       case 'S2-3':
-        // Kartki ruszają razem z wezwaniem: gracz, który obróci się w stronę głośników,
-        // ma je wtedy przed sobą.
+        // Kartki krążą od początku etapu w tłumie, który gracz ma przed sobą; po wezwaniu
+        // i po kwestii lektora zostaje chwila, żeby im się przyjrzeć.
         this.narration.add(
           { wait: BEFORE_FIRST_LINE['S2-3'] },
-          { run: () => this.sheets.start() },
           { line: CALL_LINE },
           { wait: AFTER_CALL_SECONDS },
-          { line: 'L2-04' },
+          { line: SHEETS_LINE },
+          { wait: AFTER_SHEETS_SECONDS },
+          { run: () => this.machine.emit(`koniec_kwestii:${SHEETS_LINE}`) },
         );
         break;
       case 'S2-4':
@@ -881,7 +916,10 @@ export class Scene2 implements GameScene {
       this.markTalkers();
       this.machine.progress();
     }
-    this.machine.emit(`koniec_kwestii:${line}`);
+    if (line !== SHEETS_LINE) {
+      // Po kwestii o kartkach etap kończy się z opóźnieniem (openStage).
+      this.machine.emit(`koniec_kwestii:${line}`);
+    }
     if (line === GATE_LINES[1] || line === 'L2-06') {
       const done = this.assistDone;
       this.assistDone = null;
@@ -1043,7 +1081,7 @@ function buildFrame(): Mesh<BufferGeometry, MeshBasicMaterial> {
     }),
   );
   // Dolna listwa jest siatką główną; pozostałe trzy korzystają z tego samego materiału.
-  frame.position.set((mark.x_od + mark.x_do) / 2, mark.y_od, GATE.z + 0.045);
+  frame.position.set((mark.x_od + mark.x_do) / 2, mark.y_od, GATE.z + mark.przed_pretami);
   const top = new Mesh(frame.geometry, frame.material);
   top.position.y = height;
   const sideGeometry = new BoxGeometry(thickness, height, thickness);

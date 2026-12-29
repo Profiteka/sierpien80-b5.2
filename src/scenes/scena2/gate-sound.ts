@@ -4,7 +4,8 @@
  *
  * Gwar i kroki to dwa nagrania odtwarzane w pętli. Odległy megafon to trzecie nagranie,
  * w którym nie da się rozróżnić słów: odzywa się co kilkadziesiąt sekund z głębi stoczni,
- * ściszone i przytłumione. Gdy ktoś mówi, całe tło cichnie, żeby mowa była zrozumiała.
+ * ściszone i przytłumione, i tylko w cichej chwili, gdy nikt nie mówi ani zaraz nie zacznie.
+ * Gdy ktoś mówi, całe tło cichnie, żeby mowa była zrozumiała.
  * Nazwy plików i głośności podaje content/scena2-uklad.json.
  */
 import type { AudioEngine } from '../../engine/audio';
@@ -18,8 +19,8 @@ const LEVEL = SOUND.glosnosc;
 const DUCK_SECONDS = 0.25;
 /** Stała czasu, z jaką tłum narasta po starcie sceny (s). */
 const RISE_SECONDS = 1.2;
-/** Odległy megafon czeka tyle sekund, gdy nie wolno mu się odezwać, i próbuje ponownie. */
-const RETRY_SECONDS = 4;
+/** Odległy megafon, któremu etap odbiera głos, cichnie w tyle sekund. */
+const DISTANT_FADE_SECONDS = 0.6;
 /** Jak daleko w bok odchodzi w panoramie odległy megafon. */
 const DISTANT_PAN = 0.6;
 
@@ -32,6 +33,9 @@ export class GateSound {
   private readonly crowd: CrowdSound;
   private distantSource: AudioBufferSourceNode | null = null;
   private distantPan: StereoPannerNode | null = null;
+  private distantLevel: GainNode | null = null;
+  /** Od tylu sekund nikt nie mówi i lektor niczego nie zapowiada. */
+  private quietSeconds = 0;
   private untilDistant: number;
   private distantAllowed = true;
   private distantPlayed = 0;
@@ -85,15 +89,25 @@ export class GateSound {
     );
   }
 
-  /** Czy odległy megafon może się teraz odezwać (nie w etapie z wezwaniem M2-01). */
+  /**
+   * Czy odległy megafon może się teraz odezwać (nie w etapie z wezwaniem M2-01). Komunikat,
+   * który jeszcze trwa, cichnie: nie może nałożyć się na wezwanie.
+   */
   allowDistant(on: boolean): void {
     this.distantAllowed = on;
+    if (!on && this.distantSource && this.distantLevel) {
+      const now = this.context.currentTime;
+      this.distantLevel.gain.setTargetAtTime(0, now, DISTANT_FADE_SECONDS / 3);
+      this.distantSource.stop(now + DISTANT_FADE_SECONDS);
+    }
   }
 
-  update(deltaSeconds: number): void {
+  /** `quiet`: nikt teraz nie mówi i żadna kwestia nie czeka w kolejce. */
+  update(deltaSeconds: number, quiet: boolean): void {
     if (this.stopped) {
       return;
     }
+    this.quietSeconds = quiet ? this.quietSeconds + deltaSeconds : 0;
     if (this.distantPan) {
       const heard = this.hear(SOUND.megafon_w_tle_skad.x, SOUND.megafon_w_tle_skad.z);
       this.distantPan.pan.setTargetAtTime(heard.side * DISTANT_PAN, this.context.currentTime, 0.1);
@@ -103,8 +117,12 @@ export class GateSound {
     if (this.untilDistant > 0) {
       return;
     }
-    if (!this.distantAllowed || !this.distant) {
-      this.untilDistant = RETRY_SECONDS;
+    if (
+      !this.distantAllowed ||
+      !this.distant ||
+      this.quietSeconds < SOUND.megafon_w_tle_po_ciszy_s
+    ) {
+      // Czeka na cichą chwilę w etapie, w którym wolno mu się odezwać.
       return;
     }
     this.playDistant(this.distant);
@@ -151,11 +169,13 @@ export class GateSound {
       if (this.distantSource === source) {
         this.distantSource = null;
         this.distantPan = null;
+        this.distantLevel = null;
       }
     };
     source.start();
     this.distantSource = source;
     this.distantPan = pan;
+    this.distantLevel = level;
     this.distantPlayed += 1;
   }
 }
