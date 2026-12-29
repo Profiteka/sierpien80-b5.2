@@ -158,6 +158,38 @@ export class ShapeBatch {
   }
 
   /**
+   * Czworokąt płaski z osobnym kolorem w każdym narożniku: kolor przechodzi między nimi płynnie.
+   * Widoczny z tej strony, z której wierzchołki biegną przeciwnie do ruchu wskazówek zegara.
+   */
+  quadShaded(
+    corners: readonly [Triple, Triple, Triple, Triple],
+    colors: readonly [
+      ColorRepresentation,
+      ColorRepresentation,
+      ColorRepresentation,
+      ColorRepresentation,
+    ],
+  ): this {
+    const [a, b, c] = corners;
+    const normal = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+      .cross(new Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]))
+      .normalize();
+    const first = this.positions.length / 3;
+    corners.forEach((point, index) => {
+      this.positions.push(
+        point[0] + this.shift.x,
+        point[1] + this.shift.y,
+        point[2] + this.shift.z,
+      );
+      this.normals.push(normal.x, normal.y, normal.z);
+      this.color.set(colors[index]);
+      this.colors.push(this.color.r, this.color.g, this.color.b);
+    });
+    this.indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    return this;
+  }
+
+  /**
    * Czworokąt płaski zwrócony w stronę wskazaną wektorem `toward`.
    * Wierzchołki podaje się po obwodzie, w dowolnym kierunku obiegu.
    */

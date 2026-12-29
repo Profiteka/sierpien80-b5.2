@@ -8,7 +8,7 @@ import type { AudioEngine, SpeechPlayback, SpeechTiming, VoiceRoute } from './au
 import { UI_COLORS } from './palette';
 import { readableSize } from './readability';
 import { splitIntoCues, timeCues } from './speech-timing';
-import { TextPanel } from './text-panel';
+import { TextPanel, type ThroughPlane } from './text-panel';
 
 export interface SubtitleOptions {
   /**
@@ -18,6 +18,8 @@ export interface SubtitleOptions {
   distance: number;
   /** Szerokość panelu w metrach. Domyślnie proporcjonalna do wielkości pisma. */
   width?: number;
+  /** Napisy da się pokazać przez cienką przeszkodę, na przykład przez pręty (`showThrough`). */
+  seeThrough?: boolean;
 }
 
 /** Napisy zostają jeszcze chwilę po końcu nagrania (s). */
@@ -54,8 +56,14 @@ export class Subtitles {
       anchor: 'bottom',
       contentAlign: 'bottom',
       fitBackground: true,
+      seeThrough: options.seeThrough ?? false,
     });
     this.panel.object.visible = false;
+  }
+
+  /** Pokazuje napisy przez przeszkodę stojącą na płaszczyźnie `plane`; `null`: zwyczajnie. */
+  showThrough(plane: ThroughPlane | null): void {
+    this.panel.showThrough(plane);
   }
 
   /** Obiekt panelu. Dolna krawędź leży w początku układu; tekst widać od strony +Z. */

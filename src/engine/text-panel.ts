@@ -13,6 +13,7 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
   SRGBColorSpace,
+  Vector3,
 } from '@iwsdk/core';
 import { keepsWithNext } from './typography';
 
@@ -79,6 +80,17 @@ export interface TextPanelOptions {
    * przed startem sceny.
    */
   overlay?: boolean;
+  /**
+   * Panel, który da się pokazać przez cienką przeszkodę stojącą bliżej gracza, na przykład
+   * przez pręty bramy (`showThrough`).
+   */
+  seeThrough?: boolean;
+}
+
+/** Płaszczyzna w układzie świata: punkt i normalna zwrócona do gracza. */
+export interface ThroughPlane {
+  readonly point: Vector3;
+  readonly normal: Vector3;
 }
 
 interface Word {
@@ -110,6 +122,28 @@ const sharedPlane = new PlaneGeometry(1, 1);
 /** Kolejność rysowania paneli nakładanych na wygaszony obraz (sfera wygaszenia ma 10 000). */
 const OVERLAY_RENDER_ORDER = 10_100;
 
+/**
+ * Dopiski do programu cieniującego panelu pokazywanego przez przeszkodę. Wierzchołek zostaje
+ * na swoim miejscu na ekranie, a jego głębia jest liczona w punkcie, w którym promień od oka
+ * przecina podaną płaszczyznę. Panel zasłania wtedy wszystko, co leży za tą płaszczyzną,
+ * a jego samego zasłania tylko to, co leży przed nią.
+ */
+const THROUGH_UNIFORMS = `uniform float uThroughOn;
+uniform vec3 uThroughPoint;
+uniform vec3 uThroughNormal;`;
+const THROUGH_DEPTH = `if (uThroughOn > 0.5) {
+  vec3 throughPoint = (viewMatrix * vec4(uThroughPoint, 1.0)).xyz;
+  vec3 throughNormal = mat3(viewMatrix) * uThroughNormal;
+  float throughAlong = dot(throughNormal, mvPosition.xyz);
+  if (abs(throughAlong) > 0.00001) {
+    float throughShare = dot(throughNormal, throughPoint) / throughAlong;
+    if (throughShare > 0.0 && throughShare < 1.0) {
+      vec4 throughNearer = projectionMatrix * vec4(mvPosition.xyz * throughShare, 1.0);
+      gl_Position.z = throughNearer.z / throughNearer.w * gl_Position.w;
+    }
+  }
+}`;
+
 /** Wczytuje kroje potrzebne do rysowania na płótnie. Wywołaj raz przed pierwszym panelem. */
 export async function loadPanelFonts(): Promise<void> {
   if (!document.fonts) {
@@ -134,6 +168,12 @@ export class TextPanel {
   private readonly mesh: Mesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly pixelsPerMeter: number;
   private heightMeters = 0;
+  /** Płaszczyzna, przed którą panel jest rysowany (`showThrough`); `on` = 0: zwykłe rysowanie. */
+  private readonly through = {
+    on: { value: 0 },
+    point: { value: new Vector3() },
+    normal: { value: new Vector3(0, 0, 1) },
+  };
 
   constructor(options: TextPanelOptions) {
     this.options = {
@@ -149,6 +189,7 @@ export class TextPanel {
       fitBackground: false,
       defaultColor: '#f6efe2',
       overlay: false,
+      seeThrough: false,
       ...options,
     };
     this.pixelsPerMeter = Math.min(
@@ -186,6 +227,17 @@ export class TextPanel {
       this.material.depthWrite = false;
       this.mesh.renderOrder = OVERLAY_RENDER_ORDER;
     }
+    if (this.options.seeThrough) {
+      this.material.onBeforeCompile = (shader) => {
+        shader.uniforms.uThroughOn = this.through.on;
+        shader.uniforms.uThroughPoint = this.through.point;
+        shader.uniforms.uThroughNormal = this.through.normal;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>\n${THROUGH_UNIFORMS}`)
+          .replace('#include <project_vertex>', `#include <project_vertex>\n${THROUGH_DEPTH}`);
+      };
+      this.material.customProgramCacheKey = () => 'panel-przez-przeszkode';
+    }
     this.object.add(this.mesh);
   }
 
@@ -196,6 +248,19 @@ export class TextPanel {
 
   get width(): number {
     return this.options.width;
+  }
+
+  /**
+   * Pokazuje panel przez przeszkodę: rysuje go tak, jakby leżał na płaszczyźnie `plane`
+   * (układ świata), choć stoi dalej. `null` przywraca zwykłe rysowanie. Działa tylko
+   * dla panelu założonego z opcją `seeThrough`.
+   */
+  showThrough(plane: ThroughPlane | null): void {
+    this.through.on.value = plane ? 1 : 0;
+    if (plane) {
+      this.through.point.value.copy(plane.point);
+      this.through.normal.value.copy(plane.normal);
+    }
   }
 
   /** Przyciemnia albo rozjaśnia cały panel (mnożnik koloru, 1 = bez zmiany). */
