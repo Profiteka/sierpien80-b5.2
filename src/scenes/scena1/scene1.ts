@@ -91,7 +91,7 @@ const STAGE_FADE_SECONDS = 0.4;
 /** Po sprawdzeniu trzech dźwigni potwierdzenie zostaje tyle sekund, zanim etap się skończy. */
 const LEARNED_SECONDS = 1.5;
 /** Potwierdzenie odłożenia ładunku jest widoczne co najmniej tyle sekund, zanim etap się skończy. */
-const PLACED_NOTE_SECONDS = 3.5;
+const PLACED_NOTE_SECONDS = 2.5;
 /** O tyle metrów musi zmaleć droga ładunku do celu, żeby liczyło się to jako postęp. */
 const PROGRESS_STEP = 0.5;
 
@@ -100,10 +100,11 @@ const INSTRUCTION: Readonly<Record<string, string>> = { 'S1-2': 'L1-02', 'S1-3':
 /** Syrena: długość, czas przed następną kwestią i żuraw, z którego dochodzi (indeks w danych układu). */
 const SIREN = { seconds: 7, alone: 3.6, crane: 0 } as const;
 /**
- * Etap S1-4 (03_SCENY.md: ok. 50 s, lektor L1-06, „po chwili” L1-07): tyle sekund gracz
- * patrzy na pochód przed pierwszą kwestią i między kwestiami.
+ * Etap S1-4 (03_SCENY.md: lektor L1-06, „po chwili” L1-07): tyle sekund gracz patrzy na
+ * pochód przed pierwszą kwestią i między kwestiami. Przerwy są krótsze niż w pierwszych
+ * wydaniach: w kabinie nie ma wtedy nic do zrobienia (docs/DECYZJE.md, D-81).
  */
-const MARCH_PAUSES = { beforeFirst: 5, beforeLast: 22 } as const;
+const MARCH_PAUSES = { beforeFirst: 3, beforeLast: 12 } as const;
 /**
  * Etap S1-4: żuraw stoi zwrócony w stronę drogi do bramy, żeby gracz widział pochód przez
  * okno przednie i dolne. Żuraw ustawia się tak przy wygaszonym obrazie, razem ze zmianą etapu.
@@ -111,7 +112,7 @@ const MARCH_PAUSES = { beforeFirst: 5, beforeLast: 22 } as const;
  */
 const WATCH = { heading: 10 * DEGREES, reach: 36, hookHeight: MOTION.hook.max } as const;
 /** Tyle sekund pochodu ma już być za ludźmi, gdy scena zaczyna od planszy (?skip=S1-5). */
-const MARCH_BEFORE_BOARD = 45;
+const MARCH_BEFORE_BOARD = 35;
 /**
  * Etap S1-3 (03_SCENY.md: „Odgłosy pracy cichną… Lektor L1-03”): odgłosy pracy cichną przez
  * `fade` sekund od początku etapu, a lektor odzywa się po `beforeLine` sekundach, żeby gracz
@@ -426,6 +427,8 @@ export class Scene1 implements GameScene {
       ready();
       return;
     }
+    // Pomoc należała do etapu, który się skończył: jej podpowiedź nie może mignąć przy wygaszaniu.
+    this.helpLevel = 0;
     const change = (): void => this.arrange(stage.id, false);
     const changed = this.context.transition(change, stage.wygaszenie_s ?? STAGE_FADE_SECONDS);
     void changed.then(() => {
